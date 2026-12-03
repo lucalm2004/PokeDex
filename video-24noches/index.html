@@ -1,0 +1,276 @@
+<!doctype html>
+<html
+  lang="es"
+  data-composition-variables='[{"id":"cierre1","type":"string","label":"Cierre, línea 1","default":"No te quedes"},{"id":"cta","type":"string","label":"Botón","default":"Crear su calendario"},{"id":"url","type":"string","label":"Web","default":"www.24noches.com"}]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>24noches</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Fraunces"; font-weight: 500; font-style: normal; src: url("assets/fonts/fraunces-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Fraunces"; font-weight: 600; font-style: normal; src: url("assets/fonts/fraunces-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Fraunces"; font-weight: 500; font-style: italic; src: url("assets/fonts/fraunces-latin-500-italic.woff2") format("woff2"); }
+      @font-face { font-family: "Manrope"; font-weight: 400; font-style: normal; src: url("assets/fonts/manrope-latin-400-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Manrope"; font-weight: 600; font-style: normal; src: url("assets/fonts/manrope-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Manrope"; font-weight: 700; font-style: normal; src: url("assets/fonts/manrope-latin-700-normal.woff2") format("woff2"); }
+      :root {
+        --night: #0e1a33; --deep: #0a1328; --page: #0b1530; --panel: #142447; --line: #2a3a60;
+        --cream: #faf4e8; --soft: #d5dbea; --coral: #f0605d; --gold: #e9c46a; --wine: #8e1f3a; --ink2: #4b5470;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #050a18; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: "Manrope", sans-serif; color: var(--cream); }
+      .layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+      /* El vacío */
+      #void-in { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 46%, #14244e 0%, #0a1430 45%, #050a18 100%); }
+      .star { position: absolute; border-radius: 50%; background: #fff; }
+      .flake { position: absolute; top: -20px; border-radius: 50%; background: #fff; }
+
+      /* La web */
+      #web-in { position: absolute; left: 180px; top: 100px; width: 1560px; height: 880px; border-radius: 22px; overflow: hidden; background: var(--page); border: 2px solid var(--line); box-shadow: 0 50px 120px rgba(0, 0, 0, 0.6); }
+      .chrome { height: 52px; background: #16244e; display: flex; align-items: center; gap: 10px; padding: 0 22px; }
+      .chrome i { width: 14px; height: 14px; border-radius: 50%; background: #2f4273; }
+      .chrome .addr { margin-left: 22px; flex: 1; max-width: 620px; height: 30px; border-radius: 15px; background: #0b1530; color: #a9b4ce; font-size: 16px; font-weight: 600; display: flex; align-items: center; padding: 0 18px; }
+      .site-header { height: 76px; display: flex; align-items: center; padding: 0 200px; gap: 34px; font-size: 17px; font-weight: 600; color: var(--soft); }
+      .brand { display: flex; align-items: center; gap: 10px; font-family: "Fraunces", serif; font-weight: 600; font-size: 26px; color: var(--cream); margin-right: 16px; }
+      .brand svg { width: 34px; height: 34px; }
+      .brand b { color: var(--gold); font-weight: 600; }
+      .site-header .sp { flex: 1; }
+      .pill { background: var(--coral); color: var(--night); font-weight: 700; padding: 12px 24px; border-radius: 999px; }
+      .hero-copy { position: absolute; left: 0; right: 0; top: 592px; text-align: center; }
+      .hero-copy h1 { font-family: "Fraunces", serif; font-weight: 600; font-size: 50px; letter-spacing: -0.01em; color: var(--cream); }
+      .hero-copy h1 span { display: inline-block; }
+      .hero-copy p { margin-top: 14px; font-size: 26px; font-weight: 600; color: var(--soft); }
+      .hero-btns { margin-top: 30px; display: flex; gap: 18px; justify-content: center; font-size: 20px; }
+      .hero-btns .ghost { border: 2px solid var(--line); color: var(--cream); font-weight: 700; padding: 10px 24px; border-radius: 999px; }
+
+      /* El calendario */
+      #cal-in { position: absolute; left: 730px; top: 172px; width: 460px; height: 736px; perspective: 1400px; }
+      #cal3d { position: absolute; inset: 0; transform-style: preserve-3d; }
+      .side { position: absolute; background: linear-gradient(90deg, #182b58, #0a1328); }
+      .side.s-l { left: 0; top: 14px; bottom: 14px; width: 44px; transform-origin: left; transform: translateZ(-44px) rotateY(-90deg); }
+      .side.s-r { right: 0; top: 14px; bottom: 14px; width: 44px; transform-origin: right; transform: translateZ(-44px) rotateY(90deg); }
+      .front { position: absolute; inset: 0; border-radius: 26px; padding: 14px 22px 22px; background: linear-gradient(180deg, #0a1430 0%, #2b4687 85%); border: 2px solid #2f4273; box-shadow: 0 40px 80px rgba(0, 0, 0, 0.55); }
+      .plaque { height: 58px; display: flex; align-items: center; justify-content: center; font-family: "Fraunces", serif; font-style: italic; font-weight: 500; font-size: 34px; color: var(--gold); }
+      .plaque span { display: inline-block; }
+      .cells { display: grid; grid-template-columns: repeat(4, 95px); gap: 12px; }
+      .cell { position: relative; width: 95px; height: 95px; perspective: 520px; }
+      .inside { position: absolute; inset: 0; border-radius: 14px; background: radial-gradient(circle at 50% 55%, #fff2c2, #e9c46a 55%, #a9781f); box-shadow: inset 0 0 0 2px #7a5a1a, inset 0 6px 12px rgba(0, 0, 0, 0.4); display: grid; place-items: center; }
+      .inside svg { width: 44px; height: 44px; }
+      .leaf { position: absolute; inset: 0; border-radius: 14px; display: grid; place-items: center; font-family: "Fraunces", serif; font-weight: 600; font-size: 36px; color: #a9b8dc; background: linear-gradient(150deg, #263c76, #111e3d); border: 1px solid #2f4273; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.07), inset 0 -8px 12px rgba(0, 0, 0, 0.3); backface-visibility: hidden; }
+      .leaf::after { content: ""; position: absolute; right: 9%; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #5e6f9b; }
+      .cell.today .leaf { border: 3px solid var(--gold); color: var(--gold); }
+
+      /* Popups */
+      .pop { position: absolute; width: 520px; }
+      .pop-in { display: flex; gap: 22px; align-items: center; padding: 26px 28px; border-radius: 28px; background: var(--cream); box-shadow: 0 26px 60px rgba(0, 0, 0, 0.5); }
+      .tile { flex: none; width: 92px; height: 92px; border-radius: 24px; display: grid; place-items: center; font-family: "Fraunces", serif; font-weight: 600; font-size: 40px; color: var(--cream); background: var(--wine); }
+      .tile svg { width: 48px; height: 48px; }
+      .tile.gold { background: var(--gold); color: var(--night); }
+      .tile.coral { background: var(--coral); color: var(--night); }
+      .tile.night { background: var(--night); color: var(--gold); }
+      .pop h3 { font-family: "Fraunces", serif; font-weight: 600; font-size: 40px; line-height: 1.08; letter-spacing: -0.01em; color: var(--night); }
+      .pop p { margin-top: 6px; font-size: 26px; line-height: 1.22; font-weight: 600; color: var(--ink2); }
+
+      /* Cierre */
+      #end-in { position: absolute; left: 860px; top: 250px; width: 960px; }
+      #end-in h2 { font-family: "Fraunces", serif; font-weight: 600; font-size: 128px; line-height: 1.02; letter-spacing: -0.02em; color: var(--cream); }
+      #end-in h2 span { display: inline-block; }
+      #end-in h2 .gold { color: var(--gold); }
+      .cta { display: inline-block; margin-top: 54px; background: var(--coral); color: var(--night); font-weight: 700; font-size: 40px; padding: 24px 52px; border-radius: 999px; }
+      .lockup { margin-top: 58px; display: flex; align-items: center; gap: 20px; }
+      .lockup svg { width: 76px; height: 76px; }
+      .lockup .name { font-family: "Fraunces", serif; font-weight: 600; font-size: 52px; color: var(--cream); }
+      .lockup .name b { color: var(--gold); font-weight: 600; }
+      .lockup .url { margin-left: 22px; font-size: 32px; font-weight: 600; color: var(--soft); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="26" data-width="1920" data-height="1080">
+      <!-- El vacío: estrellas y nieve -->
+      <div id="void" class="clip layer" data-start="0" data-duration="26" data-track-index="0" data-track-kind="graphics" style="z-index: 1">
+        <div id="void-in" data-layout-ignore><div id="stars"></div><div id="snow"></div></div>
+      </div>
+
+      <!-- La web de 24noches, flotando -->
+      <div id="web" class="clip layer" data-start="0" data-duration="6" data-track-index="1" data-track-kind="graphics" style="z-index: 2">
+        <div id="web-in">
+          <div class="chrome"><i></i><i></i><i></i><div class="addr">www.24noches.com</div></div>
+          <div class="site-header">
+            <div class="brand">
+              <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#8E1F3A" /><path d="M9 26V14a7 7 0 0 1 14 0v12z" fill="#FBF4EC" /><path d="M16 22.2s-4.2-2.6-4.2-5.4c0-1.5 1.1-2.5 2.3-2.5.8 0 1.5.4 1.9 1.1.4-.7 1.1-1.1 1.9-1.1 1.2 0 2.3 1 2.3 2.5 0 2.8-4.2 5.4-4.2 5.4z" fill="#8E1F3A" /><circle cx="24.5" cy="7.5" r="1.6" fill="#E3B55B" /></svg>
+              <span><b>24</b>noches</span>
+            </div>
+            <span>Inicio</span><span>Cómo funciona</span><span>Precio y extras</span><span>Preguntas</span>
+            <span class="sp"></span><span>Iniciar sesión</span><span class="pill">Crear su calendario</span>
+          </div>
+          <div class="hero-copy">
+            <h1 id="hero-h"><span>Hay</span> <span>algo</span> <span>detrás</span> <span>de</span> <span>la</span> <span>puerta</span> <span>1</span></h1>
+            <p id="hero-p">24 sorpresas para la persona que amas, escritas en 2 minutos</p>
+            <div class="hero-btns" id="hero-b"><span class="pill">Hazlo en 2 minutos</span><span class="ghost">Cómo funciona</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- El calendario: las celdas las pinta el script de abajo -->
+      <div id="cal" class="clip layer" data-start="0" data-duration="26" data-track-index="2" data-track-kind="graphics" style="z-index: 3">
+        <div id="cal-in">
+          <div id="cal3d">
+            <div class="side s-l"></div>
+            <div class="side s-r"></div>
+            <div class="front">
+              <div class="plaque"><span id="plaque">Para ti</span></div>
+              <div class="cells" id="cells"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Popups con las funciones, uno por compás -->
+      <div id="p1" class="clip pop" data-start="5.9" data-duration="13.6" data-track-index="3" data-track-kind="graphics" style="z-index: 4; left: 110px; top: 150px">
+        <div class="pop-in"><div class="tile">24</div><div><h3>24 sorpresas</h3><p>Para la persona que amas</p></div></div>
+      </div>
+      <div id="p2" class="clip pop" data-start="7.9" data-duration="11.6" data-track-index="4" data-track-kind="graphics" style="z-index: 5; left: 1290px; top: 150px">
+        <div class="pop-in"><div class="tile gold">2′</div><div><h3>En 2 minutos</h3><p>Así de rápido se escriben</p></div></div>
+      </div>
+      <div id="p3" class="clip pop" data-start="9.9" data-duration="9.6" data-track-index="5" data-track-kind="graphics" style="z-index: 6; left: 110px; top: 445px">
+        <div class="pop-in"><div class="tile night">
+          <svg viewBox="0 0 24 24"><path fill="#E9C46A" d="M12 21s-7.5-4.6-7.5-10.1C4.5 8 6.6 6 9 6c1.3 0 2.4.6 3 1.7C12.6 6.6 13.7 6 15 6c2.4 0 4.5 2 4.5 4.9C19.5 16.4 12 21 12 21z" /></svg>
+        </div><div><h3>«Para ti»</h3><p>Con su nombre en la portada</p></div></div>
+      </div>
+      <div id="p4" class="clip pop" data-start="11.9" data-duration="7.6" data-track-index="6" data-track-kind="graphics" style="z-index: 7; left: 1290px; top: 445px">
+        <div class="pop-in"><div class="tile coral">1</div><div><h3>Una puerta al día</h3><p>Toca el día 1 para abrirlo</p></div></div>
+      </div>
+      <div id="p5" class="clip pop" data-start="13.9" data-duration="5.6" data-track-index="7" data-track-kind="graphics" style="z-index: 8; left: 110px; top: 740px">
+        <div class="pop-in"><div class="tile gold">3</div><div><h3>Aún llegas</h3><p>Los días que ya han pasado se abren de golpe</p></div></div>
+      </div>
+      <div id="p6" class="clip pop" data-start="15.9" data-duration="3.6" data-track-index="8" data-track-kind="graphics" style="z-index: 9; left: 1290px; top: 740px">
+        <div class="pop-in"><div class="tile">+18</div><div><h3>Un poco picantes</h3><p>Un regalo solo para adultos</p></div></div>
+      </div>
+
+      <!-- Cierre -->
+      <div id="end" class="clip layer" data-start="19.8" data-duration="6.2" data-track-index="3" data-track-kind="graphics" style="z-index: 10">
+        <div id="end-in">
+          <h2><span class="w" data-var-text="cierre1">No te quedes</span><br /><span class="w">sin</span> <span class="w">el</span> <span class="w gold">tuyo</span></h2>
+          <div><span class="cta" id="cta" data-var-text="cta">Crear su calendario</span></div>
+          <div class="lockup" id="lockup">
+            <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#8E1F3A" /><path d="M9 26V14a7 7 0 0 1 14 0v12z" fill="#FBF4EC" /><path d="M16 22.2s-4.2-2.6-4.2-5.4c0-1.5 1.1-2.5 2.3-2.5.8 0 1.5.4 1.9 1.1.4-.7 1.1-1.1 1.9-1.1 1.2 0 2.3 1 2.3 2.5 0 2.8-4.2 5.4-4.2 5.4z" fill="#8E1F3A" /><circle cx="24.5" cy="7.5" r="1.6" fill="#E3B55B" /></svg>
+            <span class="name"><b>24</b>noches</span>
+            <span class="url" data-var-text="url">www.24noches.com</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ---------- Decorado determinista (misma semilla, mismo vídeo) ----------
+      let seed = 24;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+      const stars = document.getElementById("stars");
+      for (let i = 0; i < 110; i++) {
+        const s = document.createElement("div");
+        const r = 1.5 + rnd() * 3;
+        s.className = "star";
+        s.style.cssText = `left:${rnd() * 1920}px;top:${rnd() * 1080}px;width:${r}px;height:${r}px;opacity:${0.25 + rnd() * 0.6}`;
+        stars.appendChild(s);
+      }
+      const snow = document.getElementById("snow");
+      const flakes = [];
+      for (let i = 0; i < 46; i++) {
+        const f = document.createElement("div");
+        const r = 4 + rnd() * 7;
+        f.className = "flake";
+        f.style.cssText = `left:${rnd() * 1920}px;width:${r}px;height:${r}px;opacity:${0.25 + rnd() * 0.5}`;
+        snow.appendChild(f);
+        flakes.push({ el: f, from: -rnd() * 1200, speed: 45 + rnd() * 60, sway: 20 + rnd() * 50 });
+      }
+
+      // ---------- Las 24 puertas, en el orden de la web ----------
+      const ORDER = [7, 13, 2, 19, 10, 4, 22, 15, 1, 17, 9, 5, 20, 11, 16, 3, 8, 23, 6, 14, 21, 12, 18, 24];
+      const HEART = '<svg viewBox="0 0 24 24"><path fill="#8E1F3A" d="M12 21s-7.5-4.6-7.5-10.1C4.5 8 6.6 6 9 6c1.3 0 2.4.6 3 1.7C12.6 6.6 13.7 6 15 6c2.4 0 4.5 2 4.5 4.9C19.5 16.4 12 21 12 21z"/></svg>';
+      const cells = document.getElementById("cells");
+      ORDER.forEach((n) => {
+        const c = document.createElement("div");
+        c.className = "cell" + (n === 3 ? " today" : "");
+        c.innerHTML = `<div class="inside">${HEART}</div><div class="leaf" id="leaf-${n}">${n}</div>`;
+        cells.appendChild(c);
+      });
+      const leaf = (n) => "#leaf-" + n;
+
+      // ---------- Línea de tiempo: 120 pulsos por minuto, un compás = 2 s ----------
+      const BEAT = 0.5;
+      const tl = gsap.timeline({ paused: true });
+
+      // Nieve y giro lento del calendario durante toda la pieza
+      flakes.forEach((f) => {
+        tl.fromTo(f.el, { y: f.from, x: 0 }, { y: f.from + f.speed * 26, x: f.sway, duration: 26, ease: "none" }, 0);
+      });
+      tl.fromTo("#cal3d", { rotationY: -16, rotationX: 5 }, { rotationY: 16, rotationX: 5, duration: 26, ease: "none" }, 0);
+
+      // 1. La web flota en el vacío
+      tl.fromTo("#web-in", { scale: 0.9, y: 30, rotation: -1.5, transformOrigin: "780px 370px" }, { scale: 1, y: 0, rotation: 0, duration: 1.6, ease: "expo.out" }, 0);
+      tl.fromTo("#cal-in", { scale: 0.45, y: 20, transformOrigin: "230px 368px" }, { scale: 0.5, y: -70, duration: 1.6, ease: "expo.out" }, 0);
+      tl.fromTo("#hero-h span", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, stagger: 0.07, ease: "power2.out" }, 0.5);
+      tl.fromTo("#hero-p", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 1.5);
+      tl.fromTo("#hero-b", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 2);
+      // La puerta 1 se asoma al pulso
+      tl.fromTo(leaf(1), { rotationY: 0, transformOrigin: "0% 50%" }, { rotationY: -28, duration: 0.25, ease: "power2.out", yoyo: true, repeat: 1 }, 3);
+
+      // 2. La cámara entra en el calendario: la web se queda atrás
+      tl.to("#web-in", { scale: 2, y: 70, duration: 1.5, ease: "power2.inOut" }, 4);
+      tl.to("#web-in", { opacity: 0, filter: "blur(14px)", duration: 0.7, ease: "power2.in" }, 4.5);
+      tl.to("#cal-in", { scale: 1, y: 0, duration: 1.5, ease: "power2.inOut" }, 4);
+
+      // 3. Un popup por compás; el calendario responde
+      const pops = ["#p1", "#p2", "#p3", "#p4", "#p5", "#p6"];
+      const tilt = [-3, 2.5, 2, -2.5, -2, 3];
+      pops.forEach((p, i) => {
+        const t = 6 + i * 4 * BEAT;
+        tl.fromTo(p + " .pop-in", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, t - 0.08);
+        tl.fromTo(p + " .pop-in", { scale: 0.55, rotation: tilt[i] * 3, x: i % 2 ? 90 : -90 }, { scale: 1, rotation: tilt[i], x: 0, duration: 0.5, ease: "back.out(1.9)" }, t - 0.08);
+        tl.fromTo(p + " .tile", { scale: 0.4 }, { scale: 1, duration: 0.45, ease: "back.out(2.4)" }, t - 0.08);
+      });
+      // Golpe del calendario en cada pulso del tramo de funciones
+      for (let b = 0; b < 26; b++) {
+        const t = 6 + b * BEAT;
+        const strong = b % 4 === 0;
+        tl.fromTo("#cal3d", { scale: 1 }, { scale: strong ? 1.045 : 1.015, duration: 0.09, ease: "power2.out", yoyo: true, repeat: 1 }, t);
+      }
+      // p1: ola por las 24 puertas
+      ORDER.forEach((n, i) => {
+        tl.fromTo(leaf(n), { color: "#a9b8dc" }, { color: "#e9c46a", duration: 0.14, yoyo: true, repeat: 1, ease: "power1.inOut" }, 6 + i * 0.035);
+      });
+      // p3: la placa «Para ti»
+      tl.fromTo("#plaque", { scale: 1 }, { scale: 1.3, duration: 0.2, ease: "back.out(2)", yoyo: true, repeat: 1 }, 10);
+      // p4: se abre la puerta 1
+      tl.to(leaf(1), { rotationY: -118, duration: 0.5, ease: "back.out(1.5)" }, 12);
+      // p5: las que ya pasaron, de golpe
+      tl.fromTo([leaf(2), leaf(3)], { rotationY: 0, transformOrigin: "0% 50%" }, { rotationY: -118, duration: 0.35, ease: "back.out(1.8)" }, 14);
+
+      // 4. Los popups se van y el calendario cede sitio
+      pops.forEach((p, i) => {
+        tl.to(p + " .pop-in", { opacity: 0, scale: 0.8, filter: "blur(10px)", duration: 0.25, ease: "power2.in" }, 19 + i * 0.04);
+      });
+      tl.to("#cal-in", { x: -440, duration: 0.9, ease: "power2.inOut" }, 19.1);
+
+      // 5. Cierre en el primer pulso del compás: todas las puertas a la vez
+      const rest = ORDER.filter((n) => n > 3);
+      tl.fromTo(rest.map(leaf), { rotationY: 0, transformOrigin: "0% 50%" }, { rotationY: -118, duration: 0.4, stagger: 0.012, ease: "back.out(1.6)" }, 20);
+      tl.fromTo("#end-in h2 .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, stagger: 0.12, ease: "power2.out" }, 20);
+      tl.fromTo("#cta", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.9)" }, 21);
+      tl.fromTo("#lockup", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 22);
+      // El botón late con la música hasta el final
+      for (let b = 0; b < 3; b++) {
+        tl.to("#cta", { scale: 1.06, duration: 0.1, ease: "power2.out", yoyo: true, repeat: 1 }, 23 + b * 2 * BEAT);
+      }
+      tl.set({}, {}, 26);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
