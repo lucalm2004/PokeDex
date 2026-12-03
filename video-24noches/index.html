@@ -82,28 +82,26 @@
       #end-in h2 .gold { color: var(--gold); }
       .cta { display: inline-block; margin-top: 54px; background: var(--coral); color: var(--night); font-weight: 700; font-size: 40px; padding: 24px 52px; border-radius: 999px; }
       .lockup { margin-top: 58px; display: flex; align-items: center; gap: 20px; }
-      .lockup svg { width: 76px; height: 76px; }
+      .lockup svg { width: 76px; height: 76px; display: block; }
+      #lock-logo { display: inline-block; }
       .lockup .name { font-family: "Fraunces", serif; font-weight: 600; font-size: 52px; color: var(--cream); }
       .lockup .name b { color: var(--gold); font-weight: 600; }
       .lockup .url { margin-left: 22px; font-size: 32px; font-weight: 600; color: var(--soft); }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="26" data-width="1920" data-height="1080">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="33.6" data-width="1920" data-height="1080">
       <!-- El vacío: estrellas y nieve -->
-      <div id="void" class="clip layer" data-start="0" data-duration="26" data-track-index="0" data-track-kind="graphics" style="z-index: 1">
+      <div id="void" class="clip layer" data-start="0" data-duration="33.6" data-track-index="0" data-track-kind="graphics" style="z-index: 1">
         <div id="void-in" data-layout-ignore><div id="stars"></div><div id="snow"></div></div>
       </div>
 
       <!-- La web de 24noches, flotando -->
-      <div id="web" class="clip layer" data-start="0" data-duration="6" data-track-index="1" data-track-kind="graphics" style="z-index: 2">
+      <div id="web" class="clip layer" data-start="0" data-duration="4.7" data-track-index="1" data-track-kind="graphics" style="z-index: 2">
         <div id="web-in">
           <div class="chrome"><i></i><i></i><i></i><div class="addr">www.24noches.com</div></div>
           <div class="site-header">
-            <div class="brand">
-              <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#8E1F3A" /><path d="M9 26V14a7 7 0 0 1 14 0v12z" fill="#FBF4EC" /><path d="M16 22.2s-4.2-2.6-4.2-5.4c0-1.5 1.1-2.5 2.3-2.5.8 0 1.5.4 1.9 1.1.4-.7 1.1-1.1 1.9-1.1 1.2 0 2.3 1 2.3 2.5 0 2.8-4.2 5.4-4.2 5.4z" fill="#8E1F3A" /><circle cx="24.5" cy="7.5" r="1.6" fill="#E3B55B" /></svg>
-              <span><b>24</b>noches</span>
-            </div>
+            <div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#8E1F3A" /><path d="M9 26V14a7 7 0 0 1 14 0v12z" fill="#FBF4EC" /><path d="M16 22.2s-4.2-2.6-4.2-5.4c0-1.5 1.1-2.5 2.3-2.5.8 0 1.5.4 1.9 1.1.4-.7 1.1-1.1 1.9-1.1 1.2 0 2.3 1 2.3 2.5 0 2.8-4.2 5.4-4.2 5.4z" fill="#8E1F3A" /><circle cx="24.5" cy="7.5" r="1.6" fill="#E3B55B" /></svg><span><b>24</b>noches</span></div>
             <span>Inicio</span><span>Cómo funciona</span><span>Precio y extras</span><span>Preguntas</span>
             <span class="sp"></span><span>Iniciar sesión</span><span class="pill">Crear su calendario</span>
           </div>
@@ -116,12 +114,12 @@
       </div>
 
       <!-- El calendario: las celdas las pinta el script de abajo -->
-      <div id="cal" class="clip layer" data-start="0" data-duration="26" data-track-index="2" data-track-kind="graphics" style="z-index: 3">
+      <div id="cal" class="clip layer" data-start="0" data-duration="33.6" data-track-index="2" data-track-kind="graphics" style="z-index: 3">
         <div id="cal-in">
           <div id="cal3d">
             <div class="side s-l"></div>
             <div class="side s-r"></div>
-            <div class="front">
+            <div class="front" id="front">
               <div class="plaque"><span id="plaque">Para ti</span></div>
               <div class="cells" id="cells"></div>
             </div>
@@ -129,46 +127,54 @@
         </div>
       </div>
 
-      <!-- Popups con las funciones, uno por compás -->
-      <div id="p1" class="clip pop" data-start="5.9" data-duration="13.6" data-track-index="3" data-track-kind="graphics" style="z-index: 4; left: 110px; top: 150px">
+      <!-- Popups con las funciones: cada uno entra cuando la voz lo nombra -->
+      <div id="p1" class="clip pop" data-start="4.7" data-duration="22.3" data-track-index="3" data-track-kind="graphics" style="z-index: 4; left: 110px; top: 150px">
         <div class="pop-in"><div class="tile">24</div><div><h3>24 sorpresas</h3><p>Para la persona que amas</p></div></div>
       </div>
-      <div id="p2" class="clip pop" data-start="7.9" data-duration="11.6" data-track-index="4" data-track-kind="graphics" style="z-index: 5; left: 1290px; top: 150px">
+      <div id="p2" class="clip pop" data-start="8.3" data-duration="18.7" data-track-index="4" data-track-kind="graphics" style="z-index: 5; left: 1290px; top: 150px">
         <div class="pop-in"><div class="tile gold">2′</div><div><h3>En 2 minutos</h3><p>Así de rápido se escriben</p></div></div>
       </div>
-      <div id="p3" class="clip pop" data-start="9.9" data-duration="9.6" data-track-index="5" data-track-kind="graphics" style="z-index: 6; left: 110px; top: 445px">
-        <div class="pop-in"><div class="tile night">
-          <svg viewBox="0 0 24 24"><path fill="#E9C46A" d="M12 21s-7.5-4.6-7.5-10.1C4.5 8 6.6 6 9 6c1.3 0 2.4.6 3 1.7C12.6 6.6 13.7 6 15 6c2.4 0 4.5 2 4.5 4.9C19.5 16.4 12 21 12 21z" /></svg>
-        </div><div><h3>«Para ti»</h3><p>Con su nombre en la portada</p></div></div>
+      <div id="p3" class="clip pop" data-start="11.3" data-duration="15.7" data-track-index="5" data-track-kind="graphics" style="z-index: 6; left: 110px; top: 445px">
+        <div class="pop-in"><div class="tile night"><svg viewBox="0 0 24 24"><path fill="#E9C46A" d="M12 21s-7.5-4.6-7.5-10.1C4.5 8 6.6 6 9 6c1.3 0 2.4.6 3 1.7C12.6 6.6 13.7 6 15 6c2.4 0 4.5 2 4.5 4.9C19.5 16.4 12 21 12 21z" /></svg></div><div><h3>«Para ti»</h3><p>Con su nombre en la portada</p></div></div>
       </div>
-      <div id="p4" class="clip pop" data-start="11.9" data-duration="7.6" data-track-index="6" data-track-kind="graphics" style="z-index: 7; left: 1290px; top: 445px">
+      <div id="p4" class="clip pop" data-start="13.7" data-duration="13.3" data-track-index="6" data-track-kind="graphics" style="z-index: 7; left: 1290px; top: 445px">
         <div class="pop-in"><div class="tile coral">1</div><div><h3>Una puerta al día</h3><p>Toca el día 1 para abrirlo</p></div></div>
       </div>
-      <div id="p5" class="clip pop" data-start="13.9" data-duration="5.6" data-track-index="7" data-track-kind="graphics" style="z-index: 8; left: 110px; top: 740px">
+      <div id="p5" class="clip pop" data-start="17.8" data-duration="9.2" data-track-index="7" data-track-kind="graphics" style="z-index: 8; left: 110px; top: 740px">
         <div class="pop-in"><div class="tile gold">3</div><div><h3>Aún llegas</h3><p>Los días que ya han pasado se abren de golpe</p></div></div>
       </div>
-      <div id="p6" class="clip pop" data-start="15.9" data-duration="3.6" data-track-index="8" data-track-kind="graphics" style="z-index: 9; left: 1290px; top: 740px">
+      <div id="p6" class="clip pop" data-start="22.1" data-duration="4.9" data-track-index="8" data-track-kind="graphics" style="z-index: 9; left: 1290px; top: 740px">
         <div class="pop-in"><div class="tile">+18</div><div><h3>Un poco picantes</h3><p>Un regalo solo para adultos</p></div></div>
       </div>
 
       <!-- Cierre -->
-      <div id="end" class="clip layer" data-start="19.8" data-duration="6.2" data-track-index="3" data-track-kind="graphics" style="z-index: 10">
+      <div id="end" class="clip layer" data-start="27.4" data-duration="6.2" data-track-index="3" data-track-kind="graphics" style="z-index: 10">
         <div id="end-in">
-          <h2><span class="w" data-var-text="cierre1">No te quedes</span><br /><span class="w">sin</span> <span class="w">el</span> <span class="w gold">tuyo</span></h2>
+          <h2><span class="w" id="e1" data-var-text="cierre1">No te quedes</span><br /><span class="w" id="e2">sin</span> <span class="w" id="e3">el</span> <span class="w gold" id="e4">tuyo</span></h2>
           <div><span class="cta" id="cta" data-var-text="cta">Crear su calendario</span></div>
-          <div class="lockup" id="lockup">
-            <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#8E1F3A" /><path d="M9 26V14a7 7 0 0 1 14 0v12z" fill="#FBF4EC" /><path d="M16 22.2s-4.2-2.6-4.2-5.4c0-1.5 1.1-2.5 2.3-2.5.8 0 1.5.4 1.9 1.1.4-.7 1.1-1.1 1.9-1.1 1.2 0 2.3 1 2.3 2.5 0 2.8-4.2 5.4-4.2 5.4z" fill="#8E1F3A" /><circle cx="24.5" cy="7.5" r="1.6" fill="#E3B55B" /></svg>
-            <span class="name"><b>24</b>noches</span>
-            <span class="url" data-var-text="url">www.24noches.com</span>
+          <div class="lockup">
+            <span id="lock-logo"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#8E1F3A" /><path d="M9 26V14a7 7 0 0 1 14 0v12z" fill="#FBF4EC" /><path d="M16 22.2s-4.2-2.6-4.2-5.4c0-1.5 1.1-2.5 2.3-2.5.8 0 1.5.4 1.9 1.1.4-.7 1.1-1.1 1.9-1.1 1.2 0 2.3 1 2.3 2.5 0 2.8-4.2 5.4-4.2 5.4z" fill="#8E1F3A" /><circle cx="24.5" cy="7.5" r="1.6" fill="#E3B55B" /></svg></span>
+            <span class="name" id="lock-name"><b>24</b>noches</span>
+            <span class="url" id="lock-url" data-var-text="url">www.24noches.com</span>
           </div>
         </div>
       </div>
-      <!-- Música: pista de ElevenLabs a 120 pulsos por minuto -->
-      <audio id="music" class="clip" src="assets/music.mp3" data-start="0" data-duration="26" data-track-index="9" data-volume="0.9" data-fade-in="0.05" data-fade-out="1.5"></audio>
+
+      <!-- Sonido: base de hip hop a 100 pulsos por minuto y la voz, frase a frase (ElevenLabs) -->
+      <audio id="musica" class="clip" src="assets/musica.mp3" data-start="0" data-duration="33.6" data-track-index="9" data-volume="1"></audio>
+      <audio id="voz-0" class="clip" src="assets/voz-0.mp3" data-start="0.6" data-duration="2.2" data-track-index="10" data-volume="1.5"></audio>
+      <audio id="voz-1" class="clip" src="assets/voz-1.mp3" data-start="4.8" data-duration="3.24" data-track-index="10" data-volume="1.5"></audio>
+      <audio id="voz-2" class="clip" src="assets/voz-2.mp3" data-start="8.4" data-duration="2.28" data-track-index="10" data-volume="1.5"></audio>
+      <audio id="voz-3" class="clip" src="assets/voz-3.mp3" data-start="11.4" data-duration="2.04" data-track-index="10" data-volume="1.5"></audio>
+      <audio id="voz-4" class="clip" src="assets/voz-4.mp3" data-start="13.8" data-duration="2.2" data-track-index="10" data-volume="1.5"></audio>
+      <audio id="voz-5" class="clip" src="assets/voz-5.mp3" data-start="16.8" data-duration="4.92" data-track-index="10" data-volume="1.5"></audio>
+      <audio id="voz-6" class="clip" src="assets/voz-6.mp3" data-start="22.2" data-duration="3.98" data-track-index="10" data-volume="1.5"></audio>
+      <audio id="voz-7" class="clip" src="assets/voz-7.mp3" data-start="27.6" data-duration="3.87" data-track-index="10" data-volume="1.5"></audio>
     </div>
 
     <script>
       // ---------- Decorado determinista (misma semilla, mismo vídeo) ----------
+      const DUR = 33.6;
       let seed = 24;
       const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
       const stars = document.getElementById("stars");
@@ -197,78 +203,113 @@
       ORDER.forEach((n) => {
         const c = document.createElement("div");
         c.className = "cell" + (n === 3 ? " today" : "");
+        c.id = "cell-" + n;
         c.innerHTML = `<div class="inside">${HEART}</div><div class="leaf" id="leaf-${n}">${n}</div>`;
         cells.appendChild(c);
       });
       const leaf = (n) => "#leaf-" + n;
+      const allLeaves = ORDER.map(leaf);
+      const allCells = ORDER.map((n) => "#cell-" + n);
 
-      // ---------- Línea de tiempo: 120 pulsos por minuto, un compás = 2 s ----------
-      const BEAT = 0.5;
+      // ---------- Línea de tiempo ----------
+      // La música va a 100 pulsos por minuto: un pulso cada 0,6 s, un compás cada 2,4 s.
+      // Cada frase de la voz empieza en un pulso; las acciones caen en la palabra que las nombra.
+      const BEAT = 0.6;
       const tl = gsap.timeline({ paused: true });
+      gsap.set(allLeaves, { transformOrigin: "0% 50%" });
+      const hit = (target, scale, t) => tl.to(target, { scale, duration: 0.1, ease: "power2.out", yoyo: true, repeat: 1 }, t);
+      const open = (targets, t, stagger) => tl.to(targets, { rotationY: -118, duration: 0.4, stagger: stagger || 0, ease: "back.out(1.7)" }, t);
 
       // Nieve y giro lento del calendario durante toda la pieza
       flakes.forEach((f) => {
-        tl.fromTo(f.el, { y: f.from, x: 0 }, { y: f.from + f.speed * 26, x: f.sway, duration: 26, ease: "none" }, 0);
+        tl.fromTo(f.el, { y: f.from, x: 0 }, { y: f.from + f.speed * DUR, x: f.sway, duration: DUR, ease: "none" }, 0);
       });
-      tl.fromTo("#cal3d", { rotationY: -16, rotationX: 5 }, { rotationY: 16, rotationX: 5, duration: 26, ease: "none" }, 0);
+      tl.fromTo("#cal3d", { rotationY: -16, rotationX: 5 }, { rotationY: 16, rotationX: 5, duration: DUR, ease: "none" }, 0);
 
-      // 1. La web flota en el vacío
-      tl.fromTo("#web-in", { scale: 0.9, y: 30, rotation: -1.5, transformOrigin: "780px 370px" }, { scale: 1, y: 0, rotation: 0, duration: 1.6, ease: "expo.out" }, 0);
-      tl.fromTo("#cal-in", { scale: 0.45, y: 20, transformOrigin: "230px 368px" }, { scale: 0.5, y: -70, duration: 1.6, ease: "expo.out" }, 0);
-      tl.fromTo("#hero-h span", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, stagger: 0.07, ease: "power2.out" }, 0.5);
-      tl.fromTo("#hero-p", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 1.5);
-      tl.fromTo("#hero-b", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 2);
-      // La puerta 1 se asoma al pulso
-      tl.fromTo(leaf(1), { rotationY: 0, transformOrigin: "0% 50%" }, { rotationY: -28, duration: 0.25, ease: "power2.out", yoyo: true, repeat: 1 }, 3);
+      // 1. La web flota en el vacío. Voz: «¡Hay algo detrás de la puerta uno!» (0,6 s)
+      tl.fromTo("#web-in", { scale: 0.9, y: 30, rotation: -1.5, transformOrigin: "780px 370px" }, { scale: 1, y: 0, rotation: 0, duration: 1.4, ease: "expo.out" }, 0);
+      tl.fromTo("#cal-in", { scale: 0.45, y: 20, transformOrigin: "230px 368px" }, { scale: 0.5, y: -70, duration: 1.4, ease: "expo.out" }, 0);
+      [0.6, 0.96, 1.16, 1.56, 1.68, 1.8, 2.2].forEach((t, i) => {
+        tl.fromTo(`#hero-h span:nth-child(${i + 1})`, { opacity: 0.18, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power2.out" }, t);
+      });
+      // «…uno»: la puerta 1 se asoma
+      tl.to(leaf(1), { rotationY: -34, duration: 0.22, ease: "power2.out", yoyo: true, repeat: 1 }, 2.2);
 
-      // 2. La cámara entra en el calendario: la web se queda atrás
-      tl.to("#web-in", { scale: 2, y: 70, duration: 1.5, ease: "power2.inOut" }, 4);
-      tl.to("#web-in", { opacity: 0, filter: "blur(14px)", duration: 0.7, ease: "power2.in" }, 4.5);
-      tl.to("#cal-in", { scale: 1, y: 0, duration: 1.5, ease: "power2.inOut" }, 4);
+      // 2. La cámara entra en el calendario y la web se queda atrás
+      tl.to("#web-in", { scale: 2, y: 70, duration: 1.4, ease: "power2.inOut" }, 3.2);
+      tl.to("#web-in", { opacity: 0, filter: "blur(14px)", duration: 0.7, ease: "power2.in" }, 3.7);
+      tl.to("#cal-in", { scale: 1, y: 0, duration: 1.4, ease: "power2.inOut" }, 3.2);
 
-      // 3. Un popup por compás; el calendario responde
-      const pops = ["#p1", "#p2", "#p3", "#p4", "#p5", "#p6"];
+      // 3. Popups: entran en el pulso en que la voz empieza a nombrarlos
+      const POPS = [["p1", 4.8], ["p2", 8.4], ["p3", 11.4], ["p4", 13.8], ["p5", 17.9], ["p6", 22.2]];
       const tilt = [-3, 2.5, 2, -2.5, -2, 3];
-      pops.forEach((p, i) => {
-        const t = 6 + i * 4 * BEAT;
-        tl.fromTo(p + " .pop-in", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, t - 0.08);
-        tl.fromTo(p + " .pop-in", { scale: 0.55, rotation: tilt[i] * 3, x: i % 2 ? 90 : -90 }, { scale: 1, rotation: tilt[i], x: 0, duration: 0.5, ease: "back.out(1.9)" }, t - 0.08);
-        tl.fromTo(p + " .tile", { scale: 0.4 }, { scale: 1, duration: 0.45, ease: "back.out(2.4)" }, t - 0.08);
+      POPS.forEach(([id, t], i) => {
+        const p = "#" + id;
+        tl.fromTo(p + " .pop-in", { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "none" }, t - 0.06);
+        tl.fromTo(p + " .pop-in", { scale: 0.5, rotation: tilt[i] * 3, x: i % 2 ? 110 : -110 }, { scale: 1, rotation: tilt[i], x: 0, duration: 0.45, ease: "back.out(2)" }, t - 0.06);
       });
-      // Golpe del calendario en cada pulso del tramo de funciones
-      for (let b = 0; b < 26; b++) {
-        const t = 6 + b * BEAT;
-        const strong = b % 4 === 0;
-        tl.fromTo("#cal3d", { scale: 1 }, { scale: strong ? 1.045 : 1.015, duration: 0.09, ease: "power2.out", yoyo: true, repeat: 1 }, t);
+      // El calendario marca el pulso de la base
+      for (let b = 0; 4.8 + b * BEAT < 26.3; b++) {
+        hit("#cal3d", b % 4 === 0 ? 1.04 : 1.012, 4.8 + b * BEAT);
       }
-      // p1: ola por las 24 puertas
+
+      // «Veinticuatro sorpresas…» (4,8): la ola recorre las 24 puertas; «…amas» (7,36): laten todas
       ORDER.forEach((n, i) => {
-        tl.fromTo(leaf(n), { color: "#a9b8dc" }, { color: "#e9c46a", duration: 0.14, yoyo: true, repeat: 1, ease: "power1.inOut" }, 6 + i * 0.035);
+        tl.to(leaf(n), { color: "#e9c46a", scale: 1.12, duration: 0.14, yoyo: true, repeat: 1, ease: "power1.inOut" }, 4.8 + i * 0.055);
       });
-      // p3: la placa «Para ti»
-      tl.fromTo("#plaque", { scale: 1 }, { scale: 1.3, duration: 0.2, ease: "back.out(2)", yoyo: true, repeat: 1 }, 10);
-      // p4: se abre la puerta 1
-      tl.to(leaf(1), { rotationY: -118, duration: 0.5, ease: "back.out(1.5)" }, 12);
-      // p5: las que ya pasaron, de golpe
-      tl.fromTo([leaf(2), leaf(3)], { rotationY: 0, transformOrigin: "0% 50%" }, { rotationY: -118, duration: 0.35, ease: "back.out(1.8)" }, 14);
+      hit("#front", 1.07, 7.36);
+      tl.to(allLeaves, { color: "#e9c46a", duration: 0.12, yoyo: true, repeat: 1, ease: "none" }, 7.36);
 
-      // 4. Los popups se van y el calendario cede sitio
-      pops.forEach((p, i) => {
-        tl.to(p + " .pop-in", { opacity: 0, scale: 0.8, filter: "blur(10px)", duration: 0.25, ease: "power2.in" }, 19 + i * 0.04);
+      // «…en dos minutos» (9,44): las celdas se escriben a toda prisa y el «2′» salta
+      tl.to(allCells, { rotation: 360, duration: 0.5, stagger: 0.022, ease: "power3.out" }, 9.44);
+      hit("#p2 .tile", 1.35, 9.44);
+
+      // «Con su nombre…» (11,88): salta la placa; «…portada» (12,44)
+      tl.to("#plaque", { scale: 1.45, color: "#fff2c2", duration: 0.16, ease: "back.out(2)", yoyo: true, repeat: 1 }, 11.88);
+      hit("#p3 .tile", 1.3, 11.88);
+      hit("#front", 1.06, 12.44);
+
+      // «Una puerta…» (14,12): se abre la 1; «…cada día» (15,08)
+      open(leaf(1), 14.12);
+      hit("#p4 .tile", 1.35, 14.12);
+      hit("#cell-1", 1.2, 15.08);
+
+      // «¿Vas tarde?» (16,8): tiembla el día de hoy. «¡Aún llegas!» (17,92): entra el popup
+      tl.to("#cell-3", { x: 7, duration: 0.05, yoyo: true, repeat: 9, ease: "sine.inOut" }, 16.8);
+      hit("#cell-3", 1.25, 17.92);
+      // «…se abren de golpe» (20,72 y 21,12): las que ya pasaron, a la vez
+      open([leaf(2), leaf(3)], 20.72);
+      hit("#front", 1.08, 21.12);
+      hit("#p5 .tile", 1.35, 21.12);
+
+      // «…un poco picantes» (23,68): el calendario se enciende en coral y se sacude
+      tl.to(allLeaves, { color: "#f0605d", duration: 0.15, stagger: 0.008, ease: "none" }, 23.68);
+      tl.to("#front", { rotation: 2.5, duration: 0.07, yoyo: true, repeat: 5, ease: "sine.inOut" }, 23.68);
+      // «Solo para adultos» (24,76): salta el «+18»
+      hit("#p6 .tile", 1.4, 24.76);
+      hit("#front", 1.05, 24.76);
+      tl.to(allLeaves, { color: "#a9b8dc", duration: 0.3, ease: "none" }, 25.8);
+
+      // 4. Los popups se van en el primer pulso del compás y el calendario cede sitio
+      POPS.forEach(([id], i) => {
+        tl.to("#" + id + " .pop-in", { opacity: 0, scale: 0.8, filter: "blur(10px)", duration: 0.25, ease: "power2.in" }, 26.4 + i * 0.04);
       });
-      tl.to("#cal-in", { x: -440, duration: 0.9, ease: "power2.inOut" }, 19.1);
+      tl.to("#cal-in", { x: -440, duration: 0.9, ease: "power2.inOut" }, 26.5);
 
-      // 5. Cierre en el primer pulso del compás: todas las puertas a la vez
-      const rest = ORDER.filter((n) => n > 3);
-      tl.fromTo(rest.map(leaf), { rotationY: 0, transformOrigin: "0% 50%" }, { rotationY: -118, duration: 0.4, stagger: 0.012, ease: "back.out(1.6)" }, 20);
-      tl.fromTo("#end-in h2 .w", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, stagger: 0.12, ease: "power2.out" }, 20);
-      tl.fromTo("#cta", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.9)" }, 21);
-      tl.fromTo("#lockup", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 22);
-      // El botón late con la música hasta el final
-      for (let b = 0; b < 3; b++) {
-        tl.to("#cta", { scale: 1.06, duration: 0.1, ease: "power2.out", yoyo: true, repeat: 1 }, 23 + b * 2 * BEAT);
-      }
-      tl.set({}, {}, 26);
+      // 5. Cierre. Voz: «¡No te quedes sin el tuyo! Veinticuatro noches, punto com.» (27,6)
+      [["#e1", 27.6], ["#e2", 28.32], ["#e3", 28.44], ["#e4", 28.56]].forEach(([id, t]) => {
+        tl.fromTo(id, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power2.out" }, t);
+      });
+      // «…tuyo»: todas las puertas que quedan, de golpe
+      open(ORDER.filter((n) => n > 3).map(leaf), 28.56, 0.01);
+      hit("#front", 1.08, 28.56);
+      tl.fromTo("#cta", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.9)" }, 29);
+      // «Veinticuatro noches» (29,36) y «punto com» (30,61)
+      tl.fromTo(["#lock-logo", "#lock-name"], { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.08, ease: "expo.out" }, 29.36);
+      tl.fromTo("#lock-url", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, 30.61);
+      // El botón late con la base hasta el final
+      for (let b = 0; b < 3; b++) hit("#cta", 1.07, 31.2 + b * 2 * BEAT);
+      tl.set({}, {}, DUR);
 
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;
