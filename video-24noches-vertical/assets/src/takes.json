@@ -1,0 +1,1135 @@
+{
+ "L01a": {
+  "text": "[excited] [shouting] ¡EH! ¿Qué hay detrás de la puerta 1?",
+  "duration": 2.4,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.033
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.04,
+    "end": 0.067
+   },
+   {
+    "text": "¡EH!",
+    "type": "word",
+    "start": 0.073,
+    "end": 0.48
+   },
+   {
+    "text": "¿Qué",
+    "type": "word",
+    "start": 0.64,
+    "end": 0.72
+   },
+   {
+    "text": "hay",
+    "type": "word",
+    "start": 0.8,
+    "end": 0.88
+   },
+   {
+    "text": "detrás",
+    "type": "word",
+    "start": 0.96,
+    "end": 1.2
+   },
+   {
+    "text": "de",
+    "type": "word",
+    "start": 1.24,
+    "end": 1.28
+   },
+   {
+    "text": "la",
+    "type": "word",
+    "start": 1.32,
+    "end": 1.36
+   },
+   {
+    "text": "puerta",
+    "type": "word",
+    "start": 1.44,
+    "end": 1.68
+   },
+   {
+    "text": "1?",
+    "type": "word",
+    "start": 1.84,
+    "end": 2.4
+   }
+  ]
+ },
+ "L01b": {
+  "text": "[excited] [shouting] ¡EH! ¿Qué hay detrás de la puerta 1?",
+  "duration": 2.4,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.033
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.04,
+    "end": 0.067
+   },
+   {
+    "text": "¡EH!",
+    "type": "word",
+    "start": 0.073,
+    "end": 0.48
+   },
+   {
+    "text": "¿Qué",
+    "type": "word",
+    "start": 0.64,
+    "end": 0.8
+   },
+   {
+    "text": "hay",
+    "type": "word",
+    "start": 0.88,
+    "end": 0.96
+   },
+   {
+    "text": "detrás",
+    "type": "word",
+    "start": 1.04,
+    "end": 1.28
+   },
+   {
+    "text": "de",
+    "type": "word",
+    "start": 1.32,
+    "end": 1.36
+   },
+   {
+    "text": "la",
+    "type": "word",
+    "start": 1.4,
+    "end": 1.44
+   },
+   {
+    "text": "puerta",
+    "type": "word",
+    "start": 1.52,
+    "end": 1.76
+   },
+   {
+    "text": "1?",
+    "type": "word",
+    "start": 1.84,
+    "end": 2.4
+   }
+  ]
+ },
+ "L02a": {
+  "text": "[excited] [shouting] ¡24 SORPRESAS!",
+  "duration": 2.08,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.067
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.08,
+    "end": 0.144
+   },
+   {
+    "text": "¡24",
+    "type": "word",
+    "start": 0.16,
+    "end": 0.96
+   },
+   {
+    "text": "SORPRESAS!",
+    "type": "word",
+    "start": 1.04,
+    "end": 2.08
+   }
+  ]
+ },
+ "L02b": {
+  "text": "[excited] [shouting] ¡24 SORPRESAS!",
+  "duration": 2.08,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.067
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.08,
+    "end": 0.144
+   },
+   {
+    "text": "¡24",
+    "type": "word",
+    "start": 0.16,
+    "end": 0.96
+   },
+   {
+    "text": "SORPRESAS!",
+    "type": "word",
+    "start": 1.12,
+    "end": 2.08
+   }
+  ]
+ },
+ "L03a": {
+  "text": "[excited] ¡Para la persona que AMAS!",
+  "duration": 1.76,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.057
+   },
+   {
+    "text": "¡Para",
+    "type": "word",
+    "start": 0.069,
+    "end": 0.24
+   },
+   {
+    "text": "la",
+    "type": "word",
+    "start": 0.32,
+    "end": 0.4
+   },
+   {
+    "text": "persona",
+    "type": "word",
+    "start": 0.64,
+    "end": 0.88
+   },
+   {
+    "text": "que",
+    "type": "word",
+    "start": 0.96,
+    "end": 1.04
+   },
+   {
+    "text": "AMAS!",
+    "type": "word",
+    "start": 1.12,
+    "end": 1.84
+   }
+  ]
+ },
+ "L03b": {
+  "text": "[excited] ¡Para la persona que AMAS!",
+  "duration": 1.76,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.15
+   },
+   {
+    "text": "¡Para",
+    "type": "word",
+    "start": 0.18,
+    "end": 0.24
+   },
+   {
+    "text": "la",
+    "type": "word",
+    "start": 0.28,
+    "end": 0.32
+   },
+   {
+    "text": "persona",
+    "type": "word",
+    "start": 0.4,
+    "end": 0.8
+   },
+   {
+    "text": "que",
+    "type": "word",
+    "start": 0.88,
+    "end": 1.04
+   },
+   {
+    "text": "AMAS!",
+    "type": "word",
+    "start": 1.12,
+    "end": 1.84
+   }
+  ]
+ },
+ "L04a": {
+  "text": "[excited] [shouting] ¡Escritas en 2 MINUTOS!",
+  "duration": 2,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.033
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.04,
+    "end": 0.067
+   },
+   {
+    "text": "¡Escritas",
+    "type": "word",
+    "start": 0.073,
+    "end": 0.64
+   },
+   {
+    "text": "en",
+    "type": "word",
+    "start": 0.76,
+    "end": 0.88
+   },
+   {
+    "text": "2",
+    "type": "word",
+    "start": 1,
+    "end": 1.12
+   },
+   {
+    "text": "MINUTOS!",
+    "type": "word",
+    "start": 1.2,
+    "end": 2.08
+   }
+  ]
+ },
+ "L04b": {
+  "text": "[excited] [shouting] ¡Escritas en 2 MINUTOS!",
+  "duration": 2.16,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.033
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.04,
+    "end": 0.067
+   },
+   {
+    "text": "¡Escritas",
+    "type": "word",
+    "start": 0.073,
+    "end": 0.56
+   },
+   {
+    "text": "en",
+    "type": "word",
+    "start": 0.64,
+    "end": 0.88
+   },
+   {
+    "text": "2",
+    "type": "word",
+    "start": 1,
+    "end": 1.12
+   },
+   {
+    "text": "MINUTOS!",
+    "type": "word",
+    "start": 1.2,
+    "end": 2
+   }
+  ]
+ },
+ "L05a": {
+  "text": "[excited] ¡Con SU nombre en la portada!",
+  "duration": 1.84,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.15
+   },
+   {
+    "text": "¡Con",
+    "type": "word",
+    "start": 0.18,
+    "end": 0.24
+   },
+   {
+    "text": "SU",
+    "type": "word",
+    "start": 0.28,
+    "end": 0.32
+   },
+   {
+    "text": "nombre",
+    "type": "word",
+    "start": 0.4,
+    "end": 0.72
+   },
+   {
+    "text": "en",
+    "type": "word",
+    "start": 0.76,
+    "end": 0.8
+   },
+   {
+    "text": "la",
+    "type": "word",
+    "start": 0.84,
+    "end": 0.88
+   },
+   {
+    "text": "portada!",
+    "type": "word",
+    "start": 0.96,
+    "end": 1.84
+   }
+  ]
+ },
+ "L05b": {
+  "text": "[excited] ¡Con SU nombre en la portada!",
+  "duration": 1.92,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.15
+   },
+   {
+    "text": "¡Con",
+    "type": "word",
+    "start": 0.18,
+    "end": 0.24
+   },
+   {
+    "text": "SU",
+    "type": "word",
+    "start": 0.32,
+    "end": 0.4
+   },
+   {
+    "text": "nombre",
+    "type": "word",
+    "start": 0.48,
+    "end": 0.72
+   },
+   {
+    "text": "en",
+    "type": "word",
+    "start": 0.8,
+    "end": 0.88
+   },
+   {
+    "text": "la",
+    "type": "word",
+    "start": 0.92,
+    "end": 0.96
+   },
+   {
+    "text": "portada!",
+    "type": "word",
+    "start": 1.04,
+    "end": 1.92
+   }
+  ]
+ },
+ "L06a": {
+  "text": "[excited] [shouting] ¡Una puerta CADA día!",
+  "duration": 1.84,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.033
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.04,
+    "end": 0.067
+   },
+   {
+    "text": "¡Una",
+    "type": "word",
+    "start": 0.073,
+    "end": 0.24
+   },
+   {
+    "text": "puerta",
+    "type": "word",
+    "start": 0.4,
+    "end": 0.72
+   },
+   {
+    "text": "CADA",
+    "type": "word",
+    "start": 0.88,
+    "end": 1.12
+   },
+   {
+    "text": "día!",
+    "type": "word",
+    "start": 1.2,
+    "end": 1.84
+   }
+  ]
+ },
+ "L06b": {
+  "text": "[excited] [shouting] ¡Una puerta CADA día!",
+  "duration": 1.84,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.033
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.04,
+    "end": 0.067
+   },
+   {
+    "text": "¡Una",
+    "type": "word",
+    "start": 0.073,
+    "end": 0.32
+   },
+   {
+    "text": "puerta",
+    "type": "word",
+    "start": 0.4,
+    "end": 0.8
+   },
+   {
+    "text": "CADA",
+    "type": "word",
+    "start": 0.88,
+    "end": 1.12
+   },
+   {
+    "text": "día!",
+    "type": "word",
+    "start": 1.2,
+    "end": 1.84
+   }
+  ]
+ },
+ "L07a": {
+  "text": "[surprised] ¿Vas tarde? [excited] [shouting] ¡AÚN LLEGAS!",
+  "duration": 2.56,
+  "words": [
+   {
+    "text": "[surprised]",
+    "type": "word",
+    "start": 0,
+    "end": 0.069
+   },
+   {
+    "text": "¿Vas",
+    "type": "word",
+    "start": 0.08,
+    "end": 0.4
+   },
+   {
+    "text": "tarde?",
+    "type": "word",
+    "start": 0.52,
+    "end": 1.04
+   },
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 1.28,
+    "end": 1.309
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 1.316,
+    "end": 1.345
+   },
+   {
+    "text": "¡AÚN",
+    "type": "word",
+    "start": 1.353,
+    "end": 1.68
+   },
+   {
+    "text": "LLEGAS!",
+    "type": "word",
+    "start": 1.76,
+    "end": 2.56
+   }
+  ]
+ },
+ "L07b": {
+  "text": "[surprised] ¿Vas tarde? [excited] [shouting] ¡AÚN LLEGAS!",
+  "duration": 2.32,
+  "words": [
+   {
+    "text": "[surprised]",
+    "type": "word",
+    "start": 0,
+    "end": 0.069
+   },
+   {
+    "text": "¿Vas",
+    "type": "word",
+    "start": 0.08,
+    "end": 0.32
+   },
+   {
+    "text": "tarde?",
+    "type": "word",
+    "start": 0.4,
+    "end": 0.96
+   },
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 1.2,
+    "end": 1.229
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 1.236,
+    "end": 1.265
+   },
+   {
+    "text": "¡AÚN",
+    "type": "word",
+    "start": 1.273,
+    "end": 1.52
+   },
+   {
+    "text": "LLEGAS!",
+    "type": "word",
+    "start": 1.6,
+    "end": 2.32
+   }
+  ]
+ },
+ "L08a": {
+  "text": "[excited] [shouting] ¡Las que ya han pasado se abren DE GOLPE!",
+  "duration": 2.56,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.036
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.044,
+    "end": 0.073
+   },
+   {
+    "text": "¡Las",
+    "type": "word",
+    "start": 0.08,
+    "end": 0.32
+   },
+   {
+    "text": "que",
+    "type": "word",
+    "start": 0.36,
+    "end": 0.4
+   },
+   {
+    "text": "ya",
+    "type": "word",
+    "start": 0.48,
+    "end": 0.52
+   },
+   {
+    "text": "han",
+    "type": "word",
+    "start": 0.56,
+    "end": 0.72
+   },
+   {
+    "text": "pasado",
+    "type": "word",
+    "start": 0.84,
+    "end": 1.12
+   },
+   {
+    "text": "se",
+    "type": "word",
+    "start": 1.2,
+    "end": 1.28
+   },
+   {
+    "text": "abren",
+    "type": "word",
+    "start": 1.36,
+    "end": 1.6
+   },
+   {
+    "text": "DE",
+    "type": "word",
+    "start": 1.68,
+    "end": 1.76
+   },
+   {
+    "text": "GOLPE!",
+    "type": "word",
+    "start": 1.8,
+    "end": 2.56
+   }
+  ]
+ },
+ "L08b": {
+  "text": "[excited] [shouting] ¡Las que ya han pasado se abren DE GOLPE!",
+  "duration": 2.56,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.036
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.044,
+    "end": 0.073
+   },
+   {
+    "text": "¡Las",
+    "type": "word",
+    "start": 0.08,
+    "end": 0.32
+   },
+   {
+    "text": "que",
+    "type": "word",
+    "start": 0.4,
+    "end": 0.48
+   },
+   {
+    "text": "ya",
+    "type": "word",
+    "start": 0.52,
+    "end": 0.56
+   },
+   {
+    "text": "han",
+    "type": "word",
+    "start": 0.64,
+    "end": 0.72
+   },
+   {
+    "text": "pasado",
+    "type": "word",
+    "start": 0.8,
+    "end": 1.12
+   },
+   {
+    "text": "se",
+    "type": "word",
+    "start": 1.2,
+    "end": 1.28
+   },
+   {
+    "text": "abren",
+    "type": "word",
+    "start": 1.36,
+    "end": 1.6
+   },
+   {
+    "text": "DE",
+    "type": "word",
+    "start": 1.68,
+    "end": 1.76
+   },
+   {
+    "text": "GOLPE!",
+    "type": "word",
+    "start": 1.8,
+    "end": 2.56
+   }
+  ]
+ },
+ "L09a": {
+  "text": "[mischievously] ¡Y sí! Un poco PICANTES.",
+  "duration": 3.12,
+  "words": [
+   {
+    "text": "[mischievously]",
+    "type": "word",
+    "start": 0,
+    "end": 0.062
+   },
+   {
+    "text": "¡Y",
+    "type": "word",
+    "start": 0.071,
+    "end": 0.24
+   },
+   {
+    "text": "sí!",
+    "type": "word",
+    "start": 0.32,
+    "end": 0.96
+   },
+   {
+    "text": "Un",
+    "type": "word",
+    "start": 1.12,
+    "end": 1.28
+   },
+   {
+    "text": "poco",
+    "type": "word",
+    "start": 1.36,
+    "end": 1.68
+   },
+   {
+    "text": "PICANTES.",
+    "type": "word",
+    "start": 2,
+    "end": 3.2
+   }
+  ]
+ },
+ "L09b": {
+  "text": "[mischievously] ¡Y sí! Un poco PICANTES.",
+  "duration": 3.2,
+  "words": [
+   {
+    "text": "[mischievously]",
+    "type": "word",
+    "start": 0,
+    "end": 0.062
+   },
+   {
+    "text": "¡Y",
+    "type": "word",
+    "start": 0.071,
+    "end": 0.24
+   },
+   {
+    "text": "sí!",
+    "type": "word",
+    "start": 0.4,
+    "end": 1.04
+   },
+   {
+    "text": "Un",
+    "type": "word",
+    "start": 1.2,
+    "end": 1.28
+   },
+   {
+    "text": "poco",
+    "type": "word",
+    "start": 1.44,
+    "end": 1.76
+   },
+   {
+    "text": "PICANTES.",
+    "type": "word",
+    "start": 2,
+    "end": 3.28
+   }
+  ]
+ },
+ "L10a": {
+  "text": "[excited] [shouting] ¡Solo para ADULTOS!",
+  "duration": 1.76,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.107
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.116,
+    "end": 0.151
+   },
+   {
+    "text": "¡Solo",
+    "type": "word",
+    "start": 0.16,
+    "end": 0.48
+   },
+   {
+    "text": "para",
+    "type": "word",
+    "start": 0.56,
+    "end": 0.72
+   },
+   {
+    "text": "ADULTOS!",
+    "type": "word",
+    "start": 0.8,
+    "end": 1.76
+   }
+  ]
+ },
+ "L10b": {
+  "text": "[excited] [shouting] ¡Solo para ADULTOS!",
+  "duration": 1.76,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.14
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.16,
+    "end": 0.343
+   },
+   {
+    "text": "¡Solo",
+    "type": "word",
+    "start": 0.389,
+    "end": 0.48
+   },
+   {
+    "text": "para",
+    "type": "word",
+    "start": 0.56,
+    "end": 0.72
+   },
+   {
+    "text": "ADULTOS!",
+    "type": "word",
+    "start": 0.8,
+    "end": 1.76
+   }
+  ]
+ },
+ "L11a": {
+  "text": "[excited] [shouting] ¡NO te quedes sin el TUYO!",
+  "duration": 1.92,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.067
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.08,
+    "end": 0.144
+   },
+   {
+    "text": "¡NO",
+    "type": "word",
+    "start": 0.16,
+    "end": 0.24
+   },
+   {
+    "text": "te",
+    "type": "word",
+    "start": 0.32,
+    "end": 0.48
+   },
+   {
+    "text": "quedes",
+    "type": "word",
+    "start": 0.56,
+    "end": 0.8
+   },
+   {
+    "text": "sin",
+    "type": "word",
+    "start": 0.88,
+    "end": 0.96
+   },
+   {
+    "text": "el",
+    "type": "word",
+    "start": 1.04,
+    "end": 1.2
+   },
+   {
+    "text": "TUYO!",
+    "type": "word",
+    "start": 1.24,
+    "end": 1.92
+   }
+  ]
+ },
+ "L11b": {
+  "text": "[excited] [shouting] ¡NO te quedes sin el TUYO!",
+  "duration": 2,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.133
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.16,
+    "end": 0.251
+   },
+   {
+    "text": "¡NO",
+    "type": "word",
+    "start": 0.274,
+    "end": 0.32
+   },
+   {
+    "text": "te",
+    "type": "word",
+    "start": 0.4,
+    "end": 0.56
+   },
+   {
+    "text": "quedes",
+    "type": "word",
+    "start": 0.667,
+    "end": 0.88
+   },
+   {
+    "text": "sin",
+    "type": "word",
+    "start": 0.96,
+    "end": 1.04
+   },
+   {
+    "text": "el",
+    "type": "word",
+    "start": 1.12,
+    "end": 1.2
+   },
+   {
+    "text": "TUYO!",
+    "type": "word",
+    "start": 1.28,
+    "end": 2
+   }
+  ]
+ },
+ "L12a": {
+  "text": "[excited] [shouting] ¡24 noches, punto com!",
+  "duration": 2.48,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.067
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.08,
+    "end": 0.144
+   },
+   {
+    "text": "¡24",
+    "type": "word",
+    "start": 0.16,
+    "end": 0.72
+   },
+   {
+    "text": "noches,",
+    "type": "word",
+    "start": 0.88,
+    "end": 1.387
+   },
+   {
+    "text": "punto",
+    "type": "word",
+    "start": 1.413,
+    "end": 1.68
+   },
+   {
+    "text": "com!",
+    "type": "word",
+    "start": 1.76,
+    "end": 2.48
+   }
+  ]
+ },
+ "L12b": {
+  "text": "[excited] [shouting] ¡24 noches, punto com!",
+  "duration": 2.4,
+  "words": [
+   {
+    "text": "[excited]",
+    "type": "word",
+    "start": 0,
+    "end": 0.036
+   },
+   {
+    "text": "[shouting]",
+    "type": "word",
+    "start": 0.044,
+    "end": 0.073
+   },
+   {
+    "text": "¡24",
+    "type": "word",
+    "start": 0.08,
+    "end": 0.72
+   },
+   {
+    "text": "noches,",
+    "type": "word",
+    "start": 0.8,
+    "end": 1.32
+   },
+   {
+    "text": "punto",
+    "type": "word",
+    "start": 1.36,
+    "end": 1.68
+   },
+   {
+    "text": "com!",
+    "type": "word",
+    "start": 1.76,
+    "end": 2.4
+   }
+  ]
+ },
+ "beat150": {
+  "text": "Instrumental hard-hitting hype trap beat for a viral TikTok ad, 45 seconds, exactly 150 bpm, 4/4. Aggressive and loud from the very first beat: booming distorted 808 bass, punchy kick on every beat, sharp clap on beats 2 and 4, fast rolling trap hi-hats, a catchy bouncy bell melody with sleigh bells, brass stabs on the downbeat of every bar. Maximum energy, no intro, no breakdown, no quiet parts, constant full groove, riser and extra percussion from 20 seconds. Strictly instrumental: no vocals, no rapping, no ad-libs, no shouts.",
+  "duration": 45,
+  "words": []
+ }
+}

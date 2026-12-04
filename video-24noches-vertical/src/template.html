@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>24noches · vertical</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Fraunces"; font-weight: 500; font-style: normal; src: url("assets/fonts/fraunces-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Fraunces"; font-weight: 600; font-style: normal; src: url("assets/fonts/fraunces-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Fraunces"; font-weight: 500; font-style: italic; src: url("assets/fonts/fraunces-latin-500-italic.woff2") format("woff2"); }
+      @font-face { font-family: "Manrope"; font-weight: 600; font-style: normal; src: url("assets/fonts/manrope-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Manrope"; font-weight: 700; font-style: normal; src: url("assets/fonts/manrope-latin-700-normal.woff2") format("woff2"); }
+      :root { --night: #0e1a33; --page: #0b1530; --cream: #faf4e8; --coral: #f0605d; --gold: #e9c46a; --wine: #8e1f3a; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #050a18; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Fraunces", serif; font-weight: 600; color: var(--cream); }
+      .layer, .shot { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+      #void-in { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 55% at 50% 42%, #16285a 0%, #0a1430 50%, #050a18 100%); }
+      .star, .flake { position: absolute; border-radius: 50%; background: #fff; }
+      .flake { top: -20px; }
+      .bg, .z { position: absolute; inset: 0; }
+      /* Todo lo que se lee cabe en la zona que TikTok, Reels y Shorts dejan libre:
+         de 288 a 1248 px de alto; de 120 a 888 px de ancho arriba y hasta 780 px abajo. */
+      .cap { position: absolute; left: 140px; width: 640px; line-height: 1.02; letter-spacing: -0.02em; }
+      .cap .w { display: inline-block; }
+      .big { position: absolute; left: 120px; width: 768px; text-align: center; line-height: 0.9; letter-spacing: -0.04em; }
+      .hero { position: absolute; }
+      .gold { color: var(--gold); } .coral { color: var(--coral); } .night { color: var(--night); } .wine { color: var(--wine); } .cream { color: var(--cream); }
+
+      /* Puerta suelta */
+      .door { position: absolute; perspective: 1400px; }
+      .door .in, .cell .inside { position: absolute; inset: 0; border-radius: 15%; background: radial-gradient(circle at 50% 55%, #fff2c2, #e9c46a 55%, #a9781f); box-shadow: inset 0 0 0 3px #7a5a1a, inset 0 10px 20px rgba(0, 0, 0, 0.4); display: grid; place-items: center; }
+      .door .lf, .cell .leaf { position: absolute; inset: 0; border-radius: 15%; display: grid; place-items: center; color: #a9b8dc; background: linear-gradient(150deg, #2b4486, #111e3d); border: 2px solid #3a5199; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.07), inset 0 -14px 20px rgba(0, 0, 0, 0.3); backface-visibility: hidden; }
+      .door .lf::after, .cell .leaf::after { content: ""; position: absolute; right: 9%; top: 50%; width: 8%; height: 8%; margin-top: -4%; border-radius: 50%; background: #5e6f9b; }
+      .door.today .lf, .cell.today .leaf { border: 5px solid var(--gold); color: var(--gold); }
+
+      /* Calendario */
+      .cal { position: absolute; width: 460px; height: 736px; left: 250px; perspective: 1600px; }
+      .cal .front { position: absolute; inset: 0; border-radius: 26px; padding: 14px 22px 22px; background: linear-gradient(180deg, #0a1430 0%, #2b4687 85%); border: 2px solid #3a5199; box-shadow: 0 40px 80px rgba(0, 0, 0, 0.55); }
+      .cal .plaque { height: 58px; display: flex; align-items: center; justify-content: center; font-style: italic; font-weight: 500; font-size: 34px; color: var(--gold); }
+      .cal .cells { display: grid; grid-template-columns: repeat(4, 95px); gap: 12px; }
+      .cell { position: relative; width: 95px; height: 95px; perspective: 520px; }
+      .cell .inside svg { width: 46%; height: 46%; }
+      .cell .leaf { font-size: 36px; border-width: 1px; }
+
+      .pill { display: inline-block; background: var(--coral); color: var(--night); font-family: "Manrope", sans-serif; font-weight: 700; border-radius: 999px; }
+      .stamp { position: absolute; left: 224px; top: 330px; width: 560px; height: 560px; border-radius: 50%; border: 22px solid var(--coral); display: grid; place-items: center; color: var(--coral); font-size: 250px; letter-spacing: -0.04em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+      <div id="void" class="clip layer" data-start="0" data-duration="__DUR__" data-track-index="0" data-track-kind="graphics" style="z-index: 1">
+        <div id="void-in" data-layout-ignore><div id="stars"></div><div id="snow"></div></div>
+      </div>
+
+      <!-- 1 · Gancho: «¡Eh! ¿Qué hay detrás de la puerta 1?» -->
+      <div id="s1" class="clip shot" data-start="__S1__" data-track-index="1" data-track-kind="graphics" style="z-index: 2"><div class="z">
+        <div class="cap" style="top: 296px; font-size: 96px"><span class="w gold">¡Eh!</span><br /><span class="w">¿Qué</span> <span class="w">hay</span> <span class="w">detrás</span><br /><span class="w">de</span> <span class="w">la</span> <span class="w">puerta</span> <span class="w gold">1?</span></div>
+        <div class="hero door today" id="d1" style="left: 270px; top: 700px; width: 440px; height: 440px">
+          <div class="in"><svg viewBox="0 0 24 24" width="200" height="200"><path fill="#8E1F3A" d="M12 21s-7.5-4.6-7.5-10.1C4.5 8 6.6 6 9 6c1.3 0 2.4.6 3 1.7C12.6 6.6 13.7 6 15 6c2.4 0 4.5 2 4.5 4.9C19.5 16.4 12 21 12 21z"/></svg></div>
+          <div class="lf" id="d1-lf" style="font-size: 250px">1</div>
+        </div>
+      </div></div>
+
+      <!-- 2 · «¡24 sorpresas!» -->
+      <div id="s2" class="clip shot" data-start="__S2__" data-track-index="1" data-track-kind="graphics" style="z-index: 3"><div class="bg" style="background: #8e1f3a"></div><div class="z">
+        <div class="big hero gold" id="n24" style="top: 330px; font-size: 520px">24</div>
+        <div class="cap cream" style="top: 850px; font-size: 124px"><span class="w" id="s2-word">sorpresas</span></div>
+        <div id="hearts" style="position: absolute; left: 140px; top: 1030px; width: 640px; display: grid; grid-template-columns: repeat(8, 62px); gap: 12px"></div>
+      </div></div>
+
+      <!-- 3 · «¡Para la persona que amas!» -->
+      <div id="s3" class="clip shot" data-start="__S3__" data-track-index="1" data-track-kind="graphics" style="z-index: 4"><div class="bg" style="background: #f0605d"></div><div class="z">
+        <div class="hero" style="left: 294px; top: 310px; width: 420px; height: 420px"><svg viewBox="0 0 24 24" width="420" height="420"><path fill="#0E1A33" d="M12 21s-7.5-4.6-7.5-10.1C4.5 8 6.6 6 9 6c1.3 0 2.4.6 3 1.7C12.6 6.6 13.7 6 15 6c2.4 0 4.5 2 4.5 4.9C19.5 16.4 12 21 12 21z"/></svg></div>
+        <div class="cap night" style="top: 780px; font-size: 118px"><span class="w">Para</span> <span class="w">la</span><br /><span class="w">persona</span><br /><span class="w">que</span> <span class="w cream">amas</span></div>
+      </div></div>
+
+      <!-- 4 · «¡Escritas en 2 minutos!» -->
+      <div id="s4" class="clip shot" data-start="__S4__" data-track-index="1" data-track-kind="graphics" style="z-index: 5"><div class="bg" style="background: #e9c46a"></div><div class="z">
+        <div class="big hero night" id="timer" style="top: 380px; font-size: 330px">2:00</div>
+        <div class="cap night" style="top: 800px; font-size: 118px"><span class="w">Escritas</span><br /><span class="w">en</span> <span class="w wine">2</span><br /><span class="w wine">minutos</span></div>
+      </div></div>
+
+      <!-- 5 · «¡Con su nombre en la portada!» -->
+      <div id="s5" class="clip shot" data-start="__S5__" data-track-index="1" data-track-kind="graphics" style="z-index: 6"><div class="z">
+        <div class="cap" style="top: 296px; font-size: 104px"><span class="w">Con</span> <span class="w gold">su</span><br /><span class="w gold">nombre</span><br /><span class="w">en</span> <span class="w">la</span> <span class="w">portada</span></div>
+        <div class="hero" id="plate" style="left: 150px; top: 760px; width: 620px; height: 400px; border-radius: 36px; background: linear-gradient(180deg, #0a1430 0%, #2b4687 100%); border: 3px solid #3a5199; box-shadow: 0 40px 80px rgba(0,0,0,.55); display: grid; place-items: center">
+          <span id="plate-t" style="display: inline-block; font-style: italic; font-weight: 500; font-size: 170px; color: #e9c46a">Para ti</span>
+        </div>
+      </div></div>
+
+      <!-- 6 · «¡Una puerta cada día!» -->
+      <div id="s6" class="clip shot" data-start="__S6__" data-track-index="1" data-track-kind="graphics" style="z-index: 7"><div class="z">
+        <div class="cap" style="top: 296px; font-size: 104px"><span class="w">Una</span> <span class="w">puerta</span><br /><span class="w gold">cada</span> <span class="w gold">día</span></div>
+        <div class="cal hero" id="calA" style="top: 600px"></div>
+      </div></div>
+
+      <!-- 7 · «¿Vas tarde? ¡Aún llegas!» -->
+      <div id="s7" class="clip shot" data-start="__S7__" data-track-index="1" data-track-kind="graphics" style="z-index: 8"><div class="bg" id="s7-bg" style="background: #faf4e8"></div><div class="z">
+        <div class="cap night" style="top: 330px; font-size: 150px"><span class="w">¿Vas</span><br /><span class="w">tarde?</span></div>
+        <div class="cap wine hero" id="aun" style="top: 760px; font-size: 176px"><span class="w">¡Aún</span><br /><span class="w">llegas!</span></div>
+      </div></div>
+
+      <!-- 8 · «¡Las que ya han pasado se abren de golpe!» -->
+      <div id="s8" class="clip shot" data-start="__S8__" data-track-index="1" data-track-kind="graphics" style="z-index: 9"><div class="z">
+        <div class="cap" style="top: 296px; font-size: 62px"><span class="w">Las</span> <span class="w">que</span> <span class="w">ya</span> <span class="w">han</span> <span class="w">pasado</span></div>
+        <div class="cap" style="top: 372px; font-size: 92px"><span class="w">se</span> <span class="w">abren</span> <span class="w gold">de</span> <span class="w gold">golpe</span></div>
+        <div class="cal hero" id="calB" style="top: 610px"></div>
+      </div></div>
+
+      <!-- 9 · «¡Y sí! Un poco picantes.» -->
+      <div id="s9" class="clip shot" data-start="__S9__" data-track-index="1" data-track-kind="graphics" style="z-index: 10"><div class="bg" style="background: #8e1f3a"></div><div class="z">
+        <div class="cap gold" style="top: 320px; font-size: 130px"><span class="w">¡Y</span> <span class="w">sí!</span></div>
+        <div class="cap cream" style="top: 560px; font-size: 150px"><span class="w">Un</span> <span class="w">poco</span></div>
+        <div class="cap coral hero" id="pic" style="top: 740px; font-size: 168px"><span class="w">picantes</span></div>
+      </div></div>
+
+      <!-- 10 · «¡Solo para adultos!» -->
+      <div id="s10" class="clip shot" data-start="__S10__" data-track-index="1" data-track-kind="graphics" style="z-index: 11"><div class="z">
+        <div class="stamp hero" id="stamp">+18</div>
+        <div class="cap" style="top: 960px; font-size: 112px"><span class="w">Solo</span> <span class="w">para</span><br /><span class="w coral">adultos</span></div>
+      </div></div>
+
+      <!-- 11 · «¡No te quedes sin el tuyo!» -->
+      <div id="s11" class="clip shot" data-start="__S11__" data-track-index="1" data-track-kind="graphics" style="z-index: 12"><div class="z">
+        <div class="cap" style="top: 296px; font-size: 112px"><span class="w">No</span> <span class="w">te</span> <span class="w">quedes</span><br /><span class="w">sin</span> <span class="w">el</span> <span class="w gold">tuyo</span></div>
+        <div class="cal hero" id="calC" style="top: 680px"></div>
+      </div></div>
+
+      <!-- 12 · «¡24 noches, punto com!» -->
+      <div id="s12" class="clip shot" data-start="__S12__" data-track-index="1" data-track-kind="graphics" style="z-index: 13"><div class="z">
+        <div class="hero" id="logo" style="left: 354px; top: 330px; width: 300px; height: 300px"><svg viewBox="0 0 32 32" width="300" height="300"><rect width="32" height="32" rx="8" fill="#8E1F3A" /><path d="M9 26V14a7 7 0 0 1 14 0v12z" fill="#FBF4EC" /><path d="M16 22.2s-4.2-2.6-4.2-5.4c0-1.5 1.1-2.5 2.3-2.5.8 0 1.5.4 1.9 1.1.4-.7 1.1-1.1 1.9-1.1 1.2 0 2.3 1 2.3 2.5 0 2.8-4.2 5.4-4.2 5.4z" fill="#8E1F3A" /><circle cx="24.5" cy="7.5" r="1.6" fill="#E3B55B" /></svg></div>
+        <div class="big" style="top: 690px; font-size: 150px; letter-spacing: -0.02em"><span class="w gold">24</span><span class="w">noches</span></div>
+        <div class="big gold" style="top: 880px; font-size: 76px; letter-spacing: -0.01em; font-family: 'Manrope', sans-serif; font-weight: 700"><span class="w" id="url">24noches.com</span></div>
+        <div class="cap" style="top: 1040px; text-align: center"><span class="pill" id="cta" style="font-size: 56px; padding: 30px 54px; letter-spacing: 0">Crear su calendario</span></div>
+      </div></div>
+
+      <!-- Sonido: base trap a 150 pulsos por minuto y la voz «Tony», frase a frase (ElevenLabs) -->
+      <audio id="musica" class="clip" src="assets/musica.mp3" data-start="0" data-duration="__DUR__" data-track-index="2" data-volume="1"></audio>
+__VOICES__
+    </div>
+
+    <script>
+      const DUR = __DUR__;
+      const BEAT = 0.4; // 150 pulsos por minuto; un compás = 1,6 s
+      // Cada frase: en qué segundo empieza su plano (t), cuánto dura (d) y cuándo suena cada palabra (w)
+      const CUES = __CUES__;
+
+      // ---------- Decorado determinista ----------
+      let seed = 24;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+      const stars = document.getElementById("stars");
+      for (let i = 0; i < 120; i++) {
+        const s = document.createElement("div"), r = 2 + rnd() * 4;
+        s.className = "star";
+        s.style.cssText = `left:${rnd() * 1080}px;top:${rnd() * 1920}px;width:${r}px;height:${r}px;opacity:${0.25 + rnd() * 0.6}`;
+        stars.appendChild(s);
+      }
+      const snow = document.getElementById("snow"), flakes = [];
+      for (let i = 0; i < 50; i++) {
+        const f = document.createElement("div"), r = 6 + rnd() * 10;
+        f.className = "flake";
+        f.style.cssText = `left:${rnd() * 1080}px;width:${r}px;height:${r}px;opacity:${0.25 + rnd() * 0.5}`;
+        snow.appendChild(f);
+        flakes.push({ el: f, from: -rnd() * 2000, speed: 90 + rnd() * 110, sway: 30 + rnd() * 70 });
+      }
+      const HEART = (c) => `<svg viewBox="0 0 24 24"><path fill="${c}" d="M12 21s-7.5-4.6-7.5-10.1C4.5 8 6.6 6 9 6c1.3 0 2.4.6 3 1.7C12.6 6.6 13.7 6 15 6c2.4 0 4.5 2 4.5 4.9C19.5 16.4 12 21 12 21z"/></svg>`;
+      const hearts = document.getElementById("hearts");
+      for (let i = 0; i < 24; i++) hearts.insertAdjacentHTML("beforeend", `<div class="h" style="width:62px;height:62px">${HEART("#F0605D")}</div>`);
+
+      // Calendario de 24 puertas, en el orden de la web
+      const ORDER = [7, 13, 2, 19, 10, 4, 22, 15, 1, 17, 9, 5, 20, 11, 16, 3, 8, 23, 6, 14, 21, 12, 18, 24];
+      function buildCal(id, today) {
+        const cells = ORDER.map((n) => `<div class="cell${n === today ? " today" : ""}"><div class="inside">${HEART("#8E1F3A")}</div><div class="leaf" id="${id}-${n}">${n}</div></div>`).join("");
+        document.getElementById(id).innerHTML = `<div class="front" id="${id}-f"><div class="plaque">Para ti</div><div class="cells">${cells}</div></div>`;
+      }
+      buildCal("calA", 3); buildCal("calB", 12); buildCal("calC", 24);
+      const leaves = (id, test) => ORDER.filter(test).sort((a, b) => a - b).map((n) => `#${id}-${n}`);
+
+      // ---------- Línea de tiempo ----------
+      const tl = gsap.timeline({ paused: true });
+      gsap.set(".leaf, .lf", { transformOrigin: "0% 50%" });
+      const hit = (target, scale, t) => tl.to(target, { scale, duration: 0.08, ease: "power2.out", yoyo: true, repeat: 1 }, t);
+      const open = (targets, t, stagger) => tl.to(targets, { rotationY: -118, duration: 0.3, stagger: stagger || 0, ease: "back.out(1.8)" }, t);
+      const shake = (target, t, px) => tl.to(target, { x: px || 14, duration: 0.04, yoyo: true, repeat: 7, ease: "sine.inOut" }, t);
+      const W = (line, i) => { const c = CUES[line]; return c.w[i] !== undefined ? c.w[i] : c.t + i * 0.18; };
+      const last = (line) => CUES[line].w[CUES[line].w.length - 1];
+
+      flakes.forEach((f) => tl.fromTo(f.el, { y: f.from, x: 0 }, { y: f.from + f.speed * DUR, x: f.sway, duration: DUR, ease: "none" }, 0));
+
+      // Cada plano entra en el primer pulso de su compás: llega un poco grande y se asienta.
+      // Sus palabras saltan cuando la voz las dice, y su protagonista late en cada pulso.
+      const SHOTS = ["L01", "L02", "L03", "L04", "L05", "L06", "L07", "L08", "L09", "L10", "L11", "L12"];
+      SHOTS.forEach((line, i) => {
+        const s = "#s" + (i + 1), c = CUES[line];
+        if (i > 0) tl.fromTo(s + " .z", { scale: 1.22, rotation: i % 2 ? 2.5 : -2.5 }, { scale: 1, rotation: 0, duration: 0.28, ease: "expo.out" }, c.t);
+        document.querySelectorAll(s + " .cap .w, " + s + " .big .w").forEach((el, k) => {
+          if (el.id === "url" || el.id === "s2-word" || el.closest("#aun")) return;
+          tl.fromTo(el, { opacity: 0, scale: 0.4, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.2, ease: "back.out(2.6)" }, Math.max(0, W(line, k) - 0.03));
+        });
+        for (let b = 1; c.t + b * BEAT < c.t + c.d - 0.05; b++) hit(s + " .hero", b % 4 === 0 ? 1.1 : 1.055, c.t + b * BEAT);
+      });
+
+      // 1 · la puerta tiembla y se abre justo antes del corte
+      shake("#d1", W("L01", 0), 18);
+      shake("#d1", W("L01", 7), 22);
+      open("#d1-lf", CUES.L02.t - 0.36);
+
+      // 2 · el contador sube hasta 24, salta «sorpresas» y caen los 24 corazones
+      const n24 = document.getElementById("n24"), count = { v: 1 };
+      tl.fromTo(count, { v: 1 }, { v: 24, duration: 0.5, ease: "power2.out", onUpdate: () => (n24.textContent = Math.round(count.v)) }, CUES.L02.t);
+      tl.fromTo("#s2-word", { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.22, ease: "expo.out" }, W("L02", 1));
+      tl.fromTo("#hearts .h", { opacity: 0, scale: 0, y: -40 }, { opacity: 1, scale: 1, y: 0, duration: 0.22, stagger: 0.028, ease: "back.out(2.5)" }, W("L02", 1));
+
+      // 4 · el cronómetro baja de 2:00 a 0:00 en un compás
+      const timer = document.getElementById("timer"), clock = { v: 120 };
+      const mmss = (v) => Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
+      tl.fromTo(clock, { v: 120 }, { v: 0, duration: 1.15, ease: "power1.in", onUpdate: () => (timer.textContent = mmss(Math.round(clock.v))) }, CUES.L04.t + 0.05);
+
+      // 5 · «su nombre»: salta la placa
+      tl.fromTo("#plate-t", { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "back.out(2.4)" }, W("L05", 2));
+
+      // 6 · una puerta en cada pulso
+      [1, 2, 3].forEach((n, k) => open("#calA-" + n, CUES.L06.t + k * BEAT));
+
+      // 7 · «¡Aún llegas!»: el fondo cambia de golpe
+      tl.fromTo("#aun .w", { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: 0.2, stagger: 0.12, ease: "expo.out" }, W("L07", 2));
+      tl.to("#s7-bg", { backgroundColor: "#e9c46a", duration: 0.12, ease: "none" }, W("L07", 2));
+
+      // 8 · «…de golpe»: todas las que ya pasaron, a la vez, y tiembla todo
+      open(leaves("calB", (n) => n < 12), W("L08", 8));
+      shake("#s8 .z", W("L08", 8), 20);
+
+      // 9 · «picantes» tiembla
+      shake("#pic", W("L09", 4), 16);
+
+      // 10 · el sello «+18» cae en la primera palabra
+      tl.fromTo("#stamp", { scale: 3.2, rotation: 8, opacity: 0 }, { scale: 1, rotation: -12, opacity: 1, duration: 0.2, ease: "power4.in" }, CUES.L10.t);
+      shake("#s10 .z", CUES.L10.t + 0.2, 16);
+
+      // 11 · «…el tuyo»: se abren las 24
+      open(leaves("calC", () => true), W("L11", 5), 0.012);
+      shake("#s11 .z", W("L11", 5), 18);
+
+      // 12 · cierre: logo, nombre, web en «punto com» y botón latiendo hasta el final
+      tl.fromTo("#logo", { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: 0.3, ease: "back.out(2)" }, CUES.L12.t);
+      tl.fromTo("#url", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2.4)" }, W("L12", 2));
+      tl.fromTo("#cta", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.2)" }, Math.ceil((last("L12") + 0.3) / BEAT) * BEAT);
+      for (let t = Math.ceil((last("L12") + 0.3) / BEAT) * BEAT + 2 * BEAT; t < DUR - 0.3; t += 2 * BEAT) hit("#cta", 1.08, t);
+      tl.set({}, {}, DUR);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
