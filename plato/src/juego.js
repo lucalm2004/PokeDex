@@ -1263,6 +1263,7 @@ function aplicarFx(f = {}, actor) {
   if (f.curaPct) S.players.forEach(p => { p.pm = pmMax(p); });
   if (f.combate && ENEMIGOS[f.combate]) { S.siguiente = S.siguiente || []; S.siguiente.unshift({ pelea: f.combate }); out.push(`¡Pelea contra ${ENEMIGOS[f.combate].nombre}!`); }
   if (f.encargo) aceptarEncargo(f.encargo, out);
+  if (f.tienda && TIENDAS[f.tienda]) { S.siguiente = S.siguiente || []; S.siguiente.unshift({ tienda: f.tienda }); }
   if (f.companero) unirCompanero(f.companero, out);
   if (f.mejora) { S.players.forEach(p => { p.mejora = Math.min(5, (p.mejora || 0) + f.mejora); }); out.push(`+${f.mejora} al daño de las armas`); }
   if (f.talento && actor) { const i = idx(actor); for (let k = 0; k < f.talento; k++) S.aprender.push({ i, talento: true }); out.push(`${actor.nombre}: talento extra`); }
@@ -1810,6 +1811,13 @@ function escenaViaje() {
           { txt: "Seguir solos", stat: null, ok: { t: "Cada uno por su camino.", fx: {} } }] };
     }
   }
+  /* Un buhonero errante: una tienda pequeña en mitad del camino. */
+  if (Math.random() < 0.18 && !(S.vistosBuhonero || []).includes(S.acto)) {
+    S.vistosBuhonero = (S.vistosBuhonero || []).concat(S.acto);
+    const clave = azarDe(Object.keys(TIENDAS).filter(k => k !== ACTOS[S.acto].tienda));
+    return { tipo: "prueba", viaje: true, pnj: TIENDAS[clave].pnj, titulo: "Un buhonero en el camino", texto: `Un carro cargado hasta los topes os cierra el paso. ${TIENDAS[clave].saludo}`,
+      opciones: [{ txt: "Ver su género", stat: null, ok: { t: "El buhonero abre las lonas del carro.", fx: { tienda: clave } } }, { txt: "Seguir de largo", stat: null, ok: { t: "«¡Vosotros os lo perdéis!»", fx: {} } }] };
+  }
   const pool = (D.VIAJE || []).filter(e => (!e.actos || e.actos.includes(S.acto)) && !S.vistosEv.includes(e.id));
   if (!pool.length) return null;
   const ev = azarDe(pool);
@@ -1862,6 +1870,13 @@ function procesarSiguiente() {
     if (sig.cebo) Object.assign(S.esc, { titulo: "Un mímico glotón", unico: true, botinSeguro: true, botinBueno: true, victoria: { t: "El mímico revienta y escupe todo lo que se había tragado.", fx: { xp: 6 + S.acto * 2, oro: 18 + S.acto * 8 } } });
     log(`¡Pelea! · ${ENEMIGOS[k].nombre}`, "ko");
     return iniciarCombate(S.esc);
+  }
+  if (sig.tienda) {
+    const T = TIENDAS[sig.tienda];
+    S.esc = { tipo: "tienda", tienda: sig.tienda, fondo: paisaje, pnj: T.pnj, titulo: T.nombre };
+    log(`Buhonero · ${T.nombre}`, "esc");
+    abrirTienda(S.esc);
+    guardar(); return render();
   }
   if (sig.historia) { S.esc = escenaHistoria(sig.historia); S.esc.fondo = paisaje; log(`Historia · ${S.esc.titulo}`, "esc"); }
   else if (sig.viaje) { const e = escenaViaje(); if (!e) return procesarSiguiente(); S.esc = opcionDeClase(e); e.fondo = paisaje; log(`Por el camino · ${e.titulo}`, "esc"); }
