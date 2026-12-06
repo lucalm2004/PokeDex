@@ -4170,8 +4170,6 @@ if (/^#prueba/.test(location.hash)) window.__dym = { xp: n => { ganarXp(n); rend
 render();
 if (typeof INTERFAZ !== "undefined") INTERFAZ.pintar(document);
 conectar();
-})();
-
 /* Al cambiar el alto visible (barra del navegador, giro, teclado) se recoloca todo: escenario e interfaz. */
 (function () {
   let t = null;
@@ -4180,4 +4178,5 @@ conectar();
   window.addEventListener("orientationchange", recolocar);
   window.addEventListener("pageshow", recolocar);
   recolocar();
+})();
 })();

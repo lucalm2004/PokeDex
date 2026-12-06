@@ -77,7 +77,9 @@ const ESCENARIO = (() => {
     cacheSprite.set(clave, v);
     return v;
   }
+  const CHIBI = () => tabla("HEROES_CHIBI") && tabla("HEROES_CHIBI").componer;
   const spriteHeroe = look => sprite("h:" + JSON.stringify(look), [
+    CHIBI() ? () => { const g = tabla("HEROES_CHIBI").componer(look); if (g) g.escala = 1.5; return g; } : null,
     tabla("HEROES_FR") && tabla("HEROES_FR").componer ? () => { const g = tabla("HEROES_FR").componer(look); if (g) g.escala = 0.5; return g; } : null,
     tabla("HEROES_BG") && tabla("HEROES_BG").componer ? () => { const g = tabla("HEROES_BG").componer(look); if (g) g.escala = 0.5; return g; } : null,
     tabla("HEROES_128") && tabla("HEROES_128").componer ? () => { const g = tabla("HEROES_128").componer(look); if (g) g.escala = 0.5; return g; } : null,
@@ -651,7 +653,22 @@ const ESCENARIO = (() => {
             else if (e.tipo === "golpe" && e.objetivo === a.id && p < 0.7 && pose === "normal") pose = "herido";
             else if (e.tipo === "salto" && (e.actor === a.id || e.actor === "h*") && pose === "normal") pose = "victoria";
           }
-          const v = spriteHeroe(pose === "normal" ? a.h.look : Object.assign({}, a.h.look, { pose }));
+          const chibi = !!CHIBI();
+          let v;
+          if (chibi) {
+            /* Muñequito de 16 bits: cada pose con sus fotogramas (andar, respirar, golpear...). */
+            let nombre = a.h.caido ? "caido" : pose === "normal" && marcha ? "andar" : pose, fr = 0;
+            if (nombre === "andar") fr = Math.floor(ahora / 120 + a.i) % 4;
+            else if (nombre === "normal") fr = reducido ? 0 : Math.floor(ahora / 520 + a.i * 0.37) % 2;
+            else if (nombre === "victoria" || nombre === "conjuro") fr = Math.floor(ahora / 180) % 2;
+            else if (nombre === "ataque") { const ea = efectos.find(e => e.tipo === "ataque" && e.actor === a.id); const pa = ea ? (ahora - ea.t0) / ea.dur : 0.5; fr = pa < 0.42 ? 0 : pa < 0.6 ? 1 : 2; }
+            v = spriteHeroe(Object.assign({}, a.h.look, { pose: nombre, frame: fr }));
+            if (a.h.caido) {
+              b.drawImage(v.normal, Math.round(a.fx - (v.w * v.k) / 2), Math.round(a.fy - (v.pie * v.k)), v.w * v.k, v.h * v.k);
+              marcas[a.id] = { alto: 12 };
+              continue;
+            }
+          } else v = spriteHeroe(pose === "normal" ? a.h.look : Object.assign({}, a.h.look, { pose }));
           if (a.h.caido) {
             sombraSuelo(a.fx, a.fy, (v.ancho * v.k) * 0.9);
             b.drawImage(v.tumbado, Math.round(a.fx - (v.tcx * v.k)), Math.round(a.fy - (v.tpie * v.k)), v.tw * v.k, v.w * v.k);
@@ -660,6 +677,7 @@ const ESCENARIO = (() => {
           }
           let bob;
           if (reducido) bob = 0;
+          else if (chibi) bob = 0;
           else if (marcha) bob = -Math.abs(Math.round(Math.sin(ahora / 160 + a.i * 1.3) * 2));
           else bob = Math.floor((ahora / 520 + a.i * 0.37) % 2);
           sombraSuelo(a.fx, a.fy, Math.max(16, (v.ancho * v.k) * 0.8));
