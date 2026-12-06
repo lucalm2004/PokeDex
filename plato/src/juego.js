@@ -38,6 +38,8 @@ let vista = "inicio";
 let ocupado = false, submenu = null, modal = null, esperandoHost = false, remoto = null;
 let dadoVisto = 0, efectosVistos = 0;
 let escJuego = null, escSel = null, escInicio = null;
+/* «Ver todo»: oculta la interfaz para contemplar el escenario o el mapa entero. */
+let verTodo = false;
 
 /* Bendiciones: mejoras permanentes para todo el grupo que se eligen (1 de 3) tras vencer a un jefe o a una élite. */
 const BENDICIONES = {
@@ -3718,6 +3720,7 @@ function renderSeleccion() {
   const jugadores = sel.online ? jugadoresSala() : sel.heroes.map((x, i) => ({ id: "l" + i, heroe: x, listo: false }));
   if (!escSel) escSel = ESCENARIO.crear($("#lienzo-sel"), { observar: $("#p-seleccion"), limites: () => [$("#caja-sel").clientWidth - 12, Math.max(60, window.innerHeight * (window.innerHeight < 600 ? 0.11 : window.innerHeight < 760 ? 0.15 : 0.25))] });
   escSel.ajustar();
+  { const tj = $("#sel-jugadores").getBoundingClientRect().top; if (tj > 0) escSel.completa(Math.round(Math.max(window.innerHeight * 0.22, tj - 6))); }
   escSel.mostrar({ fondo: "taberna", heroes: jugadores.map(j => ({ look: Object.assign({ raza: j.heroe.raza, clase: j.heroe.clase }, j.heroe.look) })), rival: { tipo: "pnj", clave: "tabernero" }, activo: sel.online ? 0 : sel.actual });
   const nombre = $("#sel-nombre");
   if (document.activeElement !== nombre) nombre.value = h.nombre;
@@ -3838,7 +3841,7 @@ function renderJuego() {
   /* En combate el escenario ocupa toda la pantalla y la interfaz flota encima: se mide dónde empieza el HUD. */
   /* El escenario ocupa siempre toda la pantalla; el suelo queda justo encima de la interfaz. */
   const tope = (enMapa && verGrafo) ? window.innerHeight * 0.6 : Math.min(...["#grupo", "#panel"].map(q => $(q).getBoundingClientRect().top).filter(y => y > 40));
-  escJuego.completa(Math.round(Math.max(window.innerHeight * 0.36, Math.min(window.innerHeight * (S.combate || (enMapa && !verGrafo) ? 0.84 : 0.72), tope - (S.combate ? 0 : 4)))));
+  escJuego.completa(verTodo ? Math.round(window.innerHeight * 0.78) : Math.round(Math.max(window.innerHeight * 0.36, Math.min(window.innerHeight * (S.combate || (enMapa && !verGrafo) ? 0.84 : 0.72), tope - (S.combate ? 0 : 4)))));
   /* Entrada en combate a lo Pokémon: destellos y la cámara se aleja del héroe; la interfaz aparece después. */
   if (enCombateLleno && !renderJuego.enCombate && !RAPIDO) {
     escJuego.efecto({ tipo: "encuentro", actor: "h" + Math.max(0, heroeVista()), dur: 1300 });
@@ -3972,7 +3975,7 @@ function sincronizarEscenario() {
       pnj: rivales[0] && !rivales[0].derrotado && rivales[0].tipo !== "enemigo" ? { tipo: rivales[0].tipo, clave: rivales[0].clave } : null };
   }
   escJuego.mostrar({
-    lugarMapa, sinBarras: !!S.combate, fondo, rivales, niebla: Math.max(niebla, clima === "niebla" ? 0.55 : 0), marcha, clima, hora,
+    lugarMapa, verTodo, sinBarras: !!S.combate, fondo, rivales, niebla: Math.max(niebla, clima === "niebla" ? 0.55 : 0), marcha, clima, hora,
     ruta: Math.max(0, S.acto), cenital,
     companero: S.companero && COMPANEROS[S.companero.clave] ? { clave: COMPANEROS[S.companero.clave].sprite } : null, mascota: S.mascota ? S.mascota.clave : null, objetivo: S.combate ? miObjetivo() : -1, activo: S.final || S.derrota ? -1 : S.combate ? heroeVista() : S.turno, esperaRival: !!(S.combate && S.combate.enemigoActua), actua: actorQueActua(),
     heroes: S.players.map((p, i) => ({ nombre: p.nombre, fila: filaDe(i), look: lookConGesto(i), caido: p.alma <= 0, aturdido: !!(p.est && (p.est.paralisis || p.est.congelado)), estados: S.combate ? colores(p) : [] }))
@@ -4576,6 +4579,7 @@ document.addEventListener("click", ev => {
     case "bestia": return abrirModal({ tipo: "compendio", pestana: "bestiario", k: ds.k });
     case "pestana": modal.pestana = ds.p; return renderModal();
     case "cronica": return abrirModal({ tipo: "cronica" });
+    case "ver-todo": verTodo = !verTodo; $("#p-juego").classList.toggle("viendo-todo", verTodo); $("#ver-todo .vt-txt").textContent = verTodo ? "Volver" : "Ver"; sonar("clic"); return render();
     case "ver-camino": caminoMirado(); caminoVisto = +ds.v; verGrafo = false; sonar("clic"); return render();
     case "grafo": verGrafo = !verGrafo; return render();
     case "objetos": submenu = "objetos"; return renderEscena();

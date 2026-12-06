@@ -1486,6 +1486,37 @@ details.vender .menu { margin-top: 6px; }
 .aviso { font-family: var(--f-px) !important; background: var(--win-bg) !important; border: 2px solid var(--win-borde) !important; border-radius: 8px !important; box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 10px 24px -8px #000 !important; backdrop-filter: none !important; }
 .juego.encuentro .anuncio { visibility: hidden; }
 
+/* ---------- Botón flotante «Ver todo» ---------- */
+.ver-todo { position: fixed !important; z-index: 6 !important; right: 12px; top: calc(max(10px, env(safe-area-inset-top, 0px)) + 52px); display: flex; align-items: center; gap: 5px;
+  padding: 6px 10px 6px 8px; font-family: var(--f-px); font-size: 12.5px; font-weight: 700; color: #fff3cf; background: var(--win-bg); border: 2px solid var(--win-borde); border-radius: 8px;
+  box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 6px 14px -6px #000; }
+.ver-todo .vt-ojo { font-size: 14px; line-height: 1; filter: grayscale(.2); }
+.ver-todo:active { transform: translateY(1px); }
+.juego.modo-combate:not(.viendo-todo) .ver-todo { top: calc(max(10px, env(safe-area-inset-top, 0px)) + 96px); bottom: auto; padding: 5px 7px; }
+.juego.modo-combate:not(.viendo-todo) .ver-todo .vt-txt { display: none; }
+.juego.viendo-todo > :not(#caja-juego):not(#ver-todo), .juego.viendo-todo ~ * #hud-rivales, .juego.viendo-todo #hud-rivales, .juego.viendo-todo #hud-turnos { opacity: 0 !important; pointer-events: none !important; transform: translateY(16px); }
+.juego.viendo-todo .ver-todo { top: auto; bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 6px); right: 50%; transform: translateX(50%); padding: 10px 18px; font-size: 14px; }
+.juego.viendo-todo .ver-todo:active { transform: translate(50%, 1px); }
+.juego.andando .ver-todo { opacity: 0; }
+
+/* ---------- Selección: la taberna a pantalla completa detrás ---------- */
+.seleccion #caja-sel { position: fixed !important; inset: 0 !important; z-index: 0; height: auto !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; overflow: hidden; }
+.seleccion #caja-sel > canvas { position: absolute; left: 0; top: 0; border-radius: 0 !important; box-shadow: none !important; border-image: none !important; }
+.seleccion #caja-sel::before, .seleccion #caja-sel::after { content: none !important; }
+.seleccion > :not(#caja-sel) { position: relative; z-index: 2; }
+.seleccion .sel-cab { margin: -10px -16px 0; padding: max(10px, env(safe-area-inset-top, 0px)) 16px 18px; background: linear-gradient(180deg, rgba(8, 9, 14, .88), rgba(8, 9, 14, .4) 70%, transparent); }
+.seleccion .sel-jugadores { margin-top: auto; }
+.seleccion .sel-cuerpo, .seleccion .sel-dif, .seleccion .sel-nombre input, .seleccion .sel-stats span, .seleccion .sel-jugadores > * {
+  background: var(--win-bg) !important; border: 2px solid var(--win-borde) !important; border-radius: 8px !important;
+  box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra) !important; font-family: var(--f-px); }
+.seleccion .sel-cuerpo { padding: 4px 6px; flex: 0 1 auto !important; max-height: 38vh; }
+.seleccion .sel-stats span { border-width: 1px !important; }
+.seleccion .sel-info .sel-tit strong, .seleccion h2, .seleccion .reloj { font-family: var(--f-px) !important; color: #fff3cf; text-shadow: 0 2px 0 #000; }
+.seleccion .sel-info p, .seleccion .sel-dif button, .seleccion .sel-dif-desc { font-family: var(--f-px); }
+.seleccion .sel-dif-desc { color: #e9e1c6; text-shadow: 0 1px 2px #000; }
+.seleccion .boton, .seleccion .boton.sec { font-family: var(--f-px) !important; }
+.seleccion .boton.grande { border-radius: 6px !important; background: linear-gradient(180deg, #ffd977, #e9a93a) !important; color: #2a1606 !important; border: 2px solid #2a1606 !important; box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(120,60,10,.45), 0 3px 0 #06070f !important; }
+
 </style>
 </head>
 <body>
@@ -1560,6 +1591,7 @@ details.vender .menu { margin-top: 6px; }
     <button type="button" class="icono" data-ui="menu" aria-label="Menú"><canvas data-pxicono="menu" data-tam="30" aria-hidden="true"></canvas></button>
   </header>
   <div class="escenario" id="caja-juego"><canvas id="lienzo" aria-label="Escenario"></canvas><p id="anuncio" class="anuncio" hidden></p></div>
+  <button type="button" class="ver-todo" id="ver-todo" data-ui="ver-todo" aria-label="Ver todo el escenario"><span class="vt-ojo" aria-hidden="true">👁</span><span class="vt-txt">Ver</span></button>
   <div class="grupo" id="grupo" aria-label="El grupo"></div>
   <div class="mapa" id="mapa" aria-label="Mapa del acto"></div>
   <section class="panel" id="panel" aria-live="polite"></section>
@@ -38457,7 +38489,7 @@ const ESCENARIO = (() => {
       const { e, cv } = L, MH = cv.height, total = H + ext.arriba + ext.abajo;
       /* El punto de reunión queda justo encima de la interfaz (que tapa la parte de abajo). */
       const fin = ext.arriba + H;
-      const y0 = Math.round(Math.max(-(MH - 60), Math.min(fin - 44 - e.reunion[1], total - MH > 0 ? (total - MH) / 2 : 0)));
+      const y0 = vista.verTodo ? Math.round((total - MH) / 2) : Math.round(Math.max(-(MH - 60), Math.min(fin - 44 - e.reunion[1], total - MH > 0 ? (total - MH) / 2 : 0)));
       /* Fuera del mapa: se repite en espejo, oscurecido, para que no quede nada vacío. */
       for (let k = 1; y0 - (k - 1) * MH > 0; k++) { const yy = y0 - k * MH; b.save(); if (k % 2) { b.translate(0, yy + MH); b.scale(1, -1); } else b.translate(0, yy); b.drawImage(cv, 0, 0); b.restore(); }
       for (let k = 1; y0 + k * MH < total; k++) { const yy = y0 + k * MH; b.save(); if (k % 2) { b.translate(0, yy + MH); b.scale(1, -1); } else b.translate(0, yy); b.drawImage(cv, 0, 0); b.restore(); }
@@ -40404,6 +40436,8 @@ let vista = "inicio";
 let ocupado = false, submenu = null, modal = null, esperandoHost = false, remoto = null;
 let dadoVisto = 0, efectosVistos = 0;
 let escJuego = null, escSel = null, escInicio = null;
+/* «Ver todo»: oculta la interfaz para contemplar el escenario o el mapa entero. */
+let verTodo = false;
 
 /* Bendiciones: mejoras permanentes para todo el grupo que se eligen (1 de 3) tras vencer a un jefe o a una élite. */
 const BENDICIONES = {
@@ -44084,6 +44118,7 @@ function renderSeleccion() {
   const jugadores = sel.online ? jugadoresSala() : sel.heroes.map((x, i) => ({ id: "l" + i, heroe: x, listo: false }));
   if (!escSel) escSel = ESCENARIO.crear($("#lienzo-sel"), { observar: $("#p-seleccion"), limites: () => [$("#caja-sel").clientWidth - 12, Math.max(60, window.innerHeight * (window.innerHeight < 600 ? 0.11 : window.innerHeight < 760 ? 0.15 : 0.25))] });
   escSel.ajustar();
+  { const tj = $("#sel-jugadores").getBoundingClientRect().top; if (tj > 0) escSel.completa(Math.round(Math.max(window.innerHeight * 0.22, tj - 6))); }
   escSel.mostrar({ fondo: "taberna", heroes: jugadores.map(j => ({ look: Object.assign({ raza: j.heroe.raza, clase: j.heroe.clase }, j.heroe.look) })), rival: { tipo: "pnj", clave: "tabernero" }, activo: sel.online ? 0 : sel.actual });
   const nombre = $("#sel-nombre");
   if (document.activeElement !== nombre) nombre.value = h.nombre;
@@ -44204,7 +44239,7 @@ function renderJuego() {
   /* En combate el escenario ocupa toda la pantalla y la interfaz flota encima: se mide dónde empieza el HUD. */
   /* El escenario ocupa siempre toda la pantalla; el suelo queda justo encima de la interfaz. */
   const tope = (enMapa && verGrafo) ? window.innerHeight * 0.6 : Math.min(...["#grupo", "#panel"].map(q => $(q).getBoundingClientRect().top).filter(y => y > 40));
-  escJuego.completa(Math.round(Math.max(window.innerHeight * 0.36, Math.min(window.innerHeight * (S.combate || (enMapa && !verGrafo) ? 0.84 : 0.72), tope - (S.combate ? 0 : 4)))));
+  escJuego.completa(verTodo ? Math.round(window.innerHeight * 0.78) : Math.round(Math.max(window.innerHeight * 0.36, Math.min(window.innerHeight * (S.combate || (enMapa && !verGrafo) ? 0.84 : 0.72), tope - (S.combate ? 0 : 4)))));
   /* Entrada en combate a lo Pokémon: destellos y la cámara se aleja del héroe; la interfaz aparece después. */
   if (enCombateLleno && !renderJuego.enCombate && !RAPIDO) {
     escJuego.efecto({ tipo: "encuentro", actor: "h" + Math.max(0, heroeVista()), dur: 1300 });
@@ -44338,7 +44373,7 @@ function sincronizarEscenario() {
       pnj: rivales[0] && !rivales[0].derrotado && rivales[0].tipo !== "enemigo" ? { tipo: rivales[0].tipo, clave: rivales[0].clave } : null };
   }
   escJuego.mostrar({
-    lugarMapa, sinBarras: !!S.combate, fondo, rivales, niebla: Math.max(niebla, clima === "niebla" ? 0.55 : 0), marcha, clima, hora,
+    lugarMapa, verTodo, sinBarras: !!S.combate, fondo, rivales, niebla: Math.max(niebla, clima === "niebla" ? 0.55 : 0), marcha, clima, hora,
     ruta: Math.max(0, S.acto), cenital,
     companero: S.companero && COMPANEROS[S.companero.clave] ? { clave: COMPANEROS[S.companero.clave].sprite } : null, mascota: S.mascota ? S.mascota.clave : null, objetivo: S.combate ? miObjetivo() : -1, activo: S.final || S.derrota ? -1 : S.combate ? heroeVista() : S.turno, esperaRival: !!(S.combate && S.combate.enemigoActua), actua: actorQueActua(),
     heroes: S.players.map((p, i) => ({ nombre: p.nombre, fila: filaDe(i), look: lookConGesto(i), caido: p.alma <= 0, aturdido: !!(p.est && (p.est.paralisis || p.est.congelado)), estados: S.combate ? colores(p) : [] }))
@@ -44942,6 +44977,7 @@ document.addEventListener("click", ev => {
     case "bestia": return abrirModal({ tipo: "compendio", pestana: "bestiario", k: ds.k });
     case "pestana": modal.pestana = ds.p; return renderModal();
     case "cronica": return abrirModal({ tipo: "cronica" });
+    case "ver-todo": verTodo = !verTodo; $("#p-juego").classList.toggle("viendo-todo", verTodo); $("#ver-todo .vt-txt").textContent = verTodo ? "Volver" : "Ver"; sonar("clic"); return render();
     case "ver-camino": caminoMirado(); caminoVisto = +ds.v; verGrafo = false; sonar("clic"); return render();
     case "grafo": verGrafo = !verGrafo; return render();
     case "objetos": submenu = "objetos"; return renderEscena();

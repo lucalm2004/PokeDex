@@ -606,7 +606,7 @@ const ESCENARIO = (() => {
       const { e, cv } = L, MH = cv.height, total = H + ext.arriba + ext.abajo;
       /* El punto de reunión queda justo encima de la interfaz (que tapa la parte de abajo). */
       const fin = ext.arriba + H;
-      const y0 = Math.round(Math.max(-(MH - 60), Math.min(fin - 44 - e.reunion[1], total - MH > 0 ? (total - MH) / 2 : 0)));
+      const y0 = vista.verTodo ? Math.round((total - MH) / 2) : Math.round(Math.max(-(MH - 60), Math.min(fin - 44 - e.reunion[1], total - MH > 0 ? (total - MH) / 2 : 0)));
       /* Fuera del mapa: se repite en espejo, oscurecido, para que no quede nada vacío. */
       for (let k = 1; y0 - (k - 1) * MH > 0; k++) { const yy = y0 - k * MH; b.save(); if (k % 2) { b.translate(0, yy + MH); b.scale(1, -1); } else b.translate(0, yy); b.drawImage(cv, 0, 0); b.restore(); }
       for (let k = 1; y0 + k * MH < total; k++) { const yy = y0 + k * MH; b.save(); if (k % 2) { b.translate(0, yy + MH); b.scale(1, -1); } else b.translate(0, yy); b.drawImage(cv, 0, 0); b.restore(); }
