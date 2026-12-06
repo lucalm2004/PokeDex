@@ -3998,7 +3998,7 @@ function sincronizarEscenario() {
     if (n) {
       fondo = fondoNodo(f, j); marcha = true;
       niebla = n.tipo === "jefe" ? 0.3 : n.hecho ? 0 : hayClase("explorador") ? 0.3 : 0.75;
-      if (n.tipo === "jefe") rivales = [{ tipo: "enemigo", clave: ACTOS[S.acto].jefe, silueta: true }];
+      if (n.tipo === "jefe") rivales = [{ tipo: "enemigo", clave: typeof CAMPANAS !== "undefined" && S.campana && S.campana.elegida ? CAMPANAS.jefeDelActo(S).clave : ACTOS[S.acto].jefe, silueta: true }];
     } else {
       fondo = typeof FONDOS_HD !== "undefined" && FONDOS_HD.encrucijada ? "encrucijada" : fondoNodo(S.mapa.fila, S.mapa.col);
       niebla = 0.35;
