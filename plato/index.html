@@ -15751,47 +15751,106 @@ const FONDOS = (() => {
   const OJOS = "#1b1210", BLANCO = "#f6eedf";
   const NEGRO_R = ["#0a0708", "#1b1210", "#2e221c", "#4a3a30", "#6a5646"];
   const BLANCO_R = ["#8c7c6a", "#bfae98", "#e8dcc8", "#f6eedf", "#ffffff"];
-  const CUERNO = ["#1a1014", "#33222c", "#54404a", "#7d6670", "#a8949a"];
+  const CUERNO = ["#1c0e18", "#3e2434", "#6a4a5c", "#9c7e8c", "#d6c2c8"];
   const LOBO = ["#2a2622", "#4a443e", "#766e66", "#a69e94", "#dcd6cc"];
   const ESTELA = ["#3a4a7a", "#7f9fd0", "#b8d4f4", "#e8f4ff", "#ffffff"];
+  /* Rampas cálidas y saturadas con desplazamiento de tono (sombras hacia el violeta/rojo, luces hacia el amarillo),
+     al estilo del 16 bits moderno. Los nombres son los de PX, así que un look sale con el mismo color en todas partes. */
   const R = {
     piel: Object.assign({}, R0.piel, {
-      palida: ["#7a5a50", "#a8847a", "#d8b8a8", "#f4dccc", "#fff4ec"],
-      canela: ["#4a2a18", "#74442a", "#a8693e", "#d0915c", "#eebb88"],
-      ebano: ["#140a08", "#24140e", "#3e2418", "#5c3826", "#80543a"],
-      ceniza: ["#2a2630", "#46404e", "#6e6678", "#9890a2", "#c4bccc"]
+      clara: ["#5e2a2c", "#a4554a", "#e0906e", "#f9c69c", "#fff0d8"],
+      oliva: ["#4a2626", "#82503a", "#bb8158", "#e2ad7e", "#f9d8ac"],
+      morena: ["#321619", "#5e3027", "#91593a", "#bf875a", "#e4b386"],
+      oscura: ["#1c0c12", "#3a1e1e", "#61392b", "#8a5841", "#b48262"],
+      verde: ["#18261e", "#2c4a2c", "#4c7838", "#7aa64a", "#b6d672"],
+      gris: ["#222433", "#414558", "#686f80", "#9aa1ae", "#cfd4da"],
+      roja: ["#300a16", "#5e1620", "#982c2a", "#cc4c3a", "#f2826a"],
+      violeta: ["#200f2c", "#3c1f4a", "#64357a", "#9356a8", "#c48ad4"],
+      azul: ["#10162e", "#1e2c52", "#324a86", "#4e74bc", "#86aae6"],
+      bronce: ["#341a0c", "#64381a", "#a86a22", "#e0a238", "#fbdc76"],
+      esmeralda: ["#0e2420", "#1a4030", "#2a6a40", "#4a9a52", "#8ad080"],
+      plata: ["#262838", "#484e64", "#7a8298", "#b2bacb", "#eef2fa"],
+      palida: ["#6a3e48", "#a8787a", "#dcb4a8", "#f6dccc", "#fff6ee"],
+      canela: ["#40201a", "#743e2a", "#ac6a40", "#d6965e", "#f2c28c"],
+      ebano: ["#12080e", "#241218", "#40241e", "#603a2a", "#88583e"],
+      ceniza: ["#242232", "#433e52", "#6c6680", "#9890a8", "#c8c0d4"]
     }),
     pelo: Object.assign({}, R0.pelo, {
-      platino: ["#6a6458", "#a8a090", "#dcd6c4", "#f6f2e4", "#ffffff"],
-      rojo: ["#2a0606", "#5a0e0c", "#9a1c16", "#d8382a", "#ff7a5a"],
-      azul: ["#0a1430", "#16285a", "#24449a", "#3e70d0", "#7eaaf4"],
-      verde: ["#0a2214", "#14402a", "#1e6a40", "#3a9a5a", "#7ad08a"],
-      rosa: ["#3a1028", "#6a1e4a", "#a83a78", "#e06aa8", "#ffaad4"],
-      miel: ["#4a2a08", "#7a4a12", "#b0761e", "#dca440", "#f6d07a"]
+      negro: ["#0c0812", "#1c1626", "#30283e", "#524670", "#8a7eaa"],
+      castano: ["#260e10", "#4c2016", "#843e1e", "#be6c2e", "#eca858"],
+      cobrizo: ["#360c0a", "#6a1c0e", "#ac3e1a", "#e66e2c", "#ffae6c"],
+      rubio: ["#52280e", "#945a18", "#d49a2c", "#f6d45a", "#fff6bc"],
+      canoso: ["#3e3a4c", "#7e7a8e", "#beb8c8", "#e6e2ec", "#ffffff"],
+      violeta: ["#1a0a26", "#34144a", "#5e2a80", "#9250b8", "#c88ae6"],
+      platino: ["#5a5468", "#9a94a4", "#d4d0d4", "#f2f0ea", "#ffffff"],
+      rojo: ["#2a0610", "#5a0e16", "#9c1c1e", "#da382c", "#ff7a5a"],
+      azul: ["#0a1030", "#16245e", "#24449e", "#3e72d4", "#80b2f8"],
+      verde: ["#082018", "#123e2c", "#1e6a42", "#3a9e5c", "#82d68e"],
+      rosa: ["#3a0e2c", "#6a1c4c", "#a8387a", "#e06aa8", "#ffb0d8"],
+      miel: ["#481e0a", "#7c4214", "#b8741e", "#e4aa40", "#fcd87e"]
     }),
     tela: Object.assign({}, R0.tela, {
-      bosque: ["#08180e", "#11301a", "#1c5228", "#2e7a3a", "#5cac5a"],
-      rosa: ["#2e0e1e", "#561a36", "#8e2e5a", "#c8508a", "#f08cb8"],
-      turquesa: ["#062224", "#0e3e40", "#18686a", "#2aa09a", "#6ad8c8"],
-      gris: ["#18191c", "#2e3036", "#4c5058", "#767c86", "#a8aeb6"],
-      marron: ["#1e1008", "#3a2010", "#5c361c", "#87562e", "#b4824a"],
-      celeste: ["#122236", "#20406a", "#3468a6", "#5a9ad8", "#a4d0f6"],
-      purpura: ["#1e0618", "#3e0e32", "#68185a", "#9a2c86", "#cc64b8"]
+      terracota: ["#360f0e", "#682216", "#a84222", "#dc6c34", "#ffa462"],
+      azul: ["#0c1230", "#1a2c5c", "#2c5096", "#4a86c8", "#92caf2"],
+      oliva: ["#121e12", "#223c1a", "#3c6626", "#66963a", "#a8cc60"],
+      violeta: ["#1a0a2a", "#381852", "#602e8a", "#9252b8", "#cc92e6"],
+      ocre: ["#3a1808", "#703c10", "#b06e1e", "#e2a838", "#fde27c"],
+      blanco: ["#463a52", "#857a8c", "#c2b8bc", "#ece2d8", "#fffaf0"],
+      granate: ["#280612", "#560e1e", "#941e2c", "#cc3838", "#f6785e"],
+      negro: ["#0a0812", "#181424", "#2a2438", "#423a52", "#625872"],
+      bosque: ["#06180e", "#0e321c", "#1a5a2c", "#2e8a40", "#6cc068"],
+      rosa: ["#2e0a20", "#5a163c", "#942c62", "#cc5090", "#f892c0"],
+      turquesa: ["#062028", "#0c3e44", "#16706c", "#28a89a", "#72e0c8"],
+      gris: ["#16161e", "#2e3040", "#4c5264", "#787f92", "#aeb6c4"],
+      marron: ["#1e0c0a", "#3c1e12", "#60361e", "#8e5830", "#bc884e"],
+      celeste: ["#10203c", "#1e406e", "#3268aa", "#5a9ade", "#a8d4fa"],
+      purpura: ["#1e0420", "#3e0c3a", "#6a1862", "#9e2c8c", "#d268c0"]
     }),
     ojos: {
-      castano: ["#1b1210", "#3a2214", "#6b3e1e", "#a06a3a", "#d0a070"],
-      azul: ["#0e1830", "#1c3a78", "#2f64c0", "#5c9cf0", "#b0d8ff"],
-      verde: ["#0c2010", "#1c4a20", "#2e7a30", "#5cb04a", "#a8e080"],
-      gris: ["#1c1e22", "#3a3e46", "#646a74", "#9aa0aa", "#d6dae0"],
-      ambar: ["#2a1404", "#6a3a08", "#b0700e", "#e8a828", "#ffe080"],
-      violeta: ["#1a0a26", "#3e1a62", "#6a34a8", "#a06ae0", "#e0c0ff"],
-      rojo: ["#2a0606", "#6a0e0e", "#b0201a", "#e8503a", "#ffb090"],
-      negro: ["#0a0708", "#1b1210", "#2e221c", "#4a3a30", "#6a5646"],
-      turquesa: ["#062224", "#0e3e40", "#18806a", "#3ac0a8", "#9af0e0"]
+      castano: ["#1b1012", "#3a1e16", "#6b3a1e", "#a8683a", "#e0aa70"],
+      azul: ["#0c1430", "#1a367a", "#2c62c4", "#58a0f4", "#b4dcff"],
+      verde: ["#0a1e12", "#1a4a22", "#2c7c34", "#5ab64c", "#ace884"],
+      gris: ["#1a1c24", "#383c4a", "#626a7a", "#9aa2b0", "#dadee6"],
+      ambar: ["#2a1004", "#6a3608", "#b46e10", "#eeac2a", "#ffe484"],
+      violeta: ["#1a0a28", "#3e1a64", "#6a34aa", "#a46ce4", "#e4c4ff"],
+      rojo: ["#2a0408", "#6a0c10", "#b41e1c", "#ec503a", "#ffb494"],
+      negro: ["#0a0710", "#1b1420", "#2e2432", "#4a3c4c", "#6a5a6a"],
+      turquesa: ["#062028", "#0c3e44", "#16806e", "#38c4aa", "#9cf2e2"]
     },
-    hierro: R0.hierro, plata: R0.plata, bronce: R0.bronce, madera: R0.madera, hueso: R0.hueso, magia: R0.magia,
-    mar: R0.mar, fuego: R0.fuego, sombra: R0.sombra, hoja: R0.hoja, sangre: R0.sangre
+    hierro: ["#161626", "#343a56", "#5e6a8a", "#9aa8c2", "#e8f0fc"],
+    plata: ["#1e2034", "#454c6c", "#808aaa", "#c4cce2", "#ffffff"],
+    bronce: ["#341406", "#723a10", "#bc761c", "#f0bc38", "#fff4a4"],
+    madera: ["#240e0e", "#4e2416", "#844424", "#ba743a", "#e8aa6a"],
+    hueso: ["#4a3e48", "#8a7c7a", "#c4b49c", "#ece0c8", "#fffaec"],
+    magia: R0.magia, mar: ["#0a1430", "#14305a", "#1e5690", "#3488c4", "#78c8f0"], fuego: R0.fuego, sombra: R0.sombra,
+    hoja: ["#0e2010", "#1c3e18", "#306a24", "#5a9a34", "#9ccc56"], sangre: ["#280410", "#520a16", "#8e1620", "#c82c2a", "#f45e44"]
   };
+  /* Contorno selectivo: toma la sombra más honda del color vecino; por los lados en sombra (abajo y a la derecha)
+     se hunde hacia un casi negro violáceo, por los iluminados se queda en ese tono, más suave. */
+  const OSC = "#0c0612";
+  const mezcla = (a, b, k) => {
+    const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+    const A = h(a), B = h(b);
+    return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, "0")).join("");
+  };
+  const cacheOsc = new Map();
+  const hundido = c => { let o = cacheOsc.get(c); if (!o) { o = mezcla(c, OSC, 0.55); cacheOsc.set(c, o); } return o; };
+  function contornear(g) {
+    const nuevos = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (g.get(x, y)) continue;
+      const ab = g.get(x, y + 1), de = g.get(x + 1, y), iz = g.get(x - 1, y), ar = g.get(x, y - 1);
+      if (!(ab || de || iz || ar)) continue;
+      /* El vecino del que se toma el color: primero el de abajo, luego los lados y por último el de arriba. */
+      let ram = null;
+      for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const r = g.rampa(x + a, y + b); if (r) { ram = r; break; } }
+      const base = ram ? ram[0] : OSC;
+      const luz = !iz && !ar; /* por arriba o a la izquierda de la figura */
+      nuevos.push([x, y, luz ? base : hundido(base)]);
+    }
+    for (const [x, y, c] of nuevos) g.set(x, y, c);
+    return g;
+  }
   /* Luces de conjuro por clase. */
   const LUZ = {
     mago: ["#122a5a", "#2a5cb0", "#4e9aee", "#9ad4ff", "#f0fbff"],
@@ -16162,9 +16221,10 @@ const FONDOS = (() => {
     /* 6) Brazo cercano y su arma. */
     if (A && A.mano === "N" && !A.detras) arma(D, G, A, mN, false);
     brazo(D, G, shN, mN, false);
+    if (D.clase === "guerrero") hombrera(D, G);
     if (A && A.mano === "N" && D.arma === "orbe") orbe(D, G, mN, S);
     recortar(g);
-    if (!sinContorno) g.contorno();
+    if (!sinContorno) contornear(g);
     /* 7) Efectos (sin contorno). */
     for (const e of S.efectos || []) efecto(D, G, e, A);
     for (let y = SUELO + 2; y < H; y++) for (let x = 0; x < W; x++) g.quitar(x, y);
@@ -16280,16 +16340,33 @@ const FONDOS = (() => {
     const cinY = hip - 1;
     /* Detalles por clase. */
     if (clase === "guerrero") {
-      /* Malla con tabardo y hombrera. */
-      for (const [y, L, Rr] of filas) for (let x = L; x <= Rr; x++) if ((x + 2 * y) % 4 === 0 && g.rampa(x, y) === R.hierro && g.get(x, y) !== R.hierro[0]) pon(g, R.hierro, 1, x, y);
+      /* Peto de placas como un cilindro de metal: banda de brillo a un tercio, sombra por delante, reborde claro
+         en el pecho y faldar de láminas bajo el cinturón; tabardo corto por delante y hombrera grande. */
+      const H_ = R.hierro;
+      for (const [y, L, Rr] of filas) {
+        if (y > cinY + 1) break;
+        const n = Math.max(1, Rr - L);
+        for (let x = L; x <= Rr; x++) {
+          if (g.rampa(x, y) !== H_) continue;
+          const u = (x - L) / n;
+          let tn = u < 0.5 ? 3 : u < 0.85 ? 2 : 1;
+          if (y >= cinY - 1 && tn > 1) tn--;
+          pon(g, H_, tn, x, y);
+        }
+        const xs = Math.round(L + n * 0.3);
+        if (y >= top + 2 && y <= top + 4 && g.rampa(xs, y) === H_) pon(g, H_, 4, xs, y);
+      }
+      /* Reborde claro del cuello del peto. */
+      { const [, L, Rr] = fila(top); for (let x = L + 1; x < Rr; x++) pon(g, H_, x < L + (Rr - L) * 0.6 ? 4 : 3, x, top); }
+      /* Faldar de láminas. */
+      for (const [y, L, Rr] of filas) if (y > cinY + 1 && y <= hip + 2) for (let x = L; x <= Rr; x++) if (g.rampa(x, y) === H_) pon(g, H_, (y - cinY) % 3 === 0 ? 1 : x < L + (Rr - L) * 0.5 ? 3 : 2, x, y);
       const tb = K();
-      for (const [y, , Rr] of filas) if (y > top + 1 && y <= hip + 2) for (let x = Rr - 4; x <= Rr - 1; x++) tb.on(x, y);
+      for (const [y, , Rr] of filas) if (y > cinY && y <= hip + 3) for (let x = Rr - 3; x <= Rr - 1; x++) tb.on(x, y);
       tb.pintar(g, tela, { relieve: 1.5, separar: true });
-      for (let y = top + 3; y <= hip + 2; y += 2) { const [, , Rr] = fila(y); pon(g, R.bronce, 3, Rr - 1, y); }
-      K().ell(tx - 1.5, top + 1.5, 2.8, 2).pintar(g, R.hierro, { relieve: 2, separar: true });
-      pon(g, R.bronce, 4, Math.round(tx - 2), top + 1);
+      { const [, , Rr] = fila(hip); pon(g, R.bronce, 4, Rr - 2, cinY + 2); pon(g, R.bronce, 2, Rr - 2, cinY + 3); }
     } else if (clase === "clerigo") {
-      for (const [y, L, Rr] of filas) for (let x = L; x <= Rr; x++) if ((x + y) % 2 === 0 && g.rampa(x, y) === R.hierro) pon(g, R.hierro, 1, x, y);
+      /* Cota de malla en hileras de anillas. */
+      for (const [y, L, Rr] of filas) for (let x = L; x <= Rr; x++) if (g.rampa(x, y) === R.hierro && g.get(x, y) !== R.hierro[1]) { if (y % 2 === 0 && (x + (y >> 1)) % 2 === 0) pon(g, R.hierro, 1, x, y); else if (y % 2 && (x + (y >> 1)) % 2 && x < L + 4) pon(g, R.hierro, 3, x, y); }
       const tb = K();
       for (const [y, L, Rr] of filas) if (y > top) for (let x = L + 1; x <= Rr - 1; x++) tb.on(x, y);
       for (let y = hip + 3; y <= hip + 5; y++) { const [, L, Rr] = fila(hip); for (let x = L + 1 + (y - hip - 3); x <= Rr - 1 - (y - hip - 3); x++) tb.on(x, y); }
@@ -16335,6 +16412,11 @@ const FONDOS = (() => {
       for (let x = L + 1; x < Rr; x++) pon(g, borde, 3, x, top);
       if (clase === "brujo") { const [, , R2] = fila(top + 3); pon(g, R.magia, 4, R2 - 3, top + 3); pon(g, R.magia, 3, R2 - 4, top + 3); pon(g, R.magia, 2, R2 - 3, top + 4); }
       else { for (let y = cinY + 3; y < fin - 2; y += 3) { const [, , R2] = fila(y); pon(g, R.bronce, 4, R2 - 2, y); } }
+      /* Pliegues de la falda: surco hondo con su luz a la izquierda, abriéndose hacia el bajo. */
+      for (let y = hip + 1; y < fin - 1; y++) {
+        const [, L, Rr] = fila(y), n = Rr - L;
+        for (const k of [0.3, 0.62]) { const x = Math.round(L + n * k - (y - hip) * 0.15 * (k < 0.5 ? 1 : -0.4)); if (g.rampa(x, y) === tela) { pon(g, tela, 1, x, y); if (g.rampa(x - 1, y) === tela) pon(g, tela, 3, x - 1, y); } }
+      }
     }
     /* Cinturón de dos filas con hebilla. */
     if (clase !== "barbaro") {
@@ -16345,6 +16427,26 @@ const FONDOS = (() => {
       else { pon(g, LUZ[clase][3], 0, Rr - 2, cinY); pon(g, LUZ[clase], 3, Rr - 2, cinY); }
     } else { const [, L, Rr] = fila(hip - 1); for (let x = L; x <= Rr; x++) { pon(g, R.madera, 2, x, hip - 1); } pon(g, R.hueso, 4, Rr - 2, hip - 1); }
     G.fila = fila;
+  }
+
+  /* ---------- Hombrera del guerrero (encima del brazo cercano) ---------- */
+  function hombrera(D, G) {
+    const { g, top, tx } = G;
+    const H_ = R.hierro;
+    /* Dos piezas: cúpula alta muy brillante y una lámina debajo, separadas por una línea honda. */
+    const px = Math.round(tx - 2), py = Math.round(top + 0.5);
+    const lam = K().ell(px + 0.3, py + 2.6, 3.6, 1.8);
+    lam.pintar(g, H_, { relieve: 1.5, separar: true });
+    for (let x = px - 4; x <= px + 4; x++) for (let y = py + 2; y <= py + 5; y++) if (lam.tiene(x, y)) pon(g, H_, !lam.tiene(x, y + 1) ? 1 : x < px ? 3 : 2, x, y);
+    const hb = K().ell(px, py, 3.9, 2.6);
+    hb.pintar(g, H_, { relieve: 2.2 });
+    for (let x = px - 4; x <= px + 4; x++) for (let y = py - 3; y <= py + 3; y++) {
+      if (!hb.tiene(x, y)) continue;
+      const borde = !hb.tiene(x, y + 1);
+      pon(g, H_, borde ? 1 : x > px + 2 ? 2 : y <= py - 1 && x <= px ? 4 : 3, x, y);
+    }
+    pon(g, H_, 4, px - 1, py - 1); pon(g, H_, 4, px - 2, py); pon(g, BLANCO_R, 4, px - 2, py - 1);
+    pon(g, R.bronce, 4, px + 2, py); pon(g, R.bronce, 2, px + 2, py + 1);
   }
 
   /* ---------- Escudo (brazo lejano, por delante del cuerpo) ---------- */
@@ -16395,8 +16497,14 @@ const FONDOS = (() => {
     const piel = D.piel;
     K().poly([[cx + 1, cy - 3], [cx + 11, cy - 1], [cx + 13.6, cy + 2], [cx + 12.6, cy + 5.2], [cx + 3, cy + 6.8]]).pintar(g, piel, { relieve: 3, separar: true });
     /* Escamas. */
-    for (let y = Math.floor(top); y <= cy + ry; y++) for (let x = 0; x < W; x++) if ((x + y * 2) % 4 === 0 && g.rampa(x, y) === piel && g.get(x, y) === piel[2]) pon(g, piel, 3, x, y);
-    for (let y = Math.floor(top); y <= cy + ry; y++) for (let x = 0; x < W; x++) if ((x * 3 + y * 2) % 7 === 0 && g.rampa(x, y) === piel && g.get(x, y) === piel[3]) pon(g, piel, 4, x, y);
+    /* Escamas en hileras: un brillo y su sombra debajo, escalonadas (sin tramado de damero). */
+    for (let y = Math.floor(top); y <= cy + ry; y++) for (let x = 0; x < W; x++) {
+      if (y % 3 || (x + 2 * Math.floor(y / 3)) % 4 || g.rampa(x, y) !== piel) continue;
+      const t = piel.indexOf(g.get(x, y));
+      if (t < 2) continue;
+      pon(g, piel, Math.min(4, t + 1), x, y);
+      if (g.rampa(x + 1, y + 1) === piel && piel.indexOf(g.get(x + 1, y + 1)) >= 2) pon(g, piel, t - 1, x + 1, y + 1);
+    }
     const ex = Math.round(cx + 3), ey = Math.round(cy - 1.5);
     /* Arco de la ceja. */
     for (let x = ex - 2; x <= ex + 2; x++) pon(g, piel, 1, x, ey - 1);
@@ -16425,11 +16533,14 @@ const FONDOS = (() => {
     const ox = Math.round(cx - 3), oy = Math.round(cy);
     if (D.raza === "elfo" || D.raza === "gnomo" || D.raza === "semiorco" || D.raza === "tiefling") {
       const l = D.raza === "elfo" ? 7 : D.raza === "gnomo" ? 4 : 2.6;
-      K().poly([[ox + 2.5, oy + 4], [ox + 2.5, oy - 1], [ox - 1.5 - l, oy - 2 - l * 0.55]]).rect(ox, oy, 3, 3).pintar(g, piel, { relieve: 1.5, min: 2, separar: true });
-      pon(g, piel, 1, ox + 1, oy + 1); pon(g, piel, 1, ox + 1, oy); pon(g, piel, 1, ox, oy - 1);
+      K().poly([[ox + 2.5, oy + 4], [ox + 2.5, oy - 1], [ox - 1.5 - l, oy - 2 - l * 0.55]]).rect(ox, oy, 3, 3).pintar(g, piel, { relieve: 1.5, min: 2, separar: 2 });
+      pon(g, piel, 1, ox + 1, oy + 1); pon(g, piel, 1, ox + 1, oy); pon(g, piel, 1, ox, oy - 1); pon(g, piel, 4, ox + 2, oy - 1);
     } else {
-      K().ell(ox + 1, oy + 1.5, 1.5, 2).pintar(g, piel, { relieve: 1.5, min: 2, separar: true });
-      pon(g, piel, 1, ox + 1, oy + 1); pon(g, piel, 1, ox + 1, oy + 2);
+      /* Oreja redonda: luz por delante, hueco interior y borde trasero más hondo (sin rodearla entera de sombra). */
+      const o = K().ell(ox + 1, oy + 1.5, 1.5, 2);
+      o.pintar(g, piel, { relieve: 1.5, min: 2, max: 3 });
+      for (let y = oy - 1; y <= oy + 4; y++) for (let x = ox - 1; x <= ox + 3; x++) if (o.tiene(x, y) && (!o.tiene(x - 1, y) || !o.tiene(x, y + 1))) pon(g, piel, 1, x, y);
+      pon(g, piel, 1, ox + 1, oy + 1); pon(g, piel, 2, ox + 1, oy + 2); pon(g, piel, 4, ox + 2, oy);
     }
     if (D.accesorio === "pendiente") { pon(g, R.bronce, 4, ox, oy + 4); pon(g, R.bronce, 3, ox, oy + 5); pon(g, R.bronce, 2, ox, oy + 6); }
   }
@@ -16538,9 +16649,15 @@ const FONDOS = (() => {
       pon(g, R.tela.granate, 3, lx + 1, ly); pon(g, R.tela.granate, 4, lx + 2, ly); pon(g, R.tela.granate, 2, lx + 1, ly + 1);
     }
     if (p === "coleta") { pon(g, R.tela.granate, 3, Math.round(cx - t.rx), Math.round(cy - 3)); pon(g, R.tela.granate, 4, Math.round(cx - t.rx), Math.round(cy - 4)); pon(g, R.tela.granate, 2, Math.round(cx - t.rx - 1), Math.round(cy - 3)); }
-    /* Mechones. */
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && (x * 7 + y * 2) % 5 === 0 && g.get(x, y) === pelo[2]) pon(g, pelo, 1, x, y);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && (x * 3 + y) % 6 === 0 && g.get(x, y) === pelo[3]) pon(g, pelo, 4, x, y);
+    /* Mechones: surcos verticales, brillo en el lado de la luz y puntas hondas abajo. */
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!c.tiene(x, y) || g.rampa(x, y) !== pelo) continue;
+      const t = pelo.indexOf(g.get(x, y));
+      if (!c.tiene(x, y + 1)) pon(g, pelo, 0, x, y);
+      else if (!c.tiene(x - 1, y) && t >= 2) pon(g, pelo, 3, x, y);
+      else if (p !== "trenzas" && (x + Math.floor(y / 5)) % 3 === 0 && y > cy - 2 && t >= 2) pon(g, pelo, 1, x, y);
+      else if (p !== "trenzas" && (x + Math.floor(y / 5)) % 3 === 2 && y > cy - 4 && t >= 2 && t < 4) pon(g, pelo, t + 1, x, y);
+    }
   }
 
   /* Pelo sobre la cabeza: coronilla, nuca y flequillo; la cara queda libre. */
@@ -16581,18 +16698,50 @@ const FONDOS = (() => {
       return;
     }
     if (p === "cresta") {
-      /* Laterales rapados. */
-      for (let y = Math.floor(top + 3); y < cy + 1.5; y++) for (let x = Math.round(cx - rx); x < ex - 2; x++) if (g.rampa(x, y) === D.piel && (x + y) % 2 === 0) pon(g, pelo, 1, x, y);
+      /* Laterales rapados: sombra de pelo corto, sin tramado ruidoso. */
+      for (let y = Math.floor(top + 3); y < cy + 1.5; y++) for (let x = Math.round(cx - rx); x < ex - 2; x++) if (g.rampa(x, y) === D.piel && (x + 2 * y) % 4 === 0) pon(g, pelo, 2, x, y);
     }
     c.pintar(g, pelo, { relieve: 4, separar: true });
-    /* Mechones. */
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && ((x * 5 + y * 3) % 7 === 0) && g.get(x, y) === pelo[2]) pon(g, pelo, 1, x, y);
-    if (p === "rizado") for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && (x * 3 + y * 5) % 7 === 0) pon(g, pelo, 3, x, y);
-    /* Brillo de pelo (banda). */
-    for (let x = Math.round(cx - 5); x <= cx + 2; x++) {
-      const y = Math.round(top + 3 + (x - cx) * 0.2);
-      if (c.tiene(x, y) && g.rampa(x, y) === pelo) pon(g, pelo, (x & 1) ? 4 : 3, x, y);
-      if (c.tiene(x, y - 1) && g.rampa(x, y - 1) === pelo && (x & 1)) pon(g, pelo, 3, x, y - 1);
+    modelarPelo(g, c, pelo, E, p);
+  }
+  /* Volumen de pelo al estilo 16 bits: masas gruesas con sombra honda por debajo (donde toca la cara o el cuello),
+     mechones separados por surcos oscuros que bajan hacia delante y una banda de brillo partida en mechones
+     siguiendo la curva del cráneo. */
+  function modelarPelo(g, c, pelo, E, p) {
+    const { cx, top } = E;
+    const es = (x, y) => c.tiene(x, y) && g.rampa(x, y) === pelo;
+    const banda = x => { const d = (x - (cx - 1.5)) / 7; return top + 2.6 + d * d * 2.4; };
+    /* Tonos por zonas (no por distancia al borde, que da sombreado de almohada): luz arriba, banda de brillo,
+       cuerpo medio, sombra abajo y por delante. Lo que el pintado marcó como separación (tono 0-1) se respeta. */
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!es(x, y)) continue;
+      const t0 = pelo.indexOf(g.get(x, y));
+      if (t0 <= 1 && c.tiene(x - 1, y) && c.tiene(x + 1, y) && c.tiene(x, y - 1)) { /* separación interior */ continue; }
+      const by = Math.round(banda(x));
+      let tn = y < by - 1 ? 3 : y <= by ? 4 : y <= by + 3 ? 2 : (x % 3 === 0 ? 1 : 2);
+      if (x > cx + 4 && tn > 1) tn--;
+      if (x < cx - E.rx + 1.5 && y > by + 1 && tn > 1) tn--;
+      if (!c.tiene(x, y - 1)) tn = x < cx + 3 ? Math.max(tn, 3) : 2;
+      if (tn === 4 && (x % 4 === 0 || x < cx - 6 || x > cx + 3)) tn = 3;
+      pon(g, pelo, tn, x, y);
+    }
+    /* Sombra inferior: dos filas sobre lo que no es pelo. */
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!es(x, y) || c.tiene(x, y + 1)) continue;
+      pon(g, pelo, 0, x, y);
+      if (es(x, y - 1) && pelo.indexOf(g.get(x, y - 1)) < 4) pon(g, pelo, 1, x, y - 1);
+    }
+    /* Surcos entre mechones: líneas cortas en diagonal hacia delante-abajo que parten la banda en tramos. */
+    if (p !== "rizado") for (let k = -2; k <= 2; k++) {
+      const x0 = Math.round(cx - 1 + k * 3.4), y0 = Math.round(top + 1 + Math.abs(k) * 0.6);
+      for (let j = 0; j < 5; j++) { const x = x0 + (j >> 1) * (k < 0 ? -1 : 1), y = y0 + 1 + j; if (es(x, y) && g.get(x, y) !== pelo[0]) pon(g, pelo, j < 2 ? 2 : 1, x, y); }
+    }
+    /* Rizos: cada bucle de 3×3 con su brillo arriba a la izquierda y su sombra abajo a la derecha. */
+    if (p === "rizado") for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!es(x, y) || !c.tiene(x, y + 1) || !c.tiene(x, y - 1)) continue;
+      const a = (x + 30) % 3, b = (y + 30 + (Math.floor(x / 3) & 1)) % 3, t = pelo.indexOf(g.get(x, y));
+      if (a === 0 && b === 0) pon(g, pelo, Math.min(4, t + 1), x, y);
+      else if (a === 2 && b === 2) pon(g, pelo, 1, x, y);
     }
   }
   /* Bajo yelmos y capuchas asoma un mechón en la frente. */
@@ -16617,7 +16766,12 @@ const FONDOS = (() => {
       c.quitarEll(cx + 4.5, cy + 2.5, 6, ry - 2.6);
       c.pintar(g, ram, { relieve: 4, separar: true });
       if (s === "cofia") {
-        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && (x + y) % 2 === 0) pon(g, ram, Math.max(1, ram.indexOf(g.get(x, y)) - 1), x, y);
+        /* Malla en hileras de anillas: un hueco oscuro y un brillo alternos cada dos filas. */
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && g.rampa(x, y) === ram) {
+          const t = ram.indexOf(g.get(x, y));
+          if (y % 2 === 0 && (x + (y >> 1)) % 2 === 0 && t > 1) pon(g, ram, t - 1, x, y);
+          else if (y % 2 && (x + (y >> 1)) % 3 === 0 && t >= 2 && t < 4) pon(g, ram, t + 1, x, y);
+        }
       } else {
         /* Borde de la capucha más oscuro alrededor de la cara y una costura. */
         for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && g.rampa(x + 1, y) !== ram && g.rampa(x + 1, y) && !c.tiene(x + 1, y)) { pon(g, ram, 1, x, y); if (c.tiene(x - 1, y)) pon(g, ram, 3, x - 1, y); }
@@ -16693,7 +16847,7 @@ const FONDOS = (() => {
       c.rect(Math.round(cx - rx - 1.5), Math.round(cy - 1.5), 4, 8);
       c.pintar(g, LOBO, { relieve: 4, separar: true });
       for (let j = 0; j < H; j++) for (let x = 0; x < W; x++) if (c.tiene(x, j) && !c.tiene(x, j + 1) && (x % 2 === 0)) pon(g, LOBO, 1, x, j);
-      for (let j = 0; j < H; j++) for (let x = 0; x < W; x++) if (c.tiene(x, j) && (x * 3 + j * 5) % 7 === 0) pon(g, LOBO, 1, x, j);
+      for (let j = 0; j < H; j++) for (let x = 0; x < W; x++) if (c.tiene(x, j) && j % 2 === 0 && (x + j) % 5 === 0 && c.tiene(x, j + 1)) { pon(g, LOBO, 1, x, j); pon(g, LOBO, 3, x - 1, j - 1); }
       /* Orejas. */
       K().poly([[cx - 6.8, top + 2.2], [cx - 2.2, top + 0.8], [cx - 6, top - 5.2]]).pintar(g, LOBO, { relieve: 1.5, separar: true });
       K().poly([[cx - 0.8, top + 0.8], [cx + 3.8, top + 1.5], [cx + 0.8, top - 5.2]]).pintar(g, LOBO, { relieve: 1.5, max: 3, separar: true });
@@ -17107,7 +17261,7 @@ const FONDOS = (() => {
       g.set(ox + (y - y0), oy + (x1 - x), c, up.rampa(x, y));
     }
     recortar(g);
-    if (!sinContorno) g.contorno();
+    if (!sinContorno) contornear(g);
     return g;
   }
   /* Nada por debajo de la suela ni pegado a los bordes (deja sitio al contorno). */
