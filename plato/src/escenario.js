@@ -670,7 +670,7 @@ const ESCENARIO = (() => {
           if (!reducido) for (const e of efectos) {
             const p = (ahora - e.t0) / e.dur;
             if (p < 0 || p > 1) continue;
-            if (e.tipo === "ataque" && e.actor === a.id && (e.corre ? p > 0.36 && p < 0.62 : p > 0.18 && p < 0.78)) pose = e.conjuro ? "conjuro" : "ataque";
+            if (e.tipo === "ataque" && e.actor === a.id && (e.corre ? p > 0.3 && p < 0.7 : p > 0.18 && p < 0.78)) pose = e.conjuro ? "conjuro" : "ataque";
             else if (e.tipo === "conjuro" && e.actor === a.id) pose = "conjuro";
             else if (e.tipo === "golpe" && e.objetivo === a.id && p < 0.7 && pose === "normal") pose = "herido";
             else if (e.tipo === "salto" && (e.actor === a.id || e.actor === "h*") && pose === "normal") pose = "victoria";
@@ -683,11 +683,14 @@ const ESCENARIO = (() => {
             const NF = tabla("HEROES_CHIBI").frames || {}, nf = NF[nombre] || 1;
             if (nombre === "andar") fr = Math.floor(ahora / (nf > 4 ? 95 : 120) + a.i) % nf;
             else if (nombre === "normal") fr = reducido ? 0 : Math.floor(ahora / (nf > 2 ? 260 : 520) + a.i * 0.37) % nf;
-            else if (nombre === "victoria" || nombre === "conjuro" || nombre === "herido" || nombre === "defensa") fr = Math.floor(ahora / 150) % nf;
+            else if (nombre === "herido") { const eh = efectos.find(e => e.tipo === "golpe" && e.objetivo === a.id); fr = Math.min(nf - 1, eh && (ahora - eh.t0) / eh.dur >= 0.35 ? 1 : 0); }
+            else if (nombre === "defensa") fr = Math.floor(ahora / 220) % nf;
+            else if (nombre === "conjuro") fr = Math.floor(ahora / 130) % nf;
+            else if (nombre === "victoria") fr = Math.floor(ahora / 150) % nf;
             else if (nombre === "ataque") {
               /* El golpe del arma coincide con el impacto: preparación, tajo, impacto y remate. */
               const ea = efectos.find(e => e.tipo === "ataque" && e.actor === a.id); const pa = ea ? (ahora - ea.t0) / ea.dur : 0.5;
-              const cortes = nf >= 4 ? [0.36, 0.46, 0.6] : [0.42, 0.6];
+              const cortes = nf >= 4 ? (ea && ea.corre ? [0.36, 0.42, 0.56] : [0.3, 0.42, 0.6]) : [0.42, 0.6];
               fr = cortes.filter(c => pa >= c).length;
             }
             v = spriteHeroe(Object.assign({}, a.h.look, { pose: nombre, frame: fr }));

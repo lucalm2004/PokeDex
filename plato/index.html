@@ -15990,7 +15990,7 @@ const FONDOS = (() => {
       P.gesto = "alegre";
     } else if (nombre === "defensa") {
       Object.assign(P, { agacha: 2 + f, resp: 1, incl: -1, pieN: [5, 0], pieF: [-5, 0], manoF: [9 + f, -3 + f], manoN: [4, 3], arma: defensaArma(tipo), gesto: "furia", viento: 1 + f });
-      if (f === 1) P.efectos = [{ tipo: "bloqueo" }];
+      if (f === 1 && (D.clase === "guerrero" || CUERPO_A_CUERPO.includes(tipo))) P.efectos = [{ tipo: "bloqueo" }];
     } else if (nombre === "ko") {
       Object.assign(P, { manoN: [-1, 9], manoF: [0, 9], pieN: [1, 0], pieF: [-1, 0], arma: null, gesto: "ko" });
     }
@@ -16051,7 +16051,7 @@ const FONDOS = (() => {
       const bas = tipo === "baston" || tipo === "baston_sol";
       P = [
         { agacha: 1, incl: -1, manoN: [-3, -2], manoF: [3, 5], pieN: [4, 0], pieF: [-5, 0], arma: conjuroArma(tipo), gesto: "furia", viento: 1, efectos: [{ tipo: "luz", mano: "N", nivel: 0 }] },
-        { sube: 1, resp: -1, manoN: [3, -9], manoF: [5, 2], pieN: [5, 1], pieF: [-5, 0], arma: Object.assign(conjuroArma(tipo), bas ? { ang: -88 } : {}), gesto: "furia", viento: 2, efectos: [{ tipo: "luz", mano: "N", nivel: 1 }] },
+        { sube: 1, resp: -1, manoN: [-2, -11], manoF: [5, 2], pieN: [5, 1], pieF: [-5, 0], arma: Object.assign(conjuroArma(tipo), bas ? { ang: -88 } : {}), gesto: "furia", viento: 2, efectos: [{ tipo: "luz", mano: "N", nivel: 1 }] },
         { incl: 3, cad: 2, agacha: 1, manoN: [9, -1], manoF: [7, 3], pieN: [8, 0], pieF: [-5, 0], arma: Object.assign(conjuroArma(tipo), bas ? { ang: -38 } : {}), gesto: "furia", viento: 3, efectos: [{ tipo: "luz", mano: "N", nivel: 2 }, { tipo: "rayas" }] },
         { incl: 1, manoN: [5, 3], manoF: [3, 6], pieN: [6, 0], pieF: [-5, 0], arma: conjuroArma(tipo), gesto: "normal", viento: 1, efectos: [{ tipo: "luz", mano: "N", nivel: 0, apaga: true }] }
       ][f];
@@ -35878,7 +35878,7 @@ const ESCENARIO = (() => {
           if (!reducido) for (const e of efectos) {
             const p = (ahora - e.t0) / e.dur;
             if (p < 0 || p > 1) continue;
-            if (e.tipo === "ataque" && e.actor === a.id && (e.corre ? p > 0.36 && p < 0.62 : p > 0.18 && p < 0.78)) pose = e.conjuro ? "conjuro" : "ataque";
+            if (e.tipo === "ataque" && e.actor === a.id && (e.corre ? p > 0.3 && p < 0.7 : p > 0.18 && p < 0.78)) pose = e.conjuro ? "conjuro" : "ataque";
             else if (e.tipo === "conjuro" && e.actor === a.id) pose = "conjuro";
             else if (e.tipo === "golpe" && e.objetivo === a.id && p < 0.7 && pose === "normal") pose = "herido";
             else if (e.tipo === "salto" && (e.actor === a.id || e.actor === "h*") && pose === "normal") pose = "victoria";
@@ -35891,11 +35891,14 @@ const ESCENARIO = (() => {
             const NF = tabla("HEROES_CHIBI").frames || {}, nf = NF[nombre] || 1;
             if (nombre === "andar") fr = Math.floor(ahora / (nf > 4 ? 95 : 120) + a.i) % nf;
             else if (nombre === "normal") fr = reducido ? 0 : Math.floor(ahora / (nf > 2 ? 260 : 520) + a.i * 0.37) % nf;
-            else if (nombre === "victoria" || nombre === "conjuro" || nombre === "herido" || nombre === "defensa") fr = Math.floor(ahora / 150) % nf;
+            else if (nombre === "herido") { const eh = efectos.find(e => e.tipo === "golpe" && e.objetivo === a.id); fr = Math.min(nf - 1, eh && (ahora - eh.t0) / eh.dur >= 0.35 ? 1 : 0); }
+            else if (nombre === "defensa") fr = Math.floor(ahora / 220) % nf;
+            else if (nombre === "conjuro") fr = Math.floor(ahora / 130) % nf;
+            else if (nombre === "victoria") fr = Math.floor(ahora / 150) % nf;
             else if (nombre === "ataque") {
               /* El golpe del arma coincide con el impacto: preparación, tajo, impacto y remate. */
               const ea = efectos.find(e => e.tipo === "ataque" && e.actor === a.id); const pa = ea ? (ahora - ea.t0) / ea.dur : 0.5;
-              const cortes = nf >= 4 ? [0.36, 0.46, 0.6] : [0.42, 0.6];
+              const cortes = nf >= 4 ? (ea && ea.corre ? [0.36, 0.42, 0.56] : [0.3, 0.42, 0.6]) : [0.42, 0.6];
               fr = cortes.filter(c => pa >= c).length;
             }
             v = spriteHeroe(Object.assign({}, a.h.look, { pose: nombre, frame: fr }));
