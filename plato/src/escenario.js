@@ -79,7 +79,7 @@ const ESCENARIO = (() => {
   }
   const CHIBI = () => tabla("HEROES_CHIBI") && tabla("HEROES_CHIBI").componer;
   const spriteHeroe = look => sprite("h:" + JSON.stringify(look), [
-    CHIBI() ? () => { const g = tabla("HEROES_CHIBI").componer(look); if (g) g.escala = 1.5; return g; } : null,
+    CHIBI() ? () => { const T = tabla("HEROES_CHIBI"), g = T.componer(look); if (g) g.escala = T.ESCALA || 60 / (T.H || 40); return g; } : null,
     tabla("HEROES_FR") && tabla("HEROES_FR").componer ? () => { const g = tabla("HEROES_FR").componer(look); if (g) g.escala = 0.5; return g; } : null,
     tabla("HEROES_BG") && tabla("HEROES_BG").componer ? () => { const g = tabla("HEROES_BG").componer(look); if (g) g.escala = 0.5; return g; } : null,
     tabla("HEROES_128") && tabla("HEROES_128").componer ? () => { const g = tabla("HEROES_128").componer(look); if (g) g.escala = 0.5; return g; } : null,
@@ -680,10 +680,16 @@ const ESCENARIO = (() => {
           if (chibi) {
             /* Muñequito de 16 bits: cada pose con sus fotogramas (andar, respirar, golpear...). */
             let nombre = a.h.caido ? "caido" : pose === "normal" && marcha ? "andar" : pose, fr = 0;
-            if (nombre === "andar") fr = Math.floor(ahora / 120 + a.i) % 4;
-            else if (nombre === "normal") fr = reducido ? 0 : Math.floor(ahora / 520 + a.i * 0.37) % 2;
-            else if (nombre === "victoria" || nombre === "conjuro") fr = Math.floor(ahora / 180) % 2;
-            else if (nombre === "ataque") { const ea = efectos.find(e => e.tipo === "ataque" && e.actor === a.id); const pa = ea ? (ahora - ea.t0) / ea.dur : 0.5; fr = pa < 0.42 ? 0 : pa < 0.6 ? 1 : 2; }
+            const NF = tabla("HEROES_CHIBI").frames || {}, nf = NF[nombre] || 1;
+            if (nombre === "andar") fr = Math.floor(ahora / (nf > 4 ? 95 : 120) + a.i) % nf;
+            else if (nombre === "normal") fr = reducido ? 0 : Math.floor(ahora / (nf > 2 ? 260 : 520) + a.i * 0.37) % nf;
+            else if (nombre === "victoria" || nombre === "conjuro" || nombre === "herido" || nombre === "defensa") fr = Math.floor(ahora / 150) % nf;
+            else if (nombre === "ataque") {
+              /* El golpe del arma coincide con el impacto: preparación, tajo, impacto y remate. */
+              const ea = efectos.find(e => e.tipo === "ataque" && e.actor === a.id); const pa = ea ? (ahora - ea.t0) / ea.dur : 0.5;
+              const cortes = nf >= 4 ? [0.36, 0.46, 0.6] : [0.42, 0.6];
+              fr = cortes.filter(c => pa >= c).length;
+            }
             v = spriteHeroe(Object.assign({}, a.h.look, { pose: nombre, frame: fr }));
             if (a.h.caido) {
               b.drawImage(v.normal, Math.round(a.fx - (v.w * v.k) / 2), Math.round(a.fy - (v.pie * v.k)), v.w * v.k, v.h * v.k);
