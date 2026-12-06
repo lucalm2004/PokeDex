@@ -479,6 +479,21 @@ const ESCENARIO = (() => {
       return cacheCen.get(k);
     }
     const spriteCen = (look, dir, paso) => sprite("cen:" + JSON.stringify(look) + dir + paso, [() => tabla("CENITAL").heroe(look, dir, paso)]);
+    /* Personajes cenitales a doble densidad (PJ_CEN, 48×64 a escala 0,5: un píxel del sprite = un píxel físico);
+       si no están cargados, el héroe cenital antiguo de 24×32. */
+    const PJC = () => { const P = tabla("PJ_CEN"); return P && P.heroe && P.pnj ? P : null; };
+    const spritePJ = (look, dir, fr, pose) => sprite("pjc:" + JSON.stringify(look) + dir + fr + pose, [() => PJC().heroe(look, dir, fr, pose)]);
+    const spritePNJ = (tipo, dir, fr, sem, esp) => sprite("pjn:" + tipo + dir + fr + "|" + sem + (esp ? "e" : ""), [() => PJC().pnj(tipo, dir, fr, sem, { espectral: esp })]);
+    /* Cuadro del paso (4) al andar o de la respiración (2) en reposo. */
+    const framePJ = (mueve, ahora, i) => (mueve ? { fr: Math.floor(ahora / 125 + i) % 4, pose: "andar" } : { fr: reducido ? 0 : Math.floor(ahora / 650 + i * 0.37) % 2, pose: "quieto" });
+    /* Dibuja un personaje con los pies en (x, y), alzado alza px (saltos), sobre su sombra elíptica suave. */
+    function pintarPJ(spr, x, y, alza = 0, ancho = 13) {
+      const P = PJC(), E = P.ESCALA || 0.5, w = spr.w * E, h = spr.h * E;
+      const fis = v => Math.round(v * SS) / SS; /* a píxel físico */
+      const sh = P.sombra(Math.max(6, ancho - Math.round(alza / 2)));
+      b.drawImage(sh, fis(x - (sh.width * E) / 2), fis(y - (sh.height * E) / 2 + 0.5), sh.width * E, sh.height * E);
+      b.drawImage(spr.normal, fis(x - w / 2), fis(y) - (P.PIE || 60) * E - Math.round(alza), w, h);
+    }
     const cartelCen = tipo => sprite("cart:" + tipo, [() => tabla("CENITAL").cartel(tipo)]);
     function sobreCamino(pts, d) {
       let resto = Math.max(0, d);
@@ -578,14 +593,15 @@ const ESCENARIO = (() => {
       });
       pintados.sort((p, q) => p.pos.y - q.pos.y).forEach(({ h, i, pos, mueve, salto }) => {
         const dir = dirDe(pos.dx, pos.dy);
-        const paso = mueve ? 1 + (Math.floor(ahora / 140 + i) % 2) : 0;
-        const spr = spriteCen(h.look, dir, paso), bob = !mueve && !salto ? Math.floor((ahora / 500 + i * 0.4) % 2) : 0;
         /* Polvo al andar. */
         if (mueve && !reducido) {
           const f = Math.floor(ahora / 140 + i) % 3;
           b.fillStyle = "rgba(220,200,160,0.55)";
           b.fillRect(Math.round(pos.x - 4 - f), Math.round(pos.y + 1 + f), 2, 1); b.fillRect(Math.round(pos.x + 3 + f), Math.round(pos.y + f), 1, 1);
         }
+        if (PJC()) { const { fr, pose } = framePJ(mueve, ahora, i); pintarPJ(spritePJ(h.look, dir, fr, pose), pos.x, pos.y, salto); return; }
+        const paso = mueve ? 1 + (Math.floor(ahora / 140 + i) % 2) : 0;
+        const spr = spriteCen(h.look, dir, paso), bob = !mueve && !salto ? Math.floor((ahora / 500 + i * 0.4) % 2) : 0;
         b.fillStyle = "rgba(0,0,0,0.3)"; b.fillRect(Math.round(pos.x - 6 + salto / 3), Math.round(pos.y - 1), 12 - Math.round(salto / 2), 2);
         b.drawImage(spr.normal, Math.round(pos.x - spr.w / 2), Math.round(pos.y - 30 - bob - salto));
       });
@@ -617,7 +633,25 @@ const ESCENARIO = (() => {
       try { tabla("MAPAS").anim(b, ahora, e); } catch (er) { /* sin animación */ }
       /* Personajes: el PNJ en su sitio y el grupo recorriendo la ruta hasta sus puestos. */
       const cosas = [];
-      if (v.pnj && e.pnj) {
+      let lider = null;
+      if (v.pnj && e.pnj && PJC()) {
+        /* El vecino del lugar en vista cenital, del arquetipo que pide su clave (o el título de la escena). */
+        try {
+          const P = PJC(), clave = v.pnj.clave || "";
+          let nombre = v.pnj.nombre || v.titulo || "";
+          if (!nombre) try { nombre = (typeof S !== "undefined" && S && S.esc && S.esc.titulo) || ""; } catch (er) { nombre = ""; }
+          const tipo = P.tipoDe(clave, nombre), esp = clave === "fantasma";
+          let sem = 0; for (const ch of String(v.lugar || "") + clave + nombre) sem = (sem * 31 + ch.charCodeAt(0)) | 0;
+          sem = Math.abs(sem) % 997;
+          cosas.push({ y: e.pnj[1], pinta: () => {
+            /* Mira a su sitio y, cuando el grupo ya ha llegado, al que va delante. */
+            let dir = e.pnjDir || "abajo";
+            if (lider && lider.quieto) dir = dirDe(lider.x - e.pnj[0], lider.y - e.pnj[1]);
+            const fr = reducido ? 0 : Math.floor(ahora / 700) % 2;
+            pintarPJ(spritePNJ(tipo, dir, fr, sem, esp), e.pnj[0], e.pnj[1], esp && !reducido ? 2 + Math.round(Math.sin(ahora / 400) * 1.5) : 0, esp ? 9 : 13);
+          } });
+        } catch (er) { /* sin PNJ */ }
+      } else if (v.pnj && e.pnj) {
         try { const sv = spriteRival(v.pnj.tipo, v.pnj.clave); cosas.push({ y: e.pnj[1], pinta: () => {
           const k = Math.min(1, 34 / Math.max(1, (sv.pie - sv.cima) * sv.k)) * sv.k, w = sv.w * k, h = sv.h * k;
           const espejo = e.pnjDir === "izquierda";
@@ -641,10 +675,12 @@ const ESCENARIO = (() => {
           const mira = v.pnj && e.pnj ? e.pnj : null, ciclo = Math.floor(ahora / 1400 + i * 1.7) % 5;
           if (mira && (i === 0 || ciclo < 3)) { pos.dx = mira[0] - pos.x; pos.dy = mira[1] - pos.y; } else { pos.dx = ciclo === 3 ? -1 : ciclo === 4 ? 1 : 0; pos.dy = ciclo >= 3 ? 0 : -1; }
         }
+        if (i === 0) lider = { x: pos.x, y: pos.y, quieto: !mueve && d > 0 };
         cosas.push({ y: pos.y, pinta: () => {
           const dir = dirDe(pos.dx, pos.dy), paso = mueve ? 1 + (Math.floor(ahora / 140 + i) % 2) : 0;
-          const spr = spriteCen(h.look, dir, paso), bob = !mueve ? Math.floor((ahora / 500 + i * 0.4) % 2) : 0;
           if (mueve && !reducido) { const f = Math.floor(ahora / 140 + i) % 3; b.fillStyle = "rgba(220,200,160,0.5)"; b.fillRect(Math.round(pos.x - 4 - f), Math.round(pos.y + 1 + f), 2, 1); b.fillRect(Math.round(pos.x + 3 + f), Math.round(pos.y + f), 1, 1); }
+          if (PJC()) { const { fr, pose } = framePJ(mueve, ahora, i); pintarPJ(spritePJ(h.look, dir, fr, pose), pos.x, pos.y); return; }
+          const spr = spriteCen(h.look, dir, paso), bob = !mueve ? Math.floor((ahora / 500 + i * 0.4) % 2) : 0;
           b.fillStyle = "rgba(0,0,0,0.3)"; b.fillRect(Math.round(pos.x - 6), Math.round(pos.y - 1), 12, 2);
           b.drawImage(h.caido ? spr.normal : spr.normal, Math.round(pos.x - spr.w / 2), Math.round(pos.y - 30 - bob));
         } });
