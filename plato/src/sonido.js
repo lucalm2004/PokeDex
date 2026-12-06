@@ -86,12 +86,12 @@
     return c.ondas[k];
   }
   /* Timbres de cuerda pulsada: t60 = segundos hasta -60 dB, brillo de la excitación, posición de pulsación, s = filtro del lazo. */
-  const LAUD = { n: "laud", dur: 1.1, t60: 1.0, brillo: 0.36, pos: 0.17, s: 0.5 };
-  const LAUD_CORTO = { n: "laudc", dur: 0.6, t60: 0.5, brillo: 0.4, pos: 0.15, s: 0.5 };
-  const ARPA = { n: "arpa", dur: 1.4, t60: 1.7, brillo: 0.5, pos: 0.11, s: 0.58 };
-  const ARPA_EF = { n: "arpae", dur: 1.0, t60: 1.0, brillo: 0.85, pos: 0.1, s: 0.6 };
-  const BAJO = { n: "bajo", dur: 0.9, t60: 0.85, brillo: 0.3, pos: 0.22, s: 0.5 };
-  const BAJO_CORTO = { n: "bajoc", dur: 0.45, t60: 0.35, brillo: 0.32, pos: 0.2, s: 0.5 };
+  const LAUD = { n: "laud", dur: 1.1, t60: 1.0, brillo: 5, pos: 0.19, s: 0.5, tono: [10, 4, 0.45] };
+  const LAUD_CORTO = { n: "laudc", dur: 0.6, t60: 0.5, brillo: 5.5, pos: 0.17, s: 0.5, tono: [10, 4, 0.3] };
+  const ARPA = { n: "arpa", dur: 1.4, t60: 1.7, brillo: 7, pos: 0.13, s: 0.58, tono: [14, 5, 0.7] };
+  const ARPA_EF = { n: "arpae", dur: 1.0, t60: 1.0, brillo: 9, pos: 0.1, s: 0.6, tono: [18, 6, 0.6] };
+  const BAJO = { n: "bajo", dur: 0.9, t60: 0.85, brillo: 3.5, pos: 0.22, s: 0.5, tono: [10, 4, 0.35] };
+  const BAJO_CORTO = { n: "bajoc", dur: 0.45, t60: 0.35, brillo: 4, pos: 0.2, s: 0.5, tono: [10, 4, 0.2] };
   function ksBuffer(ctx, f, tb) {
     const c = cache(ctx), clave = tb.n + "|" + f.toFixed(2);
     let b = c.ks.get(clave);
@@ -102,21 +102,32 @@
     if (d < 0.2) { L -= 1; d += 1; }
     const C = (1 - d) / (1 + d), gl = Math.pow(0.001, 1 / (f * tb.t60));
     const linea = new Float32Array(L), ex = new Float32Array(L), r = prng(Math.round(f * 100) + tb.n.length * 7919);
-    let lp = 0;
-    for (let i = 0; i < L; i++) { lp += tb.brillo * ((r() * 2 - 1) - lp); ex[i] = lp; }
+    /* Excitación: ruido con pasa-bajos de 2 polos relativo a la nota (brillo = nº de armónicos que suenan fuertes). */
+    const ke = 1 - Math.exp(-2 * Math.PI * Math.min(f * tb.brillo, 11000) / sr);
+    let lp = 0, lp2 = 0;
+    for (let k = 0; k < 2; k++) for (let i = 0; i < L; i++) { lp += ke * ((r() * 2 - 1) - lp); lp2 += ke * (lp - lp2); ex[i] = lp2; }   // 2 vueltas: sin transitorio inicial
     const k = Math.max(1, Math.round(L * tb.pos));
     let media = 0;
     for (let i = 0; i < L; i++) { linea[i] = ex[i] - 0.9 * (i >= k ? ex[i - k] : 0); media += linea[i]; }
     media /= L;
     for (let i = 0; i < L; i++) linea[i] -= media;
-    let p = 0, prev = 0, ax = 0, ay = 0, dcx = 0, dcy = 0, pico = 1e-9;
+    let p = 0, prev = 0, ax = 0, ay = 0, dcx = 0, dcy = 0, pico = 1e-9, ka = 1, l1 = 0, l2 = 0;
     for (let i = 0; i < n; i++) {
       const x = linea[p], v = gl * (tb.s * x + (1 - tb.s) * prev);
       prev = x;
       const y = C * v + ax - C * ay;
       ax = v; ay = y; linea[p] = y;
       p = p + 1 === L ? 0 : p + 1;
-      const o = x - dcx + 0.995 * dcy; dcx = x; dcy = o;    // sin continua
+      let o = x - dcx + 0.995 * dcy; dcx = x; dcy = o;    // sin continua
+      /* Apagado natural de la cuerda: pasa-bajos de 2 polos que se cierra de f·tono[0] a f·tono[1] en tono[2] s
+         (sin él, las notas graves zumban demasiado brillantes durante mucho tiempo). */
+      if (tb.tono) {
+        if ((i & 31) === 0) {
+          const u = Math.min(1, i / (sr * tb.tono[2])), fc = Math.min(9000, f * (tb.tono[0] * Math.pow(tb.tono[1] / tb.tono[0], u)));
+          ka = 1 - Math.exp(-2 * Math.PI * fc / sr);
+        }
+        l1 += ka * (o - l1); l2 += ka * (l1 - l2); o = l2;
+      }
       out[i] = o;
       if (Math.abs(o) > pico) pico = Math.abs(o);
     }
@@ -161,7 +172,7 @@
 
   /* ---------- Cadena maestra (una por contexto) ----------
      bus música ─┐
-     bus efectos ┼─ entrada ─ HPF 38 Hz ─ estante grave -3 dB ─ presencia +2.5 dB (2 kHz) ─ estante agudo -3 dB (8.5 kHz)
+     bus efectos ┼─ entrada ─ HPF 45 Hz ─ estante grave -4 dB ─ presencia +1.5 dB (1.8 kHz) ─ estante agudo -1.5 dB (8.5 kHz)
      envío ─ HPF 260 ─ convolución ┘          ─ compresor suave ─ ganancia ─ limitador ─ saturación suave (techo -1 dBFS) ─ altavoz */
   const MAESTROS = new WeakMap();
   function maestroDe(ctx) {
@@ -180,7 +191,7 @@
     const hpR = bq("highpass", 260, 0.6), conv = ctx.createConvolver(), ret = ctx.createGain();
     conv.normalize = false; conv.buffer = sala(ctx); ret.gain.value = 0.55;
     envio.connect(hpR); hpR.connect(conv); conv.connect(ret); ret.connect(entrada);
-    const hp = bq("highpass", 45, 0.7), grave = bq("lowshelf", 120, undefined, -4), medio = bq("peaking", 2000, 0.8, 2.5), agudo = bq("highshelf", 8500, undefined, -3);
+    const hp = bq("highpass", 45, 0.7), grave = bq("lowshelf", 120, undefined, -4), medio = bq("peaking", 1800, 0.8, 1.5), agudo = bq("highshelf", 8500, undefined, -1.5);
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -24; comp.knee.value = 12; comp.ratio.value = 2; comp.attack.value = 0.012; comp.release.value = 0.3;
     const empuje = ctx.createGain(); empuje.gain.value = 1.6;
@@ -289,7 +300,17 @@
     soltar(s, ...nodos);
     return 1;
   }
-  function cuerda(ctx, dest, t, f, v, tb, dur) {
+  /* Presupuesto de cuerdas nuevas por llamada de la música: al cambiar de pista no se calculan 30 búferes de golpe
+     (tirón de 20–30 ms). Mientras tanto suena un punteo sencillo con oscilador. */
+  function ksListo(ctx, f, tb) { return cache(ctx).ks.has(tb.n + "|" + f.toFixed(2)); }
+  function punteo(ctx, dest, t, f, v, dur) {
+    return osc(ctx, dest, t, { tipo: "triangle", f, dur: Math.max(0.12, dur), v: v * 0.6, a: 0.003, lp: { fs: [[0, Math.min(f * 8, 9000)], [Math.max(0.1, dur * 0.6), f * 2]], q: 0.5 } });
+  }
+  function cuerda(ctx, dest, t, f, v, tb, dur, presupuesto) {
+    if (presupuesto && !ksListo(ctx, f, tb)) {
+      if (presupuesto.n <= 0) return punteo(ctx, dest, t, f, v, Math.min(dur || tb.dur, tb.dur));
+      presupuesto.n--;
+    }
     const b = ksBuffer(ctx, f, tb), s = ctx.createBufferSource(), g = ctx.createGain();
     s.buffer = b;
     dur = Math.max(0.1, Math.min(dur || b.duration, b.duration));
@@ -676,6 +697,12 @@
             if (k === 0) p += 5;
             if (Math.abs(dv) < 3) p += 6;
           }
+          for (let j = i; j < i + medio; j++) {   // ninguna 2.ª menor / 9.ª menor con la melodía mientras dura
+            const q = suena[j];
+            if (q === null) continue;
+            const k = (((q - x) % 12) + 12) % 12;
+            if (k === 1 || k === 11) { p += 8; break; }
+          }
           if (x === prev) p += 1.2;   // que se mueva algo
           if (p < pm) { pm = p; mejor = x; }
         }
@@ -702,7 +729,7 @@
         const { t, s, ac, paso } = e, v = e.vuelta % 2;
         if (e.mel) {
           if (v === 0) m.laud(t, e.mel.m, 0.4, e.mel.d + 0.35, { prio: 2 });
-          else { m.flauta(t, e.mel.m, 0.2, e.mel.d, { prio: 2 }); m.laud(t, e.mel.m - 12, 0.16, e.mel.d + 0.2, { pan: "L" }); }
+          else { m.flauta(t, e.mel.m, 0.14, e.mel.d, { prio: 2 }); m.laud(t, e.mel.m - 12, 0.16, e.mel.d + 0.2, { pan: "L" }); }
         }
         if (e.con && v === 1) m.arpa(t, e.con.m, 0.13, e.con.d * 1 + 0.3, { pan: "R" });
         const r = raizEn(ac, 38);
@@ -712,7 +739,7 @@
         if (s === 0) m.marco(t, 95, 0.5, 0.3); else if (s === 6) m.marco(t, 100, 0.34, 0.25);
         else if ((s === 4 || s === 10) && v) m.marco(t, 120, 0.12, 0.12);
         if (e.fin && e.sec === "B" && s >= 6 && s % 2 === 0) m.marco(t, 120, 0.2, 0.12);
-        if (s % 2 === 0) m.pandereta(t, s % 6 === 0 ? 0.13 : 0.06);
+        if (s % 2 === 0) m.pandereta(t, s % 6 === 0 ? 0.18 : 0.09);
       }
     },
     /* Bosque: vals pastoral en sol mayor, flauta y arpa, cuerdas suaves en la repetición. */
@@ -743,7 +770,7 @@
         mel: "a4 - - - c5 - f5 - | g5 - - - f5 - d5 - | e5 - - - - - c5 - | a4 - - - - - . . | d5 - - - f4 - a4 - | d5 - - - bb4 - - - | g#4 - - - b4 - d5 - | a4 - - - - - - ." },
       toca(m, e) {
         const { t, s, ac, paso, b } = e, v = e.vuelta % 2, compas = paso * 16;
-        if (s === 0 && b % 2 === 0) { m.dron(t, 45, 0.11, compas * 2 + 0.6); m.dron(t, 52, 0.06, compas * 2 + 0.6); }
+        if (s === 0 && b % 2 === 0) { m.dron(t, 45, 0.11, compas * 2 + 0.6); if (ac.pcs.indexOf(4) >= 0 && e.acs[(b + 1) * 16] && e.acs[(b + 1) * 16].pcs.indexOf(4) >= 0) m.dron(t, 52, 0.06, compas * 2 + 0.6); }
         if (e.nuevo) m.cuerdas(t, disposicion(ac, 52, 64), 0.035, e.durAc - 0.2, { pan: "L", a: 1.0, rel: 1.0, corte: 900, envio: "l" });
         if (e.mel) m.flauta(t, e.mel.m, 0.15, e.mel.d, { onda: "ocarina", envio: "l", prio: 2 });
         if ((v || b % 2 === 1) && s % 4 === 0) { const ns = disposicion(ac, 57, 76, 4); m.arpa(t, ns[(s / 4 + b) % 4], 0.08, 1.3, { pan: "R", envio: "l" }); }
@@ -824,10 +851,10 @@
         if (s === 0 || s === 6 || s === 8 || (s === 10 && b % 2)) m.marco(t, 85, s % 8 === 0 ? 0.5 : 0.32, 0.25);
         if (s === 4 || s === 12) m.caja(t, 0.14);
         if (e.fin && s >= 12) m.caja(t, 0.06 + (s - 12) * 0.02);
-        if (s % 2 === 0) m.pandereta(t, s % 4 === 2 ? 0.05 : 0.028);
+        if (s % 2 === 0) m.pandereta(t, s % 4 === 2 ? 0.075 : 0.04);
         const r = raizEn(ac, 38);
         if (s % 2 === 0) m.bajo(t, r + (s === 4 || s === 12 ? 12 : 0), s % 4 === 0 ? 0.36 : 0.25, paso * 1.8, { tb: BAJO_CORTO });
-        if (e.mel) { m.laud(t, e.mel.m, 0.36, e.mel.d + 0.15, { tb: LAUD_CORTO, prio: 2 }); if (v) m.flauta(t, e.mel.m, 0.11, e.mel.d, { pan: "R" }); }
+        if (e.mel) { m.laud(t, e.mel.m, 0.36, e.mel.d + 0.15, { tb: LAUD_CORTO, prio: 2 }); if (v) m.flauta(t, e.mel.m, 0.08, e.mel.d, { pan: "R" }); }
         if (s === 4 || s === 12) m.rasgueo(t, disposicion(ac, 55, 67), 0.08, 0.25, { pan: "L" });
         if (e.nuevo && (v || e.sec === "B")) m.cuerdas(t, disposicion(ac, 50, 64), 0.05, e.durAc - 0.15, { pan: "L", a: 0.15 });
         if (v && e.con && s % 8 === 0) m.metal(t, e.con.m - 12, 0.05, paso * 7, { pan: "R" });
@@ -914,8 +941,8 @@
     }
   };
   PISTAS.viaje = PISTAS.mapa;
-  const NIVEL_PISTA = { taberna: 1.09, 0: 0.796, 1: 0.771, 2: 1.061, 3: 1.117, 4: 0.922, combate: 2.031, jefe: 1.117, tienda: 3.407, mapa: 1.016, victoria: 1.06 };
-  const VOL_MUSICA = 0.45, MAX_VOCES = 32, ADELANTO = 0.45, FUNDIDO_SALIDA = 1.2, FUNDIDO_ENTRADA = 0.8;
+  const NIVEL_PISTA = { taberna: 0.75, 0: 0.796, 1: 0.771, 2: 1.061, 3: 1.117, 4: 0.922, combate: 1.6, jefe: 1.117, tienda: 3.407, mapa: 1.016, victoria: 1.06 };
+  const VOL_MUSICA = 0.4, MAX_VOCES = 32, ADELANTO = 0.45, FUNDIDO_SALIDA = 1.2, FUNDIDO_ENTRADA = 0.8;
   const PAN = { C: 0, L: -0.35, R: 0.35 }, ENVIOS = { s: 0.14, m: 0.32, l: 0.7 };
 
   class Musica {
@@ -929,7 +956,7 @@
       this.out.connect(salida && salida !== ctx.destination ? salida : M.musica);
       this.outEnv.connect(M.envio);
       M.musicas.add(this);
-      this.trk = null; this.jin = null; this.nombre = null; this.viejas = []; this.voces = []; this._T = null;
+      this.trk = null; this.jin = null; this.nombre = null; this.viejas = []; this.voces = []; this._T = null; this._ks = { n: 3 };
     }
     volumen(v) {
       this.vol = Math.max(0, Math.min(1.5, +v || 0));
@@ -995,6 +1022,7 @@
       if (c.state === "closed") return;
       const ahora = c.currentTime;
       this._limpiar(ahora);
+      this._ks = { n: 3 };
       [this.trk, this.jin].forEach(T => { if (T && !T.fin) this._programar(T, ahora); });
       if (this.jin && this.jin.fin && ahora > this.jin.t + 3) { this._soltar(this.jin, ahora); this.jin = null; }
     }
@@ -1067,7 +1095,7 @@
     laud(t, m, v, dur, o = {}) {
       const tb = o.tb || LAUD;
       dur = Math.max(0.12, Math.min(dur, tb.dur));
-      if (this._voz(1, t + dur, o.prio)) cuerda(this.c, this._d(o, "C", "s"), t, hz(m), v, tb, dur);
+      if (this._voz(1, t + dur, o.prio)) cuerda(this.c, this._d(o, "C", "s"), t, hz(m), v, tb, dur, this._ks);
     }
     arpa(t, m, v, dur, o = {}) { this.laud(t, m, v, dur, Object.assign({ tb: ARPA, envio: "m" }, o)); }
     rasgueo(t, ms, v, dur, o = {}) { ms.forEach((m, i) => this.laud(t + i * 0.012, m, v, dur - i * 0.012, Object.assign({ prio: 0 }, o))); }
@@ -1076,8 +1104,8 @@
       dur = Math.max(0.12, Math.min(dur, tb.dur));
       if (!this._voz(2, t + dur, 2)) return;
       const d = this._d(o, "C", null);
-      cuerda(this.c, d, t, hz(m), v, tb, dur);
-      cuerda(this.c, d, t, hz(m + 12), v * 0.42, tb, dur);   // octava: el móvil no reproduce la fundamental
+      cuerda(this.c, d, t, hz(m), v, tb, dur, this._ks);
+      cuerda(this.c, d, t, hz(m + 12), v * 0.35, tb, dur, this._ks);   // octava: el móvil no reproduce la fundamental
     }
     flauta(t, m, v, dur, o = {}) {
       dur = Math.max(dur, 0.18);
