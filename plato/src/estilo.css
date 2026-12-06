@@ -1444,3 +1444,33 @@ details.vender .menu { margin-top: 6px; }
 .anuncio { background: var(--win-bg) !important; border: 2px solid var(--win-borde) !important; border-radius: 8px !important; box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 10px 24px -8px #000 !important; backdrop-filter: none !important; }
 .anuncio, .anuncio * { font-family: var(--f-px) !important; }
 .anuncio b { color: #ffd36a !important; text-shadow: 0 2px 0 #000; }
+
+/* =====================================================================
+   Mapa al estilo Dragon Quest: todo es mapa, el grupo se ve andando;
+   abajo, una ventana pequeña con los caminos. Al elegir, la interfaz
+   desaparece y el grupo camina hasta el cartel.
+   ===================================================================== */
+.juego.modo-mapa:not(.ver-grafo) #grupo { gap: 4px !important; margin: auto 6px 4px !important; }
+.juego.modo-mapa:not(.ver-grafo) .heroe { padding: 3px 6px !important; min-height: 0 !important; }
+.juego.modo-mapa:not(.ver-grafo) .heroe .retrato, .juego.modo-mapa:not(.ver-grafo) .heroe .barra-xp, .juego.modo-mapa:not(.ver-grafo) .heroe .nv { display: none !important; }
+.juego.modo-mapa:not(.ver-grafo) .heroe strong { font-size: 11.5px !important; }
+.juego.modo-mapa:not(.ver-grafo) .heroe .cifras { font-size: 10px !important; }
+.juego.modo-mapa:not(.ver-grafo) .panel { max-height: 40vh !important; padding: 8px 8px 6px !important; gap: 6px !important; }
+.juego.modo-mapa .mapa-cab { font-size: 12.5px; }
+.juego.modo-mapa .caminos { gap: 4px !important; }
+.juego.modo-mapa .camino { font-family: var(--f-px); padding: 5px 8px 5px 6px !important; gap: 1px 8px !important; border-radius: 6px !important;
+  background: rgba(255, 255, 255, .04) !important; box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .16) !important; }
+.juego.modo-mapa .camino canvas, .juego.modo-mapa .acampar canvas { padding: 2px !important; border-radius: 4px !important; }
+.juego.modo-mapa .camino b { font-size: 13.5px !important; color: #fff3cf !important; }
+.juego.modo-mapa .camino .c-lugar { font-size: 11px !important; font-style: normal !important; color: rgba(233, 225, 198, .6) !important; }
+.juego.modo-mapa .camino .c-pista { font-size: 11.5px !important; color: #e9e1c6 !important; }
+.juego.modo-mapa .camino.visto { background: rgba(255, 211, 106, .12) !important; box-shadow: inset 0 0 0 2px #ffd36a !important; }
+.juego.modo-mapa .camino.visto b::before { content: "▶ "; color: #ffd36a; font-size: 10px; vertical-align: 1px; }
+.juego.modo-mapa .camino .ir { border-radius: 4px !important; background: #ffd36a !important; color: #2a1606 !important; font-family: var(--f-px); }
+.juego.modo-mapa .acampar { font-family: var(--f-px); padding: 5px 8px !important; border-radius: 6px !important; }
+.juego.modo-mapa .ventajas, .juego.modo-mapa .encargos-linea { font-size: 11px !important; margin: 0 !important; }
+/* Mientras el grupo anda: solo mapa. */
+.juego.andando > :not(#caja-juego), .juego.andando #hud-turnos { opacity: 0 !important; transform: translateY(18px); pointer-events: none; }
+.juego.andando .barra { opacity: .0 !important; transform: translateY(-12px); }
+.aviso { font-family: var(--f-px) !important; background: var(--win-bg) !important; border: 2px solid var(--win-borde) !important; border-radius: 8px !important; box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 10px 24px -8px #000 !important; backdrop-filter: none !important; }
+.juego.encuentro .anuncio { visibility: hidden; }

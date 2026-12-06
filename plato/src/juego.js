@@ -1174,6 +1174,8 @@ function gesto(i, clase) {
 }
 function efectoLocal(e) {
   if (escJuego && (EFECTOS_ESCENA.has(e.tipo) || e.tipo === "salto")) escJuego.efecto(e);
+  /* Al elegir camino, la interfaz se aparta y solo se ve al grupo andando por el mapa. */
+  if (e.tipo === "ir" && !RAPIDO) { const pj = $("#p-juego"); pj.classList.add("andando"); clearTimeout(fx.tAndar); fx.tAndar = setTimeout(() => pj.classList.remove("andando"), 1700); }
   if (e.tipo === "anuncio") anunciar(e);
   if (e.tipo === "dano") mostrarDano(e);
   if (e.tipo === "tiradaEnemigo") animarTirada(e.n, Object.assign({ enemigo: true }, e.det), Math.round(420 / VEL));
@@ -3836,7 +3838,7 @@ function renderJuego() {
   /* En combate el escenario ocupa toda la pantalla y la interfaz flota encima: se mide dónde empieza el HUD. */
   /* El escenario ocupa siempre toda la pantalla; el suelo queda justo encima de la interfaz. */
   const tope = (enMapa && verGrafo) ? window.innerHeight * 0.6 : Math.min(...["#grupo", "#panel"].map(q => $(q).getBoundingClientRect().top).filter(y => y > 40));
-  escJuego.completa(Math.round(Math.max(window.innerHeight * 0.36, Math.min(window.innerHeight * (S.combate ? 0.84 : 0.72), tope - (S.combate ? 0 : 4)))));
+  escJuego.completa(Math.round(Math.max(window.innerHeight * 0.36, Math.min(window.innerHeight * (S.combate || (enMapa && !verGrafo) ? 0.84 : 0.72), tope - (S.combate ? 0 : 4)))));
   /* Entrada en combate a lo Pokémon: destellos y la cámara se aleja del héroe; la interfaz aparece después. */
   if (enCombateLleno && !renderJuego.enCombate && !RAPIDO) {
     escJuego.efecto({ tipo: "encuentro", actor: "h" + Math.max(0, heroeVista()), dur: 1300 });
@@ -4055,7 +4057,7 @@ function renderMapa() {
     const accion = sel ? (mio ? `data-juego="nodo" data-v="${j}"` : "disabled") : `data-ui="ver-camino" data-v="${j}"`;
     return `<button type="button" class="camino${jefe ? " jefe" : ""}${vt.mio ? " votado" : ""}${sel ? " visto" : ""}" ${accion}>
       <canvas data-icono="${jefe ? "jefe" : n.hecho || sabe ? n.tipo : "huellas"}" data-tam="22" aria-hidden="true"></canvas>
-      <span class="c-txt"><b>${jefe ? `${ENEMIGOS[ACTOS[S.acto].jefe].nombre}` : nombres[k] || "Camino"}${sabe ? ` <em class="c-tipo">${NOMBRE_NODO[n.tipo]}</em>` : ""}${n.rasgo && RASGOS[n.rasgo] ? ` <em class="rasgo r-${n.rasgo}">${RASGOS[n.rasgo].nombre}</em>` : ""}${n.clima ? ` <em class="clima">${{ lluvia: "Lluvia", tormenta: "Tormenta", niebla: "Niebla" }[n.clima]}</em>` : ""}</b>${lugarDe(n) && !jefe ? `<span class="c-lugar">Hacia ${esc(lugarDe(n).nombre.replace(/^El /, "el ").replace(/^La /, "la ").replace(/^Los /, "los ").replace(/^Las /, "las "))}</span>` : ""}<span>${jefe ? "El final del acto. Preparaos." : `«${esc(n.pista || "Un sendero cualquiera")}»`}</span></span>
+      <span class="c-txt"><b>${jefe ? `${ENEMIGOS[ACTOS[S.acto].jefe].nombre}` : nombres[k] || "Camino"}${sabe ? ` <em class="c-tipo">${NOMBRE_NODO[n.tipo]}</em>` : ""}${n.rasgo && RASGOS[n.rasgo] ? ` <em class="rasgo r-${n.rasgo}">${RASGOS[n.rasgo].nombre}</em>` : ""}${n.clima ? ` <em class="clima">${{ lluvia: "Lluvia", tormenta: "Tormenta", niebla: "Niebla" }[n.clima]}</em>` : ""}</b>${lugarDe(n) && !jefe ? `<span class="c-lugar">Hacia ${esc(lugarDe(n).nombre.replace(/^El /, "el ").replace(/^La /, "la ").replace(/^Los /, "los ").replace(/^Las /, "las "))}</span>` : ""}${sel || jefe ? `<span class="c-pista">${jefe ? "El final del acto. Preparaos." : `«${esc(n.pista || "Un sendero cualquiera")}»`}</span>` : ""}</span>
       ${vt.n ? `<i>${vt.n} voto${vt.n > 1 ? "s" : ""}</i>` : sel && mio ? `<i class="ir">${hayVotacion() ? "Votar" : "Ir"} ▸</i>` : ""}</button>`;
   }).join("");
   const comida = S.zurron.racion || 0, coste = costeAcampar(), caidos = S.players.filter(x => x.alma <= 0).length;

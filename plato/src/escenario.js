@@ -598,11 +598,13 @@ const ESCENARIO = (() => {
         /* A pantalla completa, el cruce se prolonga arriba y abajo en espejo, oscurecido. */
         const Ec = (ext.arriba || ext.abajo) && escenaCen(vista.cenital);
         if (Ec) {
-          b.save(); b.translate(0, ext.arriba); b.scale(1, -1); b.drawImage(Ec.cv, 0, 0); b.restore();
-          b.save(); b.translate(0, ext.arriba + 2 * H); b.scale(1, -1); b.drawImage(Ec.cv, 0, 0); b.restore();
-          const g1 = b.createLinearGradient(0, 0, 0, ext.arriba); g1.addColorStop(0, "rgba(8,9,14,0.92)"); g1.addColorStop(1, "rgba(8,9,14,0.25)");
+          /* Se repite en espejo (alternando) hacia arriba y hacia abajo hasta cubrir toda la pantalla. */
+          const hc = Ec.cv.height || H;
+          for (let k = 1; ext.arriba - (k - 1) * hc > 0; k++) { const y0 = ext.arriba - k * hc; b.save(); if (k % 2) { b.translate(0, y0 + hc); b.scale(1, -1); } else b.translate(0, y0); b.drawImage(Ec.cv, 0, 0); b.restore(); }
+          for (let k = 1; ext.arriba + k * hc < ext.arriba + H + ext.abajo; k++) { const y0 = ext.arriba + k * hc; b.save(); if (k % 2) { b.translate(0, y0 + hc); b.scale(1, -1); } else b.translate(0, y0); b.drawImage(Ec.cv, 0, 0); b.restore(); }
+          const g1 = b.createLinearGradient(0, 0, 0, ext.arriba); g1.addColorStop(0, "rgba(8,9,14,0.6)"); g1.addColorStop(1, "rgba(8,9,14,0.12)");
           b.fillStyle = g1; b.fillRect(0, 0, W, ext.arriba);
-          const g2 = b.createLinearGradient(0, ext.arriba + H, 0, ext.arriba + H + ext.abajo); g2.addColorStop(0, "rgba(8,9,14,0.3)"); g2.addColorStop(1, "rgba(8,9,14,0.95)");
+          const g2 = b.createLinearGradient(0, ext.arriba + H, 0, ext.arriba + H + ext.abajo); g2.addColorStop(0, "rgba(8,9,14,0.12)"); g2.addColorStop(1, "rgba(8,9,14,0.55)");
           b.fillStyle = g2; b.fillRect(0, ext.arriba + H, W, ext.abajo);
         }
         b.save(); b.translate(0, ext.arriba);
