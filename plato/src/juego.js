@@ -3865,7 +3865,7 @@ function renderJuego() {
   escJuego.ajustar();
   if (!$("#dado").dataset.listo) { $("#dado").dataset.listo = "1"; ESCENARIO.dibujarDado($("#dado"), 20); }
   const acto = Math.max(0, S.acto);
-  $("#barra-titulo").innerHTML = `<span class="progreso">${ACTOS.slice(0, ultimoActo() + 1).map((_, i) => `<i class="${i < acto ? "hecho" : i === acto ? "ahora" : ""}"></i>`).join("")}</span><span>Acto ${ROMANOS[acto]} · ${ACTOS[acto].nombre}</span>`;
+  $("#barra-titulo").innerHTML = `<span class="progreso">${ACTOS.slice(0, ultimoActo() + 1).map((_, i) => `<i class="${i < acto ? "hecho" : i === acto ? "ahora" : ""}"></i>`).join("")}</span><span>Acto ${ROMANOS[acto]} · ${typeof CAMPANAS !== "undefined" && S.campana && S.campana.elegida ? CAMPANAS.nombreActo(S, acto) : ACTOS[acto].nombre}</span>`;
   sincronizarEscenario();
   renderGrupo();
   if (enMapa) renderMapa(); else { $("#mapa").innerHTML = ""; renderEscena(); }
@@ -4115,7 +4115,7 @@ function renderMapa() {
     const accion = sel ? (mio ? `data-juego="nodo" data-v="${j}"` : "disabled") : `data-ui="ver-camino" data-v="${j}"`;
     return `<button type="button" class="camino${jefe ? " jefe" : ""}${vt.mio ? " votado" : ""}${sel ? " visto" : ""}" ${accion}>
       <canvas data-icono="${jefe ? "jefe" : n.hecho || sabe ? n.tipo : "huellas"}" data-tam="22" aria-hidden="true"></canvas>
-      <span class="c-txt"><b>${jefe ? `${ENEMIGOS[ACTOS[S.acto].jefe].nombre}` : nombres[k] || "Camino"}${sabe ? ` <em class="c-tipo">${NOMBRE_NODO[n.tipo]}</em>` : ""}${n.rasgo && RASGOS[n.rasgo] ? ` <em class="rasgo r-${n.rasgo}">${RASGOS[n.rasgo].nombre}</em>` : ""}${n.clima ? ` <em class="clima">${{ lluvia: "Lluvia", tormenta: "Tormenta", niebla: "Niebla" }[n.clima]}</em>` : ""}</b>${lugarDe(n) && !jefe ? `<span class="c-lugar">Hacia ${esc(lugarDe(n).nombre.replace(/^El /, "el ").replace(/^La /, "la ").replace(/^Los /, "los ").replace(/^Las /, "las "))}</span>` : ""}${sel || jefe ? `<span class="c-pista">${jefe ? "El final del acto. Preparaos." : `«${esc(n.pista || "Un sendero cualquiera")}»`}</span>` : ""}</span>
+      <span class="c-txt"><b>${jefe ? `${typeof CAMPANAS !== "undefined" && S.campana && S.campana.elegida ? CAMPANAS.jefeDelActo(S).nombre : ENEMIGOS[ACTOS[S.acto].jefe].nombre}` : nombres[k] || "Camino"}${sabe ? ` <em class="c-tipo">${NOMBRE_NODO[n.tipo]}</em>` : ""}${n.rasgo && RASGOS[n.rasgo] ? ` <em class="rasgo r-${n.rasgo}">${RASGOS[n.rasgo].nombre}</em>` : ""}${n.clima ? ` <em class="clima">${{ lluvia: "Lluvia", tormenta: "Tormenta", niebla: "Niebla" }[n.clima]}</em>` : ""}</b>${lugarDe(n) && !jefe ? `<span class="c-lugar">Hacia ${esc(lugarDe(n).nombre.replace(/^El /, "el ").replace(/^La /, "la ").replace(/^Los /, "los ").replace(/^Las /, "las "))}</span>` : ""}${sel || jefe ? `<span class="c-pista">${jefe ? "El final del acto. Preparaos." : `«${esc(n.pista || "Un sendero cualquiera")}»`}</span>` : ""}</span>
       ${vt.n ? `<i>${vt.n} voto${vt.n > 1 ? "s" : ""}</i>` : sel && mio ? `<i class="ir">${hayVotacion() ? "Votar" : "Ir"} ▸</i>` : ""}</button>`;
   }).join("");
   const comida = S.zurron.racion || 0, coste = costeAcampar(), caidos = S.players.filter(x => x.alma <= 0).length;
