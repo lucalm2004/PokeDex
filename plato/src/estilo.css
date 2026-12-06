@@ -1309,3 +1309,48 @@ html, body { height: var(--alto, 100dvh); }
 .aspecto-vista { display: flex; justify-content: center; }
 .sel-aspecto.filas { max-height: calc(var(--alto, 100dvh) - 330px); }
 .aspecto-vista canvas { background: radial-gradient(circle at 50% 70%, rgba(255,200,120,.12), transparent 70%); border-radius: 14px; }
+
+/* ---------- Tienda: rarezas, oferta, tendero, venta ---------- */
+.articulo { position: relative; --rz: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px var(--rz); }
+.articulo.r-poco { --rz: #4fbf7a99; }
+.articulo.r-rara { --rz: #4f9dff; background: linear-gradient(160deg, rgba(79,157,255,.14), var(--surface) 60%); }
+.articulo.r-epica { --rz: #b46cff; background: linear-gradient(160deg, rgba(180,108,255,.18), var(--surface) 60%); }
+.articulo.r-legendaria { --rz: #ffb52e; background: linear-gradient(160deg, rgba(255,181,46,.22), var(--surface) 60%); animation: brilloLeg 2.4s ease-in-out infinite; }
+@keyframes brilloLeg { 50% { box-shadow: inset 0 0 0 1px var(--rz), 0 0 14px rgba(255,181,46,.35); } }
+.articulo.oferta::after { content: "−40%"; position: absolute; top: -6px; right: -4px; padding: 2px 6px; border-radius: 8px; background: #e2493b; color: #fff; font-size: 10px; font-weight: 800; transform: rotate(6deg); }
+.articulo.reliquia strong::before { content: "◆ "; color: #ffb52e; }
+.articulo .chip s { opacity: .55; font-weight: 500; margin-right: 2px; }
+.articulo small b { color: var(--text); font-weight: 600; }
+.frase-tendero { margin: 4px 0 8px; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: var(--surface-2, rgba(255,255,255,.06)); font-style: italic; font-size: 13px; color: var(--text); position: relative; }
+.tienda-extra { margin-top: 8px; }
+details.vender { margin-top: 6px; }
+details.vender summary { cursor: pointer; padding: 8px 12px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; font-size: 13px; list-style: none; }
+details.vender summary::after { content: " ▾"; color: var(--muted); }
+details.vender[open] summary::after { content: " ▴"; }
+details.vender .menu { margin-top: 6px; }
+
+/* ---------- Cartas de premio tras el combate ---------- */
+.menu.premios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.menu.premios button { flex-direction: column; align-items: center; text-align: center; min-height: 128px; padding: 12px 6px; border-radius: 16px; background: linear-gradient(180deg, #2a2440, #17142a); box-shadow: inset 0 0 0 1px rgba(255,201,92,.35), 0 6px 16px rgba(0,0,0,.35); animation: cartaEntra .45s cubic-bezier(.2,1.4,.4,1) both; }
+.menu.premios button:nth-child(2) { animation-delay: .08s; } .menu.premios button:nth-child(3) { animation-delay: .16s; }
+.menu.premios button[data-rz="rara"] { box-shadow: inset 0 0 0 2px #4f9dff, 0 6px 16px rgba(79,157,255,.25); }
+.menu.premios button[data-rz="epica"] { box-shadow: inset 0 0 0 2px #b46cff, 0 6px 16px rgba(180,108,255,.3); }
+.menu.premios button[data-rz="legendaria"], .menu.premios button[data-premio="reliquia"] { box-shadow: inset 0 0 0 2px #ffb52e, 0 0 18px rgba(255,181,46,.35); }
+.menu.premios button:active:not(:disabled) { transform: translateY(-4px) scale(1.03); }
+@keyframes cartaEntra { from { opacity: 0; transform: translateY(24px) rotate(-4deg) scale(.9); } }
+
+/* ---------- Zurrón en el mapa y puntuación ---------- */
+.menu.zurron-mapa { margin: 6px 0; }
+.puntos { text-align: center; font-size: 15px; padding: 8px; border-radius: 12px; background: rgba(255,181,46,.1); box-shadow: inset 0 0 0 1px rgba(255,181,46,.3); }
+.puntos b { color: var(--gold); }
+.menu.premios .opcion { display: flex; justify-content: space-between; gap: 8px; text-transform: none; letter-spacing: 0; font-family: inherit; }
+.menu.premios .opcion::before { display: none !important; }
+.menu.premios .opcion .op-txt { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--gold); line-height: 1.15; text-transform: none; }
+.menu.premios .opcion small { display: block; font-size: 11.5px; font-weight: 400; color: rgba(244,241,234,.75); line-height: 1.3; text-transform: none; letter-spacing: 0; }
+.menu.premios .opcion .chip { margin: 0; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,.35); color: #fff; font-size: 12px; font-weight: 700; }
+.menu.premios .opcion[data-premio="oro"] .op-txt::before { content: "🪙"; font-size: 26px; }
+.menu.premios .opcion[data-premio="px"] .op-txt::before { content: "📜"; font-size: 26px; }
+.menu.premios .opcion[data-premio="respiro"] .op-txt::before { content: "❤️"; font-size: 26px; }
+.menu.premios .opcion[data-premio="objeto"] .op-txt::before, .menu.premios .opcion[data-premio="consumible"] .op-txt::before { content: "🧪"; font-size: 26px; }
+.menu.premios .opcion[data-premio="equipo"] .op-txt::before { content: "🗡️"; font-size: 26px; }
+.menu.premios .opcion[data-premio="reliquia"] .op-txt::before { content: "💎"; font-size: 26px; }
