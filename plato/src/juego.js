@@ -4171,3 +4171,13 @@ render();
 if (typeof INTERFAZ !== "undefined") INTERFAZ.pintar(document);
 conectar();
 })();
+
+/* Al cambiar el alto visible (barra del navegador, giro, teclado) se recoloca todo: escenario e interfaz. */
+(function () {
+  let t = null;
+  const recolocar = () => { clearTimeout(t); t = setTimeout(() => { try { document.documentElement.style.setProperty("--alto", window.innerHeight + "px"); if (vista === "juego" && S) renderJuego(); else if (vista === "inicio" && escInicio) { escInicio.completa(Math.round(window.innerHeight * 0.6)); escInicio.ajustar(); } } catch (e) { console.error(e); } }, 120); };
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", recolocar);
+  window.addEventListener("orientationchange", recolocar);
+  window.addEventListener("pageshow", recolocar);
+  recolocar();
+})();

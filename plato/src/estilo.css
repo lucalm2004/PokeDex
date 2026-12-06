@@ -1294,3 +1294,7 @@ body {
 .hud-rivales .fr:not(.sel) { opacity: .9; }
 .hud-rivales:has(.fr:nth-child(2)) .fr:not(.sel) .fr-cab b { font-size: 12px; }
 .fr-num { font-size: 10.5px; min-width: 36px; text-align: right; }
+/* Alto real del móvil (evita que la barra del navegador descoloque la interfaz). */
+html, body { height: var(--alto, 100dvh); }
+.app { height: var(--alto, 100dvh); }
+.pantalla.juego, .pantalla.inicio { height: var(--alto, 100dvh); }
