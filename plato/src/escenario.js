@@ -1004,8 +1004,10 @@ const ESCENARIO = (() => {
       return;
     }
     if (grande || tamCss >= 90) {
-      const [c, s] = prepararLienzo(cv, tamCss, v.w);
-      c.drawImage(v.normal, 0, 0, v.w * s, v.h * s);
+      const lado = Math.max(v.w, v.h);
+      const [c, s] = prepararLienzo(cv, tamCss, lado);
+      c.clearRect(0, 0, lado * s, lado * s);
+      c.drawImage(v.normal, Math.round((lado - v.w) / 2) * s, (lado - v.h) * s, v.w * s, v.h * s);
       return;
     }
     /* Recorte cuadrado desde la cabeza: escala entera y el recorte se ajusta para llenar el tamaño pedido. */

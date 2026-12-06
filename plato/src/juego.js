@@ -3372,6 +3372,28 @@ function renderSeleccion() {
   pintarRetratos($("#p-seleccion"));
   tickSeleccion();
 }
+/* Opciones de aspecto: usa el editor de muñecos pequeños si está cargado. */
+const CAMPOS_ASPECTO = [["piel", "Piel"], ["pelo", "Pelo"], ["ojos", "Ojos"], ["peinado", "Peinado"], ["barba", "Barba"], ["sombrero", "Cabeza"], ["tela", "Ropa"], ["capa", "Capa"], ["accesorio", "Detalle"], ["arma", "Arma"]];
+function listaAspecto(campo, h) {
+  const CH = window.HEROES_CHIBI, vis = HEROES.RAZAS[h.raza] || {};
+  if (!CH) return ({ piel: vis.pieles, pelo: vis.pelos && vis.pelos.length ? vis.pelos : [null], tela: HEROES.TELAS, peinado: HEROES.PEINADOS })[campo] || [null];
+  const O = CH.OPCIONES;
+  const humana = (vis.pieles || []).includes("clara");
+  if (campo === "piel") return humana ? vis.pieles.concat(["palida", "canela", "ebano"].filter(x => O.piel.includes(x))) : vis.pieles;
+  if (campo === "pelo") return vis.pelos && vis.pelos.length ? vis.pelos.concat(O.pelo.filter(x => !vis.pelos.includes(x))) : [null];
+  if (campo === "peinado") return vis.pelos && vis.pelos.length ? O.peinado : ["calvo"];
+  if (campo === "barba") return h.raza === "draconido" ? ["ninguna"] : O.barba;
+  if (campo === "arma") return ["clase"].concat(((O.armaClase || {})[h.clase] || []).slice(1), ["ninguna"]);
+  return O[campo] || [null];
+}
+function nombreAspecto(campo, v, h) {
+  const CH = window.HEROES_CHIBI, N = CH && CH.NOMBRES[campo];
+  if (campo === "arma" && v === "clase" && CH) { const a = ((CH.OPCIONES.armaClase || {})[h.clase] || [])[0]; return a ? CH.NOMBRES.arma[a] : "—"; }
+  if (campo === "sombrero" && (v === "clase" || v === undefined)) return "El de la clase";
+  if (campo === "barba" && typeof v !== "string") return v ? "Sí" : "Sin barba";
+  if (v === undefined || v === null) return ({ ojos: "Los de la raza", capa: "La de la clase", accesorio: "Ninguno", arma: nombreAspecto("arma", "clase", h), tela: "La de la clase" })[campo] || "—";
+  return (N && N[v]) || (v == null ? "—" : String(v));
+}
 function cambiarSeleccion(campo, paso) {
   const h = heroeEditado();
   if (campo === "clase" || campo === "raza") {
@@ -3385,10 +3407,9 @@ function cambiarSeleccion(campo, paso) {
       if (vis.pelos.length && !vis.pelos.includes(h.look.pelo)) h.look.pelo = vis.pelos[0];
     }
   } else {
-    const vis = HEROES.RAZAS[h.raza];
-    const listas = { piel: vis.pieles, pelo: vis.pelos.length ? vis.pelos : [null], tela: HEROES.TELAS, peinado: HEROES.PEINADOS };
-    const l = listas[campo];
-    h.look[campo] = l[(l.indexOf(h.look[campo]) + 1) % l.length];
+    const l = listaAspecto(campo, h);
+    const i = l.indexOf(h.look[campo] === undefined ? l[0] : h.look[campo]);
+    h.look[campo] = l[((i < 0 ? 0 : i) + paso + l.length) % l.length];
   }
   if (sel.online) publicarPresencia();
   renderSeleccion();
@@ -3928,8 +3949,9 @@ function renderModal() {
   if (modal.tipo === "aspecto") {
     const h = heroeEditado(), look = Object.assign({ raza: h.raza, clase: h.clase }, h.look);
     html = `<h2>Aspecto de ${esc(h.nombre)}</h2>
-      <div class="aspecto-vista"><canvas class="retrato-grande" data-tam="108" data-look='${esc(JSON.stringify(look))}'></canvas></div>
-      <div class="sel-aspecto">${[["piel", "Piel"], ["pelo", "Pelo"], ["peinado", "Peinado"], ["tela", "Ropa"]].map(([c, t]) => `<button type="button" data-ui="sel-sig" data-c="${c}">${t} ›</button>`).join("")}</div>
+      <div class="aspecto-vista"><canvas class="retrato-grande" data-tam="128" data-look='${esc(JSON.stringify(look))}'></canvas></div>
+      <div class="sel-aspecto filas">${CAMPOS_ASPECTO.filter(([c]) => listaAspecto(c, h).length > 1).map(([c, t]) => `<div class="asp-fila"><span>${t}</span><button type="button" data-ui="sel-ant" data-c="${c}" aria-label="Anterior">‹</button><b>${esc(nombreAspecto(c, h.look[c], h))}</b><button type="button" data-ui="sel-sig" data-c="${c}" aria-label="Siguiente">›</button></div>`).join("")}
+        <button type="button" class="asp-azar" data-ui="aspecto-azar">🎲 Al azar</button></div>
       <button type="button" class="boton" data-ui="cerrar">Listo</button>`;
   }
   if (modal.tipo === "tuto") html = `<h2>Cómo se juega</h2><ol class="tuto">
@@ -4114,6 +4136,7 @@ document.addEventListener("click", ev => {
     case "cargar": soltarCombateLocal(); S = cargar(); vista = "juego"; return render();
     case "sel-ant": return cambiarSeleccion(ds.c, -1);
     case "sel-sig": return cambiarSeleccion(ds.c, 1);
+    case "aspecto-azar": { const h = heroeEditado(); for (const [c] of CAMPOS_ASPECTO) { const l = listaAspecto(c, h); if (l.length > 1) h.look[c] = l[Math.floor(Math.random() * l.length)]; } if (sel.online) publicarPresencia(); renderSeleccion(); return renderModal(); }
     case "sel-azar": { const h = heroeEditado(); const n = heroeAlAzar(Math.floor(Math.random() * 9)); Object.assign(h, { raza: n.raza, clase: n.clase, look: n.look }); if (sel.online) publicarPresencia(); return renderSeleccion(); }
     case "sel-heroe": sel.actual = +ds.i; return renderSeleccion();
     case "sel-anadir": { const n = heroeAlAzar(sel.heroes.length), usados = sel.heroes.map(h => h.nombre); n.nombre = NOMBRES.find(x => !usados.includes(x) && Math.random() < 0.3) || NOMBRES.find(x => !usados.includes(x)) || n.nombre; sel.heroes.push(n); } sel.actual = sel.heroes.length - 1; return renderSeleccion();
