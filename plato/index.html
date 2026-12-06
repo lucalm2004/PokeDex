@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dados y Mazmorras</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1361,7 +1366,99 @@ details.vender .menu { margin-top: 6px; }
 .menu.premios .opcion[data-premio="equipo"] .op-txt::before { content: "🗡️"; font-size: 26px; }
 .menu.premios .opcion[data-premio="reliquia"] .op-txt::before { content: "💎"; font-size: 26px; }
 
+/* =====================================================================
+   Ventanas de JRPG: marco crema de 2 px, fondo azul noche y letra pixel.
+   Se integran con el pixel art en lugar de parecer una app moderna.
+   ===================================================================== */
+:root { --f-px: "Pixelify Sans", "Outfit", system-ui, sans-serif; --win-borde: #e9e1c6; --win-sombra: #06070f;
+  --win-bg: linear-gradient(180deg, rgba(28, 34, 78, .95), rgba(12, 15, 40, .95)); }
+.juego .panel, .juego .heroe, .hud-rivales .fr, .modal, .juego .mesa, .tirada, .hud-turnos, .anuncio, .juego.modo-mapa.ver-grafo .mapa {
+  font-family: var(--f-px) !important; }
+.juego .panel, .modal, .hud-rivales .fr, .juego .heroe, .juego .mesa {
+  background: var(--win-bg) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  border: 2px solid var(--win-borde) !important; border-radius: 8px !important;
+  box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 8px 18px -8px #000 !important; }
+.juego .panel { margin: 0 6px 6px !important; padding: 12px 12px 10px !important; }
+.juego .mesa { margin: 0 6px 6px !important; padding: 4px 8px !important; min-height: 0; }
+.juego .panel h2, .modal h2 { font-family: var(--f-px) !important; font-weight: 700; letter-spacing: .02em; font-variant: normal; text-transform: none; color: #fff3cf; text-shadow: 0 2px 0 #000; }
+.juego .panel .texto, .juego .panel p, .modal p { font-family: var(--f-px); letter-spacing: .01em; }
+.juego:not(.modo-combate) .panel .texto { font-size: 16px !important; line-height: 1.45 !important; color: #f4efe0; }
+.juego .panel .texto::first-letter { color: inherit; }
+/* Opciones de menú: renglones con cursor ▶, sin tarjetas. */
+.juego .panel .opcion, .modal .opcion {
+  font-family: var(--f-px) !important; border-radius: 6px !important; padding: 9px 10px 9px 26px !important; position: relative;
+  background: rgba(255, 255, 255, .04) !important; box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .16) !important; }
+.juego .panel .opcion::before, .modal .opcion::before { content: "▶" !important; display: block !important; position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+  width: auto !important; height: auto !important; background: none !important; font-size: 10px; color: rgba(233, 225, 198, .35); border: 0 !important; }
+.juego .panel .opcion:not(:disabled):active, .modal .opcion:not(:disabled):active, .juego .panel .opcion:focus-visible { background: rgba(255, 211, 106, .14) !important; box-shadow: inset 0 0 0 1px #ffd36a !important; }
+.juego .panel .opcion:not(:disabled):active::before, .juego .panel .opcion:focus-visible::before { color: #ffd36a; animation: cursorPx .4s steps(2) infinite; }
+@keyframes cursorPx { 50% { transform: translate(2px, -50%); } }
+.juego .panel .opcion .op-txt, .modal .opcion .op-txt { font-weight: 600; letter-spacing: .01em; }
+.juego .panel .opcion small, .modal .opcion small { font-family: var(--f-px); color: rgba(233, 225, 198, .62) !important; }
+.juego .panel .chip, .modal .chip, .juego .heroe .nv { font-family: var(--f-px) !important; border-radius: 3px !important; background: rgba(0, 0, 0, .4) !important; box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .25); color: #fff3cf !important; }
+/* Botón principal: placa dorada con relieve pixel. */
+.juego .boton, .modal .boton { font-family: var(--f-px) !important; font-weight: 700; letter-spacing: .03em; border-radius: 6px !important;
+  background: linear-gradient(180deg, #ffd977, #e9a93a) !important; color: #2a1606 !important; border: 2px solid #2a1606 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(120, 60, 10, .45), 0 3px 0 #06070f !important; text-shadow: 0 1px 0 rgba(255, 255, 255, .4); }
+.juego .boton:active, .modal .boton:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 1px 0 #06070f !important; }
+/* Fichas del grupo y de enemigos con el mismo marco. */
+.juego .heroe { border-width: 2px !important; }
+.juego .heroe.activo { border-color: #ffd36a !important; box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 0 14px -2px rgba(255, 211, 106, .55) !important; }
+.juego .heroe.actua { border-color: #ffd36a !important; animation: fichaActua .7s ease-in-out infinite alternate; }
+@keyframes fichaActua { to { box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 0 18px 2px rgba(255, 211, 106, .7); } }
+.juego .heroe strong { font-family: var(--f-px); font-weight: 700; letter-spacing: .02em; }
+.juego .barra-alma, .fr-barra { border-radius: 2px !important; background: #05060c !important; box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .3); height: 6px !important; }
+.juego .barra-alma i, .fr-barra i { border-radius: 0 !important; }
+.hud-rivales .fr.sel { border-color: #ff7a6b !important; transform: translateX(3px); }
+.hud-rivales .fr.actua { border-color: #ffd36a !important; }
+.fr-vida small { font-family: var(--f-px); }
+.que-hara { font-family: var(--f-px); color: #e9e1c6; }
+.que-hara b { font-family: var(--f-px) !important; color: #ffd36a; }
+.anuncio { font-family: var(--f-px) !important; }
+.juego .barra .barra-titulo { font-family: var(--f-px); text-shadow: 0 2px 0 #000; }
+
+/* =====================================================================
+   Combate a pantalla completa: la batalla ocupa todo; abajo, en
+   pequeño, el grupo y los ataques.
+   ===================================================================== */
+.juego.modo-combate #grupo { gap: 4px !important; margin: auto 6px 4px !important; }
+.juego.modo-combate .heroe { padding: 3px 6px !important; min-height: 0 !important; gap: 0 !important; }
+.juego.modo-combate .heroe .retrato, .juego.modo-combate .heroe .barra-xp, .juego.modo-combate .heroe .nv { display: none !important; }
+.juego.modo-combate .heroe strong { font-size: 11.5px !important; line-height: 1.1; }
+.juego.modo-combate .heroe .cifras { font-size: 10px !important; line-height: 1.1; }
+.juego.modo-combate .heroe .barra-pm { height: 3px !important; }
+.juego.modo-combate .panel { max-height: 34vh !important; padding: 8px 8px 6px !important; gap: 6px !important; }
+.juego.modo-combate .que-hara { font-size: 13px; }
+.juego.modo-combate .acciones { gap: 5px !important; }
+.juego.modo-combate .acciones .opcion { min-height: 44px !important; padding: 5px 8px 5px 22px !important; border-radius: 6px !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tono) 26%, #151a3c), color-mix(in srgb, var(--tono) 8%, #0d1028)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tono) 70%, transparent) !important; }
+.juego.modo-combate .acciones .opcion::before { content: "▶" !important; display: block !important; left: 7px; font-size: 8px; color: color-mix(in srgb, var(--tono) 80%, #fff) !important; }
+.juego.modo-combate .acciones .opcion .op-txt { font-size: 13.5px !important; }
+.juego.modo-combate .acciones .opcion small { font-size: 10.5px !important; }
+.juego.modo-combate .acciones .opcion .chip { font-size: 10.5px !important; padding: 1px 5px !important; }
+.juego.modo-combate .panel .fila-extra, .juego.modo-combate .panel .menu:not(.acciones) { gap: 5px !important; }
+.juego.modo-combate .panel .fila-extra .opcion, .juego.modo-combate .panel .menu:not(.acciones) .opcion { min-height: 34px !important; padding: 4px 8px 4px 20px !important; font-size: 12.5px !important; }
+.juego.modo-combate .panel .etiqueta, .juego.modo-combate .panel h3 { font-size: 10px !important; margin: 0 !important; }
+.juego.modo-combate .mesa { padding: 2px 8px !important; }
+.juego.modo-combate .mesa #dado-info { font-size: 11.5px; }
+.juego.modo-combate .barra { padding-bottom: 8px; }
+/* Minijuegos y tirada con marco de ventana JRPG. */
+.precision .prec-caja, .tirada .t-res { font-family: var(--f-px) !important; background: var(--win-bg) !important; border: 2px solid var(--win-borde) !important; border-radius: 8px !important;
+  box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 14px 30px -10px #000 !important; backdrop-filter: none !important; }
+.precision .prec-caja h3, .precision .prec-caja p, .precision .prec-caja b, .tirada .t-res p { font-family: var(--f-px) !important; }
+.precision.defensa .prec-caja { border-color: #ff7a6b !important; }
+.tirada[data-res="crit"] .t-res { border-color: #ffd36a !important; }
+.tirada[data-res="pifia"] .t-res, .tirada.enemigo .t-res { border-color: #ff7a6b !important; }
+.precision { align-items: end; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important; }
+.precision.defensa { align-items: center; }
+.anuncio { background: var(--win-bg) !important; border: 2px solid var(--win-borde) !important; border-radius: 8px !important; box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 10px 24px -8px #000 !important; backdrop-filter: none !important; }
+.anuncio, .anuncio * { font-family: var(--f-px) !important; }
+.anuncio b { color: #ffd36a !important; text-shadow: 0 2px 0 #000; }
+
 </style>
+</head>
+<body>
 
 <main class="app">
 <section id="p-inicio" class="pantalla inicio" hidden>
@@ -35480,6 +35577,26 @@ const ESCENARIO = (() => {
       const pr = posRivales();
       (vista.rivales || []).forEach((rv, k) => { if (rv && pr[k]) actores.push({ id: "e" + k, k, rival: rv, fx: pr[k][0], fy: pr[k][1] }); });
       actores.sort((a, c) => a.fy - c.fy);
+      /* Quién actúa: anillo de luz en el suelo y un haz suave (dorado héroe, rojo enemigo). */
+      const foco = vista.actua || (vista.activo >= 0 && vista.sinBarras && !vista.esperaRival ? "h" + vista.activo : null);
+      if (foco && !reducido) {
+        const ac = actores.find(a => a.id === foco);
+        if (ac) {
+          const heroe = ac.id[0] !== "e", fuerte = !!vista.actua, pulso = 0.5 + 0.5 * Math.sin(ahora / 170);
+          const rx = 13 + pulso * 2, ry = 4 + pulso * 0.7;
+          b.save(); b.globalCompositeOperation = "lighter";
+          if (fuerte) {
+            const g = b.createLinearGradient(0, ac.fy - 70, 0, ac.fy + 2);
+            g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, heroe ? "rgba(255,205,90,0.26)" : "rgba(255,70,50,0.26)");
+            b.fillStyle = g; b.fillRect(Math.round(ac.fx - rx * 0.85), ac.fy - 70, Math.round(rx * 1.7), 72);
+          }
+          b.drawImage(brillo(heroe ? "#ffc84a" : "#ff4a3a", 12), Math.round(ac.fx - 12), Math.round(ac.fy - 11));
+          b.fillStyle = heroe ? "#ffe08a" : "#ff6a55";
+          b.globalAlpha = (fuerte ? 0.7 : 0.45) + pulso * 0.3;
+          for (let k = 0; k < 32; k++) { if (k % 4 === 3) continue; const an = (k / 32) * Math.PI * 2 + ahora / 700; b.fillRect(Math.round(ac.fx + Math.cos(an) * rx), Math.round(ac.fy + 1 + Math.sin(an) * ry), 1, 1); }
+          b.restore();
+        }
+      }
       for (const a of actores) {
         const [dx, dy, blanco] = desplazamiento(a.id, ahora);
         if (a.mascota) {
@@ -35574,6 +35691,18 @@ const ESCENARIO = (() => {
           }
         }
       }
+      if (vista.actua && !reducido && marcas[vista.actua]) {
+        /* Placa con el nombre de quien actúa, encima de su cabeza. */
+        const m = marcas[vista.actua], k = vista.actua[0] === "e" ? +vista.actua.slice(1) : -1;
+        const nom = (k >= 0 ? ((vista.rivales || [])[k] || {}).nombre : vista.actua[0] === "h" ? (vista.heroes[+vista.actua.slice(1)] || {}).nombre : "") || "";
+        if (nom) {
+          const txt = nom.split(/[,(]/)[0].trim().toUpperCase().slice(0, 14), an = PX.anchoTexto(txt) + 6, heroe = k < 0;
+          const tx = Math.round(Math.max(offX + 2, Math.min(W - offX - 2 - an, m.cx - an / 2))), ty = Math.min(H + ext.abajo - 11, Math.round(m.y1 + 7));
+          b.fillStyle = "rgba(8,6,16,0.82)"; b.fillRect(tx, ty, an, 9);
+          b.fillStyle = heroe ? "#ffd35a" : "#ff5a4a"; b.fillRect(tx, ty, an, 1); b.fillRect(tx, ty + 8, an, 1); b.fillRect(tx, ty + 1, 1, 7); b.fillRect(tx + an - 1, ty + 1, 1, 7);
+          PX.texto(b, txt, tx + 3, ty + 2, "#fff7ea", null);
+        }
+      }
       if (vista.niebla) pintarNiebla(ahora + 4000, vista.niebla * 0.35);
       for (let k = efectos.length - 1; k >= 0; k--) {
         const e = efectos[k];
@@ -35583,6 +35712,18 @@ const ESCENARIO = (() => {
         const [x, y] = posicion(e.objetivo || e.actor);
         const al = alto(e.objetivo || e.actor);
         if (!reducido && ["golpe", "muerte", "cura", "proyectil", "ataque"].includes(e.tipo)) lanzarParticulas(e, ahora);
+        if (e.tipo === "golpe" && p < 0.45 && !reducido) {
+          /* Estallido de impacto: rayos que salen del punto de golpe. */
+          const cx = Math.round(x + (e.objetivo && e.objetivo[0] === "e" ? -4 : 4)), cy = Math.round(y - al * 0.55), q = p / 0.45, n = e.fuerte ? 10 : 7;
+          b.save(); b.globalCompositeOperation = "lighter";
+          if (q < 0.5) b.drawImage(brillo(e.fuerte ? "#ffcf5a" : "#ffb84a", e.fuerte ? 9 : 6), cx - (e.fuerte ? 9 : 6), cy - (e.fuerte ? 9 : 6));
+          b.fillStyle = q < 0.35 ? "#ffffff" : "#ffd36a";
+          for (let k = 0; k < n; k++) {
+            const an = (k / n) * Math.PI * 2 + (e.t0 % 7), r0 = 3 + q * 8, r1 = r0 + (e.fuerte ? 9 : 6) * (1 - q);
+            for (let r = r0; r < r1; r += 1) b.fillRect(Math.round(cx + Math.cos(an) * r), Math.round(cy + Math.sin(an) * r * 0.8), 1, 1);
+          }
+          b.restore();
+        }
         if (e.tipo === "numero") {
           const sube = Math.round(Math.min(1, p * 1.6) * 14);
           const esc = e.grande ? 2 : 1;
@@ -41072,7 +41213,7 @@ function renderJuego() {
   /* En combate el escenario ocupa toda la pantalla y la interfaz flota encima: se mide dónde empieza el HUD. */
   /* El escenario ocupa siempre toda la pantalla; el suelo queda justo encima de la interfaz. */
   const tope = (enMapa && verGrafo) ? window.innerHeight * 0.6 : Math.min(...["#grupo", "#panel"].map(q => $(q).getBoundingClientRect().top).filter(y => y > 40));
-  escJuego.completa(Math.round(Math.max(window.innerHeight * 0.36, Math.min(window.innerHeight * 0.72, tope - 4))));
+  escJuego.completa(Math.round(Math.max(window.innerHeight * 0.36, Math.min(window.innerHeight * (S.combate ? 0.84 : 0.72), tope - (S.combate ? 0 : 4)))));
   /* Entrada en combate a lo Pokémon: destellos y la cámara se aleja del héroe; la interfaz aparece después. */
   if (enCombateLleno && !renderJuego.enCombate && !RAPIDO) {
     escJuego.efecto({ tipo: "encuentro", actor: "h" + Math.max(0, heroeVista()), dur: 1300 });
@@ -41170,7 +41311,7 @@ function sincronizarEscenario() {
   const sc = S.esc;
   let rivales = [];
   const colores = o => Object.keys((o && o.est) || {}).filter(k => ESTADOS[k]).map(k => ESTADOS[k].color);
-  if (S.combate) rivales = S.combate.rivales.map(r => ({ tipo: "enemigo", clave: r.clave, hp: r.hp, max: r.hpMax, estados: colores(r), aturdido: !!(r.est.paralisis || r.est.congelado), congelado: !!r.est.congelado,
+  if (S.combate) rivales = S.combate.rivales.map(r => ({ tipo: "enemigo", clave: r.clave, nombre: r.nombre, hp: r.hp, max: r.hpMax, estados: colores(r), aturdido: !!(r.est.paralisis || r.est.congelado), congelado: !!r.est.congelado,
     flota: r.clave === "elemental" || (r.clave === "dragon" && r.fase === 2), derrotado: r.hp <= 0 }));
   else if (S.resultado && S.resultado.tipo === "victoria") rivales = (S.resultado.rivales || [S.resultado.enemigo]).map(k => ({ tipo: "enemigo", clave: k, derrotado: true }));
   else if (sc && sc.pnj) rivales = [{ tipo: tipoRival(sc.pnj), clave: sc.pnj, flota: sc.pnj === "fantasma" }];
@@ -41200,9 +41341,17 @@ function sincronizarEscenario() {
   escJuego.mostrar({
     sinBarras: !!S.combate, fondo, rivales, niebla: Math.max(niebla, clima === "niebla" ? 0.55 : 0), marcha, clima, hora,
     ruta: Math.max(0, S.acto), cenital,
-    companero: S.companero && COMPANEROS[S.companero.clave] ? { clave: COMPANEROS[S.companero.clave].sprite } : null, mascota: S.mascota ? S.mascota.clave : null, objetivo: S.combate ? miObjetivo() : -1, activo: S.final || S.derrota ? -1 : S.combate ? heroeVista() : S.turno, esperaRival: !!(S.combate && S.combate.enemigoActua),
-    heroes: S.players.map((p, i) => ({ fila: filaDe(i), look: lookConGesto(i), caido: p.alma <= 0, aturdido: !!(p.est && (p.est.paralisis || p.est.congelado)), estados: S.combate ? colores(p) : [] }))
+    companero: S.companero && COMPANEROS[S.companero.clave] ? { clave: COMPANEROS[S.companero.clave].sprite } : null, mascota: S.mascota ? S.mascota.clave : null, objetivo: S.combate ? miObjetivo() : -1, activo: S.final || S.derrota ? -1 : S.combate ? heroeVista() : S.turno, esperaRival: !!(S.combate && S.combate.enemigoActua), actua: actorQueActua(),
+    heroes: S.players.map((p, i) => ({ nombre: p.nombre, fila: filaDe(i), look: lookConGesto(i), caido: p.alma <= 0, aturdido: !!(p.est && (p.est.paralisis || p.est.congelado)), estados: S.combate ? colores(p) : [] }))
   });
+}
+/* Id del actor (h0, e1, c, m) que está actuando ahora mismo en la resolución de la ronda. */
+function actorQueActua() {
+  const c = S && S.combate;
+  if (!c || c.fase !== "resolver" || !c.actuando || !c.orden) return null;
+  const a = c.orden[c.pos];
+  if (!a) return null;
+  return a.t === "e" ? "e" + a.r : a.t === "c" ? "c" : a.t === "m" ? "m" : a.i !== undefined ? "h" + a.i : null;
 }
 function renderGrupo() {
   if (!S) return;
@@ -41212,7 +41361,7 @@ function renderGrupo() {
     const max = maxAlma(p), pct = Math.round((100 * p.alma) / max);
     const conectado = !S.online || p.uid === miId || red.peers.some(x => x.presence && x.presence.id === p.uid);
     const g = GESTOS[i] && GESTOS[i].hasta > performance.now() ? " " + GESTOS[i].clase : "";
-    return `<button type="button" class="heroe${g}${activo ? " activo" : ""}${p.alma <= 0 ? " caido" : ""}${pct <= 30 && p.alma > 0 ? " grave" : pct <= 55 && p.alma > 0 ? " medio" : ""}${conectado ? "" : " fuera"}" data-ui="ficha" data-i="${i}" aria-label="Ficha de ${esc(p.nombre)}">
+    return `<button type="button" class="heroe${g}${activo ? " activo" : ""}${actorQueActua() === "h" + i ? " actua" : ""}${p.alma <= 0 ? " caido" : ""}${pct <= 30 && p.alma > 0 ? " grave" : pct <= 55 && p.alma > 0 ? " medio" : ""}${conectado ? "" : " fuera"}" data-ui="ficha" data-i="${i}" aria-label="Ficha de ${esc(p.nombre)}">
       <canvas class="retrato" data-tam="28" data-look='${esc(JSON.stringify(lookConGesto(i)))}'></canvas>
       ${planeado ? '<i class="planeado" title="Acción elegida">✓</i>' : ""}${cb && cb.racha && cb.racha[i] >= 2 ? `<i class="racha" title="Racha: +${Math.min(3, cb.racha[i])} al daño">×${cb.racha[i]}</i>` : ""}<span class="heroe-datos"><strong>${esc(p.nombre)}${S.online && p.uid === miId ? " (tú)" : ""}</strong>
       <span class="barra-alma"><i style="width:${pct}%"></i></span><span class="cifras"><span>${p.alma}/${max}</span><span class="nv">Nv ${p.nivel}</span></span>
@@ -41848,3 +41997,5 @@ if (typeof SONIDO_MED !== "undefined" && SONIDO_MED.autoDesbloqueo) SONIDO_MED.a
 })();
 
 </script>
+</body>
+</html>

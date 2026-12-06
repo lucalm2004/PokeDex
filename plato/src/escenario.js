@@ -632,6 +632,26 @@ const ESCENARIO = (() => {
       const pr = posRivales();
       (vista.rivales || []).forEach((rv, k) => { if (rv && pr[k]) actores.push({ id: "e" + k, k, rival: rv, fx: pr[k][0], fy: pr[k][1] }); });
       actores.sort((a, c) => a.fy - c.fy);
+      /* Quién actúa: anillo de luz en el suelo y un haz suave (dorado héroe, rojo enemigo). */
+      const foco = vista.actua || (vista.activo >= 0 && vista.sinBarras && !vista.esperaRival ? "h" + vista.activo : null);
+      if (foco && !reducido) {
+        const ac = actores.find(a => a.id === foco);
+        if (ac) {
+          const heroe = ac.id[0] !== "e", fuerte = !!vista.actua, pulso = 0.5 + 0.5 * Math.sin(ahora / 170);
+          const rx = 13 + pulso * 2, ry = 4 + pulso * 0.7;
+          b.save(); b.globalCompositeOperation = "lighter";
+          if (fuerte) {
+            const g = b.createLinearGradient(0, ac.fy - 70, 0, ac.fy + 2);
+            g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, heroe ? "rgba(255,205,90,0.26)" : "rgba(255,70,50,0.26)");
+            b.fillStyle = g; b.fillRect(Math.round(ac.fx - rx * 0.85), ac.fy - 70, Math.round(rx * 1.7), 72);
+          }
+          b.drawImage(brillo(heroe ? "#ffc84a" : "#ff4a3a", 12), Math.round(ac.fx - 12), Math.round(ac.fy - 11));
+          b.fillStyle = heroe ? "#ffe08a" : "#ff6a55";
+          b.globalAlpha = (fuerte ? 0.7 : 0.45) + pulso * 0.3;
+          for (let k = 0; k < 32; k++) { if (k % 4 === 3) continue; const an = (k / 32) * Math.PI * 2 + ahora / 700; b.fillRect(Math.round(ac.fx + Math.cos(an) * rx), Math.round(ac.fy + 1 + Math.sin(an) * ry), 1, 1); }
+          b.restore();
+        }
+      }
       for (const a of actores) {
         const [dx, dy, blanco] = desplazamiento(a.id, ahora);
         if (a.mascota) {
@@ -726,6 +746,18 @@ const ESCENARIO = (() => {
           }
         }
       }
+      if (vista.actua && !reducido && marcas[vista.actua]) {
+        /* Placa con el nombre de quien actúa, encima de su cabeza. */
+        const m = marcas[vista.actua], k = vista.actua[0] === "e" ? +vista.actua.slice(1) : -1;
+        const nom = (k >= 0 ? ((vista.rivales || [])[k] || {}).nombre : vista.actua[0] === "h" ? (vista.heroes[+vista.actua.slice(1)] || {}).nombre : "") || "";
+        if (nom) {
+          const txt = nom.split(/[,(]/)[0].trim().toUpperCase().slice(0, 14), an = PX.anchoTexto(txt) + 6, heroe = k < 0;
+          const tx = Math.round(Math.max(offX + 2, Math.min(W - offX - 2 - an, m.cx - an / 2))), ty = Math.min(H + ext.abajo - 11, Math.round(m.y1 + 7));
+          b.fillStyle = "rgba(8,6,16,0.82)"; b.fillRect(tx, ty, an, 9);
+          b.fillStyle = heroe ? "#ffd35a" : "#ff5a4a"; b.fillRect(tx, ty, an, 1); b.fillRect(tx, ty + 8, an, 1); b.fillRect(tx, ty + 1, 1, 7); b.fillRect(tx + an - 1, ty + 1, 1, 7);
+          PX.texto(b, txt, tx + 3, ty + 2, "#fff7ea", null);
+        }
+      }
       if (vista.niebla) pintarNiebla(ahora + 4000, vista.niebla * 0.35);
       for (let k = efectos.length - 1; k >= 0; k--) {
         const e = efectos[k];
@@ -735,6 +767,18 @@ const ESCENARIO = (() => {
         const [x, y] = posicion(e.objetivo || e.actor);
         const al = alto(e.objetivo || e.actor);
         if (!reducido && ["golpe", "muerte", "cura", "proyectil", "ataque"].includes(e.tipo)) lanzarParticulas(e, ahora);
+        if (e.tipo === "golpe" && p < 0.45 && !reducido) {
+          /* Estallido de impacto: rayos que salen del punto de golpe. */
+          const cx = Math.round(x + (e.objetivo && e.objetivo[0] === "e" ? -4 : 4)), cy = Math.round(y - al * 0.55), q = p / 0.45, n = e.fuerte ? 10 : 7;
+          b.save(); b.globalCompositeOperation = "lighter";
+          if (q < 0.5) b.drawImage(brillo(e.fuerte ? "#ffcf5a" : "#ffb84a", e.fuerte ? 9 : 6), cx - (e.fuerte ? 9 : 6), cy - (e.fuerte ? 9 : 6));
+          b.fillStyle = q < 0.35 ? "#ffffff" : "#ffd36a";
+          for (let k = 0; k < n; k++) {
+            const an = (k / n) * Math.PI * 2 + (e.t0 % 7), r0 = 3 + q * 8, r1 = r0 + (e.fuerte ? 9 : 6) * (1 - q);
+            for (let r = r0; r < r1; r += 1) b.fillRect(Math.round(cx + Math.cos(an) * r), Math.round(cy + Math.sin(an) * r * 0.8), 1, 1);
+          }
+          b.restore();
+        }
         if (e.tipo === "numero") {
           const sube = Math.round(Math.min(1, p * 1.6) * 14);
           const esc = e.grande ? 2 : 1;

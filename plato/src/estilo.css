@@ -1354,3 +1354,93 @@ details.vender .menu { margin-top: 6px; }
 .menu.premios .opcion[data-premio="objeto"] .op-txt::before, .menu.premios .opcion[data-premio="consumible"] .op-txt::before { content: "🧪"; font-size: 26px; }
 .menu.premios .opcion[data-premio="equipo"] .op-txt::before { content: "🗡️"; font-size: 26px; }
 .menu.premios .opcion[data-premio="reliquia"] .op-txt::before { content: "💎"; font-size: 26px; }
+
+/* =====================================================================
+   Ventanas de JRPG: marco crema de 2 px, fondo azul noche y letra pixel.
+   Se integran con el pixel art en lugar de parecer una app moderna.
+   ===================================================================== */
+:root { --f-px: "Pixelify Sans", "Outfit", system-ui, sans-serif; --win-borde: #e9e1c6; --win-sombra: #06070f;
+  --win-bg: linear-gradient(180deg, rgba(28, 34, 78, .95), rgba(12, 15, 40, .95)); }
+.juego .panel, .juego .heroe, .hud-rivales .fr, .modal, .juego .mesa, .tirada, .hud-turnos, .anuncio, .juego.modo-mapa.ver-grafo .mapa {
+  font-family: var(--f-px) !important; }
+.juego .panel, .modal, .hud-rivales .fr, .juego .heroe, .juego .mesa {
+  background: var(--win-bg) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  border: 2px solid var(--win-borde) !important; border-radius: 8px !important;
+  box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 8px 18px -8px #000 !important; }
+.juego .panel { margin: 0 6px 6px !important; padding: 12px 12px 10px !important; }
+.juego .mesa { margin: 0 6px 6px !important; padding: 4px 8px !important; min-height: 0; }
+.juego .panel h2, .modal h2 { font-family: var(--f-px) !important; font-weight: 700; letter-spacing: .02em; font-variant: normal; text-transform: none; color: #fff3cf; text-shadow: 0 2px 0 #000; }
+.juego .panel .texto, .juego .panel p, .modal p { font-family: var(--f-px); letter-spacing: .01em; }
+.juego:not(.modo-combate) .panel .texto { font-size: 16px !important; line-height: 1.45 !important; color: #f4efe0; }
+.juego .panel .texto::first-letter { color: inherit; }
+/* Opciones de menú: renglones con cursor ▶, sin tarjetas. */
+.juego .panel .opcion, .modal .opcion {
+  font-family: var(--f-px) !important; border-radius: 6px !important; padding: 9px 10px 9px 26px !important; position: relative;
+  background: rgba(255, 255, 255, .04) !important; box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .16) !important; }
+.juego .panel .opcion::before, .modal .opcion::before { content: "▶" !important; display: block !important; position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+  width: auto !important; height: auto !important; background: none !important; font-size: 10px; color: rgba(233, 225, 198, .35); border: 0 !important; }
+.juego .panel .opcion:not(:disabled):active, .modal .opcion:not(:disabled):active, .juego .panel .opcion:focus-visible { background: rgba(255, 211, 106, .14) !important; box-shadow: inset 0 0 0 1px #ffd36a !important; }
+.juego .panel .opcion:not(:disabled):active::before, .juego .panel .opcion:focus-visible::before { color: #ffd36a; animation: cursorPx .4s steps(2) infinite; }
+@keyframes cursorPx { 50% { transform: translate(2px, -50%); } }
+.juego .panel .opcion .op-txt, .modal .opcion .op-txt { font-weight: 600; letter-spacing: .01em; }
+.juego .panel .opcion small, .modal .opcion small { font-family: var(--f-px); color: rgba(233, 225, 198, .62) !important; }
+.juego .panel .chip, .modal .chip, .juego .heroe .nv { font-family: var(--f-px) !important; border-radius: 3px !important; background: rgba(0, 0, 0, .4) !important; box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .25); color: #fff3cf !important; }
+/* Botón principal: placa dorada con relieve pixel. */
+.juego .boton, .modal .boton { font-family: var(--f-px) !important; font-weight: 700; letter-spacing: .03em; border-radius: 6px !important;
+  background: linear-gradient(180deg, #ffd977, #e9a93a) !important; color: #2a1606 !important; border: 2px solid #2a1606 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(120, 60, 10, .45), 0 3px 0 #06070f !important; text-shadow: 0 1px 0 rgba(255, 255, 255, .4); }
+.juego .boton:active, .modal .boton:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 1px 0 #06070f !important; }
+/* Fichas del grupo y de enemigos con el mismo marco. */
+.juego .heroe { border-width: 2px !important; }
+.juego .heroe.activo { border-color: #ffd36a !important; box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 0 14px -2px rgba(255, 211, 106, .55) !important; }
+.juego .heroe.actua { border-color: #ffd36a !important; animation: fichaActua .7s ease-in-out infinite alternate; }
+@keyframes fichaActua { to { box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 0 18px 2px rgba(255, 211, 106, .7); } }
+.juego .heroe strong { font-family: var(--f-px); font-weight: 700; letter-spacing: .02em; }
+.juego .barra-alma, .fr-barra { border-radius: 2px !important; background: #05060c !important; box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .3); height: 6px !important; }
+.juego .barra-alma i, .fr-barra i { border-radius: 0 !important; }
+.hud-rivales .fr.sel { border-color: #ff7a6b !important; transform: translateX(3px); }
+.hud-rivales .fr.actua { border-color: #ffd36a !important; }
+.fr-vida small { font-family: var(--f-px); }
+.que-hara { font-family: var(--f-px); color: #e9e1c6; }
+.que-hara b { font-family: var(--f-px) !important; color: #ffd36a; }
+.anuncio { font-family: var(--f-px) !important; }
+.juego .barra .barra-titulo { font-family: var(--f-px); text-shadow: 0 2px 0 #000; }
+
+/* =====================================================================
+   Combate a pantalla completa: la batalla ocupa todo; abajo, en
+   pequeño, el grupo y los ataques.
+   ===================================================================== */
+.juego.modo-combate #grupo { gap: 4px !important; margin: auto 6px 4px !important; }
+.juego.modo-combate .heroe { padding: 3px 6px !important; min-height: 0 !important; gap: 0 !important; }
+.juego.modo-combate .heroe .retrato, .juego.modo-combate .heroe .barra-xp, .juego.modo-combate .heroe .nv { display: none !important; }
+.juego.modo-combate .heroe strong { font-size: 11.5px !important; line-height: 1.1; }
+.juego.modo-combate .heroe .cifras { font-size: 10px !important; line-height: 1.1; }
+.juego.modo-combate .heroe .barra-pm { height: 3px !important; }
+.juego.modo-combate .panel { max-height: 34vh !important; padding: 8px 8px 6px !important; gap: 6px !important; }
+.juego.modo-combate .que-hara { font-size: 13px; }
+.juego.modo-combate .acciones { gap: 5px !important; }
+.juego.modo-combate .acciones .opcion { min-height: 44px !important; padding: 5px 8px 5px 22px !important; border-radius: 6px !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tono) 26%, #151a3c), color-mix(in srgb, var(--tono) 8%, #0d1028)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tono) 70%, transparent) !important; }
+.juego.modo-combate .acciones .opcion::before { content: "▶" !important; display: block !important; left: 7px; font-size: 8px; color: color-mix(in srgb, var(--tono) 80%, #fff) !important; }
+.juego.modo-combate .acciones .opcion .op-txt { font-size: 13.5px !important; }
+.juego.modo-combate .acciones .opcion small { font-size: 10.5px !important; }
+.juego.modo-combate .acciones .opcion .chip { font-size: 10.5px !important; padding: 1px 5px !important; }
+.juego.modo-combate .panel .fila-extra, .juego.modo-combate .panel .menu:not(.acciones) { gap: 5px !important; }
+.juego.modo-combate .panel .fila-extra .opcion, .juego.modo-combate .panel .menu:not(.acciones) .opcion { min-height: 34px !important; padding: 4px 8px 4px 20px !important; font-size: 12.5px !important; }
+.juego.modo-combate .panel .etiqueta, .juego.modo-combate .panel h3 { font-size: 10px !important; margin: 0 !important; }
+.juego.modo-combate .mesa { padding: 2px 8px !important; }
+.juego.modo-combate .mesa #dado-info { font-size: 11.5px; }
+.juego.modo-combate .barra { padding-bottom: 8px; }
+/* Minijuegos y tirada con marco de ventana JRPG. */
+.precision .prec-caja, .tirada .t-res { font-family: var(--f-px) !important; background: var(--win-bg) !important; border: 2px solid var(--win-borde) !important; border-radius: 8px !important;
+  box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 14px 30px -10px #000 !important; backdrop-filter: none !important; }
+.precision .prec-caja h3, .precision .prec-caja p, .precision .prec-caja b, .tirada .t-res p { font-family: var(--f-px) !important; }
+.precision.defensa .prec-caja { border-color: #ff7a6b !important; }
+.tirada[data-res="crit"] .t-res { border-color: #ffd36a !important; }
+.tirada[data-res="pifia"] .t-res, .tirada.enemigo .t-res { border-color: #ff7a6b !important; }
+.precision { align-items: end; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important; }
+.precision.defensa { align-items: center; }
+.anuncio { background: var(--win-bg) !important; border: 2px solid var(--win-borde) !important; border-radius: 8px !important; box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra), 0 10px 24px -8px #000 !important; backdrop-filter: none !important; }
+.anuncio, .anuncio * { font-family: var(--f-px) !important; }
+.anuncio b { color: #ffd36a !important; text-shadow: 0 2px 0 #000; }
