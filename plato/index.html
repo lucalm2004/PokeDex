@@ -1305,6 +1305,21 @@ body {
 .hud-rivales .fr:not(.sel) { opacity: .9; }
 .hud-rivales:has(.fr:nth-child(2)) .fr:not(.sel) .fr-cab b { font-size: 12px; }
 .fr-num { font-size: 10.5px; min-width: 36px; text-align: right; }
+/* Alto real del móvil (evita que la barra del navegador descoloque la interfaz). */
+html, body { height: var(--alto, 100dvh); }
+.app { height: var(--alto, 100dvh); }
+.pantalla.juego, .pantalla.inicio { height: var(--alto, 100dvh); }
+
+/* Editor de aspecto: filas ‹ valor › */
+.sel-aspecto.filas { display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow-y: auto; }
+.asp-fila { display: grid; grid-template-columns: 64px 34px 1fr 34px; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.asp-fila span { font-size: 12px; color: var(--muted); }
+.asp-fila b { text-align: center; font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sel-aspecto .asp-fila button { padding: 4px 0; font-size: 18px; line-height: 1; color: var(--text); }
+.sel-aspecto .asp-azar { margin-top: 4px; padding: 9px; }
+.aspecto-vista { display: flex; justify-content: center; }
+.sel-aspecto.filas { max-height: calc(var(--alto, 100dvh) - 330px); }
+.aspecto-vista canvas { background: radial-gradient(circle at 50% 70%, rgba(255,200,120,.12), transparent 70%); border-radius: 14px; }
 
 </style>
 </head>
@@ -15511,6 +15526,1188 @@ const FONDOS = (() => {
   }
 
   window.HEROES_FR = { W, H, RAZAS, TELA_CLASE, PEINADOS, TELAS, GESTOS, RAMPAS: R, POSES, plantilla, componer, matizar, OBJETOS_EXTRA };
+})();
+
+/* Dados y Mazmorras · héroes «chibi» de lado al estilo de los RPG de 16 bits.
+   window.HEROES_CHIBI = { W, H, SUELO, componer, pose, frames, POSES, OPCIONES, NOMBRES, RAMPAS, normalizar }
+   · componer(look) → Rejilla NUEVA de 32×40 mirando a la derecha, cuadro 0 de la pose (look.pose, por defecto
+     "normal"). Los pies (suela) están en la fila 37; la 38 solo lleva contorno. Mismo contrato que HEROES_FR.componer:
+     acepta { raza, clase, piel, pelo, tela, peinado, barba, gesto, pose, cuerpo, espejo, sinContorno } y además los campos
+     nuevos { ojos, sombrero, capa, accesorio, arma, frame }. Si un campo falta (partidas guardadas antiguas) se usa el
+     valor por defecto de la raza o la clase, igual que en CENITAL.heroe, así que un mismo look sale igual en las dos vistas.
+   · pose(look, nombre, frame) → Rejilla 32×40 del cuadro pedido (nombre de POSES, frame entre 0 y frames[nombre]-1).
+   Proporciones de unas dos cabezas y media, cabeza grande, contorno de 1 px que toma la sombra más honda del color vecino
+   en los lados iluminados, sombreado de 4-5 tonos con las rampas de PX (cada píxel lleva su rampa, así que .tenida(),
+   .silueta() y .tumbada() funcionan como en los demás registros). Todo es determinista. */
+(() => {
+  "use strict";
+  const { Rejilla, Capa, RAMPAS: R0, umbral } = PX;
+  const W = 32, H = 40, SUELO = 37;
+
+  /* ================= Rampas ================= */
+  const OJOS = "#1b1210", BLANCO = "#f6eedf";
+  const NEGRO_R = ["#0a0708", "#1b1210", "#2e221c", "#4a3a30", "#6a5646"];
+  const BLANCO_R = ["#8c7c6a", "#bfae98", "#e8dcc8", "#f6eedf", "#ffffff"];
+  const CUERNO = ["#1a1014", "#33222c", "#54404a", "#7d6670", "#a8949a"];
+  const LOBO = ["#2a2622", "#4a443e", "#766e66", "#a69e94", "#dcd6cc"];
+  const ESTELA = ["#3a4a7a", "#7f9fd0", "#b8d4f4", "#e8f4ff", "#ffffff"];
+  const R = {
+    piel: Object.assign({}, R0.piel, {
+      palida: ["#7a5a50", "#a8847a", "#d8b8a8", "#f4dccc", "#fff4ec"],
+      canela: ["#4a2a18", "#74442a", "#a8693e", "#d0915c", "#eebb88"],
+      ebano: ["#140a08", "#24140e", "#3e2418", "#5c3826", "#80543a"],
+      ceniza: ["#2a2630", "#46404e", "#6e6678", "#9890a2", "#c4bccc"]
+    }),
+    pelo: Object.assign({}, R0.pelo, {
+      platino: ["#6a6458", "#a8a090", "#dcd6c4", "#f6f2e4", "#ffffff"],
+      rojo: ["#2a0606", "#5a0e0c", "#9a1c16", "#d8382a", "#ff7a5a"],
+      azul: ["#0a1430", "#16285a", "#24449a", "#3e70d0", "#7eaaf4"],
+      verde: ["#0a2214", "#14402a", "#1e6a40", "#3a9a5a", "#7ad08a"],
+      rosa: ["#3a1028", "#6a1e4a", "#a83a78", "#e06aa8", "#ffaad4"],
+      miel: ["#4a2a08", "#7a4a12", "#b0761e", "#dca440", "#f6d07a"]
+    }),
+    tela: Object.assign({}, R0.tela, {
+      bosque: ["#08180e", "#11301a", "#1c5228", "#2e7a3a", "#5cac5a"],
+      rosa: ["#2e0e1e", "#561a36", "#8e2e5a", "#c8508a", "#f08cb8"],
+      turquesa: ["#062224", "#0e3e40", "#18686a", "#2aa09a", "#6ad8c8"],
+      gris: ["#18191c", "#2e3036", "#4c5058", "#767c86", "#a8aeb6"],
+      marron: ["#1e1008", "#3a2010", "#5c361c", "#87562e", "#b4824a"],
+      celeste: ["#122236", "#20406a", "#3468a6", "#5a9ad8", "#a4d0f6"],
+      purpura: ["#1e0618", "#3e0e32", "#68185a", "#9a2c86", "#cc64b8"]
+    }),
+    ojos: {
+      castano: ["#1b1210", "#3a2214", "#6b3e1e", "#a06a3a", "#d0a070"],
+      azul: ["#0e1830", "#1c3a78", "#2f64c0", "#5c9cf0", "#b0d8ff"],
+      verde: ["#0c2010", "#1c4a20", "#2e7a30", "#5cb04a", "#a8e080"],
+      gris: ["#1c1e22", "#3a3e46", "#646a74", "#9aa0aa", "#d6dae0"],
+      ambar: ["#2a1404", "#6a3a08", "#b0700e", "#e8a828", "#ffe080"],
+      violeta: ["#1a0a26", "#3e1a62", "#6a34a8", "#a06ae0", "#e0c0ff"],
+      rojo: ["#2a0606", "#6a0e0e", "#b0201a", "#e8503a", "#ffb090"],
+      negro: ["#0a0708", "#1b1210", "#2e221c", "#4a3a30", "#6a5646"],
+      turquesa: ["#062224", "#0e3e40", "#18806a", "#3ac0a8", "#9af0e0"]
+    },
+    hierro: R0.hierro, plata: R0.plata, bronce: R0.bronce, madera: R0.madera, hueso: R0.hueso, magia: R0.magia,
+    mar: R0.mar, fuego: R0.fuego, sombra: R0.sombra, hoja: R0.hoja, sangre: R0.sangre
+  };
+  /* Luces de conjuro por clase. */
+  const LUZ = {
+    mago: ["#122a5a", "#2a5cb0", "#4e9aee", "#9ad4ff", "#f0fbff"],
+    brujo: ["#2a0a3e", "#5a1a8a", "#9a3ad8", "#d08aff", "#fbeaff"],
+    clerigo: ["#5a3a08", "#a8781a", "#e8b83a", "#ffe68a", "#fffbe0"],
+    bardo: ["#4a0e3a", "#9a2a78", "#e45ab4", "#ffa8de", "#fff0fa"],
+    explorador: ["#123010", "#2a6a1e", "#4ea83a", "#9ae06a", "#eaffd0"],
+    barbaro: ["#5a1a08", "#a8360e", "#e0661a", "#ffa53a", "#ffe08a"],
+    picaro: ["#141222", "#2e2a4a", "#56507e", "#9690c0", "#e2deff"],
+    guerrero: ["#3a3a5a", "#6a6a9a", "#a8a8d8", "#e0e0ff", "#ffffff"],
+    llano: ["#3a3a5a", "#6a6a9a", "#a8a8d8", "#e0e0ff", "#ffffff"]
+  };
+  const FLORES = [["#7a1020", "#b02234", "#e8485a", "#ff8a9a", "#ffd0d8"], ["#6a4a00", "#a87a08", "#f0c020", "#ffe46a", "#fff6c0"], ["#3a1a6a", "#5a2aa0", "#8a5ad8", "#bc96f4", "#ece0ff"], ["#5a6a7a", "#9aa8b4", "#dce4ea", "#f4f8fa", "#ffffff"]];
+
+  /* ================= Tablas de razas y clases (compartidas con HEROES si está cargado) ================= */
+  const H0 = typeof HEROES !== "undefined" ? HEROES : {};
+  const RAZAS = H0.RAZAS || {
+    humano: { cuerpo: "normal", pieles: ["clara", "oliva", "morena", "oscura"], pelos: ["castano", "negro", "cobrizo", "rubio", "canoso"] },
+    elfo: { cuerpo: "esbelto", pieles: ["clara", "oliva", "morena", "oscura"], pelos: ["rubio", "canoso", "negro", "cobrizo", "castano"] },
+    enano: { cuerpo: "ancho", pieles: ["clara", "oliva", "morena", "oscura"], pelos: ["cobrizo", "castano", "negro", "canoso", "rubio"], barba: true },
+    mediano: { cuerpo: "bajo", pieles: ["clara", "oliva", "morena", "oscura"], pelos: ["castano", "rubio", "cobrizo", "negro", "canoso"] },
+    semiorco: { cuerpo: "fornido", pieles: ["verde", "gris", "oliva"], pelos: ["negro", "castano", "canoso"] },
+    tiefling: { cuerpo: "normal", pieles: ["roja", "violeta", "azul"], pelos: ["negro", "violeta", "canoso", "cobrizo"] },
+    draconido: { cuerpo: "fornido", pieles: ["bronce", "roja", "esmeralda", "plata", "azul"], pelos: [], sinPelo: true },
+    gnomo: { cuerpo: "bajo", pieles: ["clara", "oliva", "morena", "oscura"], pelos: ["rubio", "canoso", "cobrizo", "violeta", "castano"] },
+    satiro: { cuerpo: "normal", pieles: ["oliva", "clara", "morena", "oscura"], pelos: ["castano", "negro", "cobrizo", "rubio", "canoso"] }
+  };
+  const TELA_CLASE = H0.TELA_CLASE || { guerrero: "granate", barbaro: "terracota", picaro: "negro", explorador: "oliva", mago: "azul", brujo: "violeta", clerigo: "blanco", bardo: "ocre" };
+  const CLASES = ["guerrero", "barbaro", "picaro", "explorador", "mago", "brujo", "clerigo", "bardo"];
+  /* Lo que viste cada clase por defecto (como en la vista cenital). */
+  const SOMBRERO_CLASE = { guerrero: "yelmo", barbaro: "lobo", picaro: "capucha", explorador: "capucha", mago: "puntiagudo", brujo: "capucha", clerigo: "cofia", bardo: "emplumado", llano: "ninguno" };
+  const CAPA_CLASE = { guerrero: true, picaro: true, explorador: true, brujo: true };
+  const ARMAS_CLASE = {
+    guerrero: ["espada", "martillo", "lanza"],
+    barbaro: ["hacha", "mandoble", "garrote"],
+    picaro: ["dagas", "estoque", "cimitarra"],
+    explorador: ["arco", "ballesta", "lanza"],
+    mago: ["baston", "varita", "libro"],
+    brujo: ["orbe", "hoz", "libro"],
+    clerigo: ["maza", "martillo", "baston_sol"],
+    bardo: ["laud", "flauta", "estoque"],
+    llano: ["ninguna"]
+  };
+
+  /* ================= Opciones de personalización ================= */
+  const OPCIONES = {
+    raza: Object.keys(RAZAS),
+    clase: CLASES.slice(),
+    piel: Object.keys(R.piel),
+    pelo: Object.keys(R.pelo),
+    tela: Object.keys(R.tela),
+    ojos: Object.keys(R.ojos),
+    peinado: ["corto", "largo", "recogido", "rizado", "rapado", "coleta", "trenzas", "cresta", "melena", "puntas", "calvo"],
+    barba: ["ninguna", "corta", "larga", "bigote", "perilla"],
+    sombrero: ["clase", "ninguno", "capucha", "yelmo", "cuernos", "sombrero", "puntiagudo", "emplumado", "corona_flores", "diadema", "panuelo", "corona", "lobo", "cofia"],
+    capa: ["clase", "ninguna"].concat(Object.keys(R.tela)),
+    accesorio: ["ninguno", "bufanda", "parche", "cicatriz", "gafas", "pendiente", "pecas", "pintura"],
+    arma: ["clase", "espada", "martillo", "lanza", "hacha", "mandoble", "garrote", "dagas", "estoque", "cimitarra", "arco", "ballesta", "baston", "varita", "libro", "orbe", "hoz", "maza", "baston_sol", "laud", "flauta", "ninguna"],
+    gesto: ["normal", "alegre", "dolor", "furia"]
+  };
+  const NOMBRES = {
+    raza: { humano: "Humano", elfo: "Elfo", enano: "Enano", mediano: "Mediano", semiorco: "Semiorco", tiefling: "Tiefling", draconido: "Dracónido", gnomo: "Gnomo", satiro: "Sátiro" },
+    clase: { guerrero: "Guerrero", barbaro: "Bárbaro", picaro: "Pícaro", explorador: "Explorador", mago: "Mago", brujo: "Brujo", clerigo: "Clérigo", bardo: "Bardo" },
+    piel: { clara: "Clara", oliva: "Oliva", morena: "Morena", oscura: "Oscura", verde: "Verde", gris: "Gris", roja: "Roja", violeta: "Violeta", azul: "Azul", bronce: "Bronce", esmeralda: "Esmeralda", plata: "Plata", palida: "Pálida", canela: "Canela", ebano: "Ébano", ceniza: "Ceniza" },
+    pelo: { negro: "Negro", castano: "Castaño", cobrizo: "Cobrizo", rubio: "Rubio", canoso: "Canoso", violeta: "Violeta", platino: "Platino", rojo: "Rojo", azul: "Azul", verde: "Verde", rosa: "Rosa", miel: "Miel" },
+    tela: { terracota: "Terracota", azul: "Azul", oliva: "Oliva", violeta: "Violeta", ocre: "Ocre", blanco: "Blanco", granate: "Granate", negro: "Negro", bosque: "Verde bosque", rosa: "Rosa", turquesa: "Turquesa", gris: "Gris", marron: "Marrón", celeste: "Celeste", purpura: "Púrpura" },
+    ojos: { castano: "Castaños", azul: "Azules", verde: "Verdes", gris: "Grises", ambar: "Ámbar", violeta: "Violetas", rojo: "Rojos", negro: "Negros", turquesa: "Turquesa" },
+    peinado: { corto: "Corto", largo: "Largo", recogido: "Moño", rizado: "Rizado", rapado: "Rapado", coleta: "Coleta", trenzas: "Trenza", cresta: "Cresta", melena: "Melena", puntas: "De punta", calvo: "Calvo" },
+    barba: { ninguna: "Sin barba", corta: "Barba corta", larga: "Barba larga", bigote: "Bigote", perilla: "Perilla" },
+    sombrero: { clase: "El de la clase", ninguno: "Ninguno", capucha: "Capucha", yelmo: "Yelmo", cuernos: "Yelmo con cuernos", sombrero: "Sombrero de ala", puntiagudo: "Sombrero de mago", emplumado: "Sombrero con pluma", corona_flores: "Corona de flores", diadema: "Diadema", panuelo: "Pañuelo", corona: "Corona", lobo: "Piel de lobo", cofia: "Cofia de malla" },
+    capa: Object.assign({ clase: "La de la clase", ninguna: "Sin capa" }, {}),
+    accesorio: { ninguno: "Ninguno", bufanda: "Bufanda", parche: "Parche", cicatriz: "Cicatriz", gafas: "Gafas", pendiente: "Pendiente", pecas: "Pecas", pintura: "Pintura de guerra" },
+    arma: { clase: "La de la clase", espada: "Espada", martillo: "Martillo", lanza: "Lanza", hacha: "Hacha", mandoble: "Mandoble", garrote: "Garrote", dagas: "Dagas", estoque: "Estoque", cimitarra: "Cimitarra", arco: "Arco", ballesta: "Ballesta", baston: "Bastón", varita: "Varita", libro: "Grimorio", orbe: "Orbe", hoz: "Hoz", maza: "Maza", baston_sol: "Báculo solar", laud: "Laúd", flauta: "Flauta", ninguna: "Ninguna" },
+    gesto: { normal: "Normal", alegre: "Alegre", dolor: "Dolor", furia: "Furia" },
+    pose: { normal: "Quieto", andar: "Andar", ataque: "Ataque", conjuro: "Conjuro", herido: "Herido", caido: "Caído", victoria: "Victoria", defensa: "Defensa" }
+  };
+  for (const k of Object.keys(R.tela)) NOMBRES.capa[k] = "Capa " + NOMBRES.tela[k].toLowerCase();
+  /* Armas que tienen sentido para cada clase (para el editor). */
+  OPCIONES.armaClase = ARMAS_CLASE;
+
+  const frames = { normal: 2, andar: 4, ataque: 3, conjuro: 2, herido: 1, caido: 1, victoria: 2, defensa: 1 };
+  const POSES = Object.keys(frames);
+
+  /* ================= Utilidades ================= */
+  const K = () => new Capa(W, H);
+  const pon = (g, ram, i, x, y) => g.set(x, y, ram[Math.max(0, Math.min(ram.length - 1, i))], ram);
+  const rad = a => (a * Math.PI) / 180;
+  /* Trazo de 1 px (Bresenham) con un tono de la rampa; tono puede ser función del paso. */
+  function trazo(g, ram, tono, x0, y0, x1, y1) {
+    x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy, k = 0;
+    for (;;) {
+      pon(g, ram, typeof tono === "function" ? tono(k) : tono, x0, y0);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+      k++;
+    }
+  }
+  /* Ejes de un objeto en la mano: u a lo largo (ángulo), v perpendicular. */
+  const eje = (M, ang) => { const dx = Math.cos(rad(ang)), dy = Math.sin(rad(ang)); return (u, v = 0) => [M[0] + dx * u - dy * v, M[1] + dy * u + dx * v]; };
+
+  /* ================= Normalizar el look ================= */
+  function normalizar(look = {}) {
+    const raza = RAZAS[look.raza] ? look.raza : "humano";
+    const vis = RAZAS[raza];
+    const clase = CLASES.includes(look.clase) ? look.clase : look.clase ? "llano" : "guerrero";
+    const cuerpo = ["normal", "esbelto", "fornido", "bajo", "ancho"].includes(look.cuerpo) ? look.cuerpo : vis.cuerpo || "normal";
+    const piel = R.piel[look.piel] || R.piel[(vis.pieles || [])[0]] || R.piel.clara;
+    const pelo = R.pelo[look.pelo] || R.pelo[(vis.pelos || [])[0] || "negro"] || R.pelo.negro;
+    const telaN = R.tela[look.tela] ? look.tela : TELA_CLASE[clase] || "terracota";
+    const tela = R.tela[telaN];
+    let peinado = OPCIONES.peinado.includes(look.peinado) ? look.peinado : "corto";
+    if (vis.sinPelo) peinado = "calvo";
+    let barba = "ninguna";
+    if (typeof look.barba === "string" && OPCIONES.barba.includes(look.barba)) barba = look.barba;
+    else if (look.barba === true || (vis.barba && look.barba !== false)) barba = vis.barba ? "larga" : "corta";
+    if (raza === "draconido" || (clase === "picaro" && typeof look.barba !== "string")) barba = "ninguna";
+    const defOjos = raza === "draconido" ? "ambar" : raza === "tiefling" ? "ambar" : raza === "elfo" ? "verde" : "castano";
+    const ojosN = R.ojos[look.ojos] ? look.ojos : defOjos;
+    let sombrero = OPCIONES.sombrero.includes(look.sombrero) ? look.sombrero : "clase";
+    if (sombrero === "clase") sombrero = SOMBRERO_CLASE[clase] || "ninguno";
+    let capa = null;
+    if (look.capa && look.capa !== "clase") capa = R.tela[look.capa] || null;
+    else if (CAPA_CLASE[clase]) capa = tela;
+    let arma = OPCIONES.arma.includes(look.arma) ? look.arma : "clase";
+    if (arma === "clase") arma = (ARMAS_CLASE[clase] || ["ninguna"])[0];
+    const accesorio = OPCIONES.accesorio.includes(look.accesorio) ? look.accesorio : "ninguno";
+    const gesto = OPCIONES.gesto.includes(look.gesto) ? look.gesto : "normal";
+    return { raza, vis, clase, cuerpo, piel, pelo, tela, telaN, peinado, barba, ojos: R.ojos[ojosN], sombrero, capa, arma, accesorio, gesto };
+  }
+
+  /* Ropa por clase (rampas de torso, mangas, piernas y botas), como en la vista cenital. */
+  function ropa(D) {
+    const { clase, tela, piel } = D;
+    const o = ({
+      guerrero: { torso: R.hierro, manga: R.hierro, pierna: R.hierro, bota: R.madera, guante: R.hierro },
+      clerigo: { torso: R.hierro, manga: R.hierro, pierna: R.tela.negro, bota: R.madera },
+      barbaro: { torso: piel, manga: null, pierna: piel, bota: LOBO },
+      picaro: { torso: tela, manga: tela, pierna: R.tela.negro, bota: R.madera },
+      explorador: { torso: tela, manga: tela, pierna: R.madera, bota: R.madera },
+      mago: { torso: tela, manga: tela, pierna: null, bota: R.madera, tunica: true },
+      brujo: { torso: tela, manga: tela, pierna: null, bota: NEGRO_R, tunica: true },
+      bardo: { torso: tela, manga: tela === R.tela.granate ? R.tela.azul : R.tela.granate, pierna: R.tela.negro, bota: R.madera },
+      llano: { torso: tela, manga: tela, pierna: R.tela.marron, bota: R.madera }
+    })[clase];
+    if (D.raza === "satiro") { o.pierna = D.pelo; o.bota = CUERNO; o.tunica = false; o.pezuna = true; }
+    if (D.raza === "mediano" && !["guerrero", "clerigo"].includes(clase)) o.bota = piel;
+    if (D.raza === "draconido" && o.tunica) o.bota = piel;
+    return o;
+  }
+
+  /* ================= Medidas del cuerpo ================= */
+  function medidas(cuerpo) {
+    const bajo = cuerpo === "bajo" || cuerpo === "ancho";
+    const alto = cuerpo === "fornido";
+    return {
+      cuerpo, bajo, alto,
+      cx: 13,
+      cabY: bajo ? 21 : alto ? 17 : 18,
+      rx: alto ? 6.7 : 6.4, ry: bajo ? 5.5 : 5.8,
+      top: bajo ? 26 : alto ? 23 : 24,
+      hip: bajo ? 32 : 31,
+      m: { normal: 3, esbelto: 2, fornido: 4, bajo: 3, ancho: 4 }[cuerpo] || 3,
+      pw: cuerpo === "fornido" || cuerpo === "ancho" ? 3 : 2
+    };
+  }
+
+  /* ================= Poses: esqueleto por cuadro ================= */
+  /* Devuelve desplazamientos sobre la postura base:
+     sube (todo el cuerpo hacia arriba), resp (tronco y cabeza hacia abajo), incl (hombros adelante),
+     cad (cadera en x), pieN/pieF [dx, alza], manoN/manoF [dx, dy] desde su hombro,
+     arma { ang, mano, detras }, gesto, efectos. */
+  function esqueleto(D, nombre, f) {
+    const arma = D.arma, tipo = tipoArma(arma);
+    const S = { sube: 0, resp: 0, incl: 0, cad: 0, pieN: [2, 0], pieF: [-2, 0], manoN: manoReposo(tipo), manoF: D.clase === "guerrero" ? [5, 3] : [3, 4], arma: { ang: angReposo(tipo), mano: manoArma(tipo) }, efectos: [], cabX: 0, cabY: 0 };
+    if (nombre === "normal") {
+      S.resp = f === 1 ? 1 : 0;
+      if (f === 1) { S.manoN = [S.manoN[0], S.manoN[1] - 1]; S.manoF = [3, 3]; }
+    } else if (nombre === "andar") {
+      const ph = f % 4;
+      const zan = [3, 0, -3, 0][ph];
+      S.pieN = [1 + zan, ph === 3 ? 1 : 0];
+      S.pieF = [1 - zan, ph === 1 ? 1 : 0];
+      S.sube = ph === 1 || ph === 3 ? 1 : 0;
+      S.manoN = [S.manoN[0] - Math.round(zan * 0.5), S.manoN[1]];
+      S.manoF = [3 + Math.round(zan * 0.5), 4];
+      S.incl = 1;
+    } else if (nombre === "ataque") {
+      Object.assign(S, planAtaque(tipo, f, S));
+    } else if (nombre === "conjuro") {
+      S.manoN = [5, -2 - f]; S.manoF = [6, 0 - f];
+      S.pieN = [3, 0]; S.pieF = [-2, 0];
+      S.incl = 1;
+      S.arma = conjuroArma(tipo, S);
+      S.efectos.push({ tipo: "luz", mano: S.arma && S.arma.mano === "F" ? "F" : "N", grande: f === 1, f });
+      S.gesto = "furia";
+      if (D.clase === "bardo") { S.efectos.push({ tipo: "notas", f }); }
+    } else if (nombre === "herido") {
+      S.incl = -2; S.cad = -1; S.cabX = -1; S.cabY = 1;
+      S.manoN = [-4, 3]; S.manoF = [-2, 1];
+      S.pieN = [2, 0]; S.pieF = [-3, 0];
+      S.arma = Object.assign({}, S.arma, { ang: tipo === "arco" ? 110 : 150 });
+      S.gesto = "dolor";
+      S.efectos.push({ tipo: "golpe" });
+    } else if (nombre === "victoria") {
+      S.sube = f === 1 ? 3 : 0;
+      S.manoN = [1, -8]; S.manoF = [-2, 4];
+      if (f === 1) { S.pieN = [2, 2]; S.pieF = [-1, 1]; } else { S.pieN = [2, 0]; S.pieF = [-2, 0]; }
+      S.arma = victoriaArma(tipo, S);
+      S.gesto = "alegre";
+      S.efectos.push({ tipo: "brillo", f });
+    } else if (nombre === "defensa") {
+      S.resp = 1; S.incl = -1;
+      S.pieN = [3, 0]; S.pieF = [-3, 0];
+      S.manoF = [6, -2]; S.manoN = [3, 2];
+      S.arma = defensaArma(tipo, S);
+      S.gesto = "furia";
+    } else if (nombre === "ko") {
+      S.manoN = [-1, 6]; S.manoF = [0, 6]; S.pieN = [1, 0]; S.pieF = [-1, 0];
+      S.arma = null; S.gesto = "ko";
+    }
+    return S;
+  }
+  function tipoArma(a) { return a; }
+  function manoReposo(t) { return ["baston", "baston_sol", "lanza", "hoz"].includes(t) ? [4, 3] : ["laud"].includes(t) ? [3, 3] : [3, 5]; }
+  function manoArma(t) { return t === "arco" ? "F" : "N"; }
+  function angReposo(t) {
+    return ({ espada: -38, martillo: -55, lanza: -70, hacha: -52, mandoble: -50, garrote: -45, dagas: 40, estoque: -30, cimitarra: -36,
+      arco: -90, ballesta: -10, baston: -64, varita: -30, libro: 0, orbe: 0, hoz: -70, maza: -48, baston_sol: -64, laud: -38, flauta: 50, ninguna: 0 })[t] || -40;
+  }
+  const CUERPO_A_CUERPO = ["espada", "martillo", "hacha", "mandoble", "garrote", "estoque", "cimitarra", "maza", "dagas", "hoz", "lanza"];
+  function planAtaque(tipo, f, S) {
+    const P = {};
+    if (CUERPO_A_CUERPO.includes(tipo)) {
+      const empuje = tipo === "lanza" || tipo === "estoque";
+      if (empuje) {
+        if (f === 0) Object.assign(P, { incl: -1, manoN: [-3, 3], manoF: [3, 4], pieN: [2, 0], pieF: [-3, 0], arma: { ang: tipo === "lanza" ? -6 : -10, mano: "N" }, gesto: "furia" });
+        else if (f === 1) Object.assign(P, { incl: 2, cad: 1, manoN: [6, 1], manoF: [-1, 4], pieN: [5, 0], pieF: [-3, 0], arma: { ang: 0, mano: "N" }, gesto: "furia", efectos: [{ tipo: "rayas" }] });
+        else Object.assign(P, { incl: 1, cad: 1, manoN: [4, 2], manoF: [0, 5], pieN: [4, 0], pieF: [-3, 0], arma: { ang: 8, mano: "N" }, gesto: "normal" });
+      } else {
+        if (f === 0) Object.assign(P, { incl: -2, cad: -1, manoN: [-3, -6], manoF: [3, 3], pieN: [2, 0], pieF: [-3, 0], arma: { ang: -150, mano: "N", detras: true }, gesto: "furia" });
+        else if (f === 1) Object.assign(P, { incl: 2, cad: 1, manoN: [6, 0], manoF: [-1, 4], pieN: [5, 0], pieF: [-3, 0], arma: { ang: tipo === "dagas" ? 10 : -12, mano: "N" }, gesto: "furia", efectos: [{ tipo: "estela", a0: -115, a1: 30 }] });
+        else Object.assign(P, { incl: 2, cad: 1, manoN: [4, 5], manoF: [-1, 4], pieN: [5, 0], pieF: [-3, 0], arma: { ang: 52, mano: "N" }, gesto: "normal", efectos: [{ tipo: "estela", a0: 20, a1: 60, debil: true }] });
+      }
+    } else if (tipo === "arco") {
+      if (f === 0) Object.assign(P, { manoF: [6, 0], manoN: [0, 0], pieN: [3, 0], pieF: [-3, 0], arma: { ang: -90, mano: "F", tensa: true }, gesto: "furia" });
+      else if (f === 1) Object.assign(P, { manoF: [6, 0], manoN: [-2, 1], pieN: [3, 0], pieF: [-3, 0], incl: -1, arma: { ang: -90, mano: "F" }, gesto: "furia", efectos: [{ tipo: "flecha" }] });
+      else Object.assign(P, { manoF: [5, 1], manoN: [-1, 3], pieN: [3, 0], pieF: [-3, 0], arma: { ang: -90, mano: "F" }, gesto: "normal" });
+    } else if (tipo === "ballesta") {
+      if (f === 0) Object.assign(P, { manoN: [3, 1], manoF: [6, 2], pieN: [3, 0], pieF: [-3, 0], arma: { ang: -4, mano: "N" }, gesto: "furia" });
+      else if (f === 1) Object.assign(P, { manoN: [2, 1], manoF: [5, 1], incl: -1, pieN: [3, 0], pieF: [-3, 0], arma: { ang: -14, mano: "N" }, gesto: "furia", efectos: [{ tipo: "virote" }] });
+      else Object.assign(P, { manoN: [3, 2], manoF: [5, 3], pieN: [3, 0], pieF: [-3, 0], arma: { ang: -6, mano: "N" }, gesto: "normal" });
+    } else if (tipo === "laud" || tipo === "flauta") {
+      const fl = tipo === "flauta";
+      if (f === 0) Object.assign(P, { manoN: fl ? [3, -2] : [3, 2], manoF: fl ? [5, -2] : [5, 0], arma: { ang: fl ? 4 : -30, mano: "N" }, gesto: "alegre", resp: 1 });
+      else if (f === 1) Object.assign(P, { manoN: fl ? [3, -3] : [2, 1], manoF: fl ? [5, -3] : [5, -1], incl: 1, arma: { ang: fl ? 0 : -36, mano: "N" }, gesto: "alegre", efectos: [{ tipo: "notas", f: 1, onda: true }] });
+      else Object.assign(P, { manoN: fl ? [3, -2] : [3, 2], manoF: fl ? [5, -2] : [5, 0], arma: { ang: fl ? 4 : -30, mano: "N" }, gesto: "normal", efectos: [{ tipo: "notas", f: 0 }] });
+    } else {
+      /* Bastones, varitas, libros y orbes: golpe de energía hacia delante. */
+      if (f === 0) Object.assign(P, { incl: -1, manoN: [-2, -2], manoF: [2, 3], pieN: [2, 0], pieF: [-3, 0], arma: conjuroArma(tipo, { manoN: [-2, -2] }), gesto: "furia", efectos: [{ tipo: "luz", mano: manoMagia(tipo), grande: false }] });
+      else if (f === 1) Object.assign(P, { incl: 2, cad: 1, manoN: [6, -1], manoF: [5, 2], pieN: [4, 0], pieF: [-3, 0], arma: Object.assign(conjuroArma(tipo, {}), tipo === "baston" || tipo === "baston_sol" ? { ang: -40 } : {}), gesto: "furia", efectos: [{ tipo: "luz", mano: manoMagia(tipo), grande: true }, { tipo: "rayas" }] });
+      else Object.assign(P, { incl: 1, manoN: [4, 2], manoF: [3, 4], pieN: [3, 0], pieF: [-3, 0], arma: conjuroArma(tipo, {}), gesto: "normal" });
+    }
+    if (!P.efectos) P.efectos = [];
+    return P;
+  }
+  const manoMagia = t => (t === "orbe" ? "N" : "N");
+  function conjuroArma(t) {
+    if (t === "baston" || t === "baston_sol" || t === "lanza") return { ang: -80, mano: "N" };
+    if (t === "varita") return { ang: -30, mano: "N" };
+    if (t === "libro") return { ang: 0, mano: "F", abierto: true };
+    if (t === "orbe") return { ang: 0, mano: "N" };
+    if (t === "arco") return { ang: -90, mano: "F" };
+    if (t === "ballesta") return { ang: -60, mano: "F" };
+    if (t === "laud") return { ang: -30, mano: "F" };
+    if (t === "flauta") return { ang: 20, mano: "F" };
+    if (t === "dagas") return { ang: -80, mano: "N" };
+    return { ang: -84, mano: "N" };
+  }
+  function victoriaArma(t) {
+    if (t === "arco") return { ang: -90, mano: "N" };
+    if (t === "ballesta" || t === "libro" || t === "orbe") return { ang: -90, mano: "N", abierto: true };
+    if (t === "laud") return { ang: -60, mano: "N" };
+    if (t === "flauta") return { ang: -70, mano: "N" };
+    return { ang: -92, mano: "N" };
+  }
+  function defensaArma(t) {
+    if (t === "arco") return { ang: -100, mano: "F" };
+    if (t === "dagas") return { ang: -40, mano: "N" };
+    if (t === "baston" || t === "baston_sol" || t === "lanza") return { ang: -70, mano: "N" };
+    if (t === "libro" || t === "orbe" || t === "laud" || t === "flauta" || t === "varita" || t === "ballesta") return { ang: -50, mano: "N" };
+    return { ang: -40, mano: "N" };
+  }
+
+  /* ================= Dibujo ================= */
+  function dibujar(D, S, sinContorno) {
+    const g = new Rejilla(W, H);
+    const t = D.t, ro = D.ro;
+    const yb = -S.sube; /* desplazamiento de todo el cuerpo */
+    const top = t.top + S.resp + yb, hip = t.hip + yb;
+    const hx = t.cx + S.cad, tx = t.cx + S.cad + S.incl;
+    const pie = SUELO + yb;
+    /* Hombros: el cercano un poco atrás, el lejano un poco adelante (vista de tres cuartos). */
+    const shN = [tx - 1, top + 2], shF = [tx + 1, top + 2];
+    const mN = [shN[0] + S.manoN[0], shN[1] + S.manoN[1]], mF = [shF[0] + S.manoF[0], shF[1] + S.manoF[1]];
+    const cab = [tx + 1.5 + S.cabX, t.cabY + S.resp + yb + S.cabY];
+    const G = { g, t, top, hip, hx, tx, pie, shN, shF, mN, mF, cab, S };
+    D.G = G;
+    S.gesto = S.gesto || D.gesto;
+    const A = S.arma && D.arma !== "ninguna" ? S.arma : null;
+    const escudo = D.clase === "guerrero" && D.arma !== "lanza" ? true : D.clase === "guerrero";
+
+    /* 1) Detrás de todo: capa, pelo largo, cola, aljaba. */
+    if (D.capa) capaTrasera(D, G);
+    if (D.accesorio === "bufanda") bufanda(D, G, true);
+    peloTrasero(D, G);
+    if (D.raza === "tiefling") cola(D, G);
+    if (D.clase === "explorador" && D.arma !== "ballesta") aljaba(D, G);
+    if (D.clase === "bardo" && D.arma !== "laud") laudEspalda(D, G);
+    /* 2) Arma del brazo lejano y brazo lejano (más oscuros). */
+    if (A && A.mano === "F" && A.detras) arma(D, G, A, mF, true);
+    if (A && A.mano === "N" && A.detras) arma(D, G, A, mN, false);
+    if (D.arma === "dagas" && A && S !== null) arma(D, G, Object.assign({}, A, { ang: (A.ang || 0) + 30, segunda: true }), mF, true);
+    brazo(D, G, shF, mF, true);
+    /* 3) Piernas. */
+    pierna(D, G, S.pieF, false);
+    pierna(D, G, S.pieN, true);
+    /* 4) Torso. */
+    torso(D, G);
+    if (escudo && D.clase === "guerrero") escudoF(D, G, mF);
+    if (A && A.mano === "F" && !A.detras) arma(D, G, A, mF, false);
+    /* 5) Cabeza. */
+    cabeza(D, G);
+    if (D.accesorio === "bufanda") bufanda(D, G, false);
+    /* 6) Brazo cercano y su arma. */
+    if (A && A.mano === "N" && !A.detras && !A.encima) arma(D, G, A, mN, false);
+    brazo(D, G, shN, mN, false);
+    if (A && A.mano === "N" && A.encima) arma(D, G, A, mN, false);
+    if (A && (A.mano === "N" && (D.arma === "orbe"))) orbe(D, G, mN, S);
+    recortar(g);
+    if (!sinContorno) g.contorno();
+    /* 7) Efectos (sin contorno). */
+    for (const e of S.efectos || []) efecto(D, G, e, A);
+    for (let y = SUELO + 2; y < H; y++) for (let x = 0; x < W; x++) g.quitar(x, y);
+    return g;
+  }
+
+  /* ---------- Capa ---------- */
+  function capaTrasera(D, G) {
+    const { g, top, hip, tx, hx, pie, S } = G;
+    const ram = D.capa;
+    const vuelo = S.sube ? 1 : 0, mov = (S.pieN[0] - S.pieF[0]) !== 4 ? 1 : 0;
+    const c = K();
+    const bajo = Math.min(pie - 2, hip + 4);
+    c.poly([[tx - 1, top - 0.5], [tx + 2, top - 0.5], [hx + 1, bajo + 0.5], [hx - 6 - vuelo - (mov && S.incl > 0 ? 1 : 0), bajo + 0.5 - vuelo], [hx - 4, top + 3]]);
+    c.pintar(g, ram, { relieve: 2, max: 2 });
+    for (let y = top + 3; y < bajo; y += 3) pon(g, ram, 1, hx - 2 - ((y >> 1) & 1), y);
+  }
+
+  /* ---------- Brazos ---------- */
+  function brazo(D, G, sh, m, lejos) {
+    const { g } = G;
+    const ro = D.ro;
+    const ram = ro.manga || D.piel;
+    const c = K().linea(sh[0], sh[1], m[0], m[1] - 0.5, 2);
+    c.pintar(g, ram, lejos ? { relieve: 1, max: 1 } : { relieve: 1, separar: true });
+    if (D.clase === "bardo" && !lejos) K().ell(sh[0], sh[1] + 0.5, 1.4, 1.4).pintar(g, ram, { relieve: 1.5, separar: true });
+    if (D.clase === "barbaro" && !lejos) for (const [x, y] of [[sh[0], sh[1] + 1]]) pon(g, LOBO, 2, x, y);
+    const mano = ro.guante || D.piel;
+    K().rect(Math.round(m[0] - 0.5), Math.round(m[1] - 0.5), 2, 2).pintar(g, mano, lejos ? { relieve: 1, max: 2 } : { relieve: 1, min: 2 });
+  }
+
+  /* ---------- Piernas ---------- */
+  function pierna(D, G, p, cerca) {
+    const { g, t, hip, hx, pie } = G;
+    const ro = D.ro;
+    const fx = Math.round(hx + p[0] - 1), alza = p[1];
+    const y1 = pie - alza;
+    if (ro.tunica) {
+      K().rect(fx, y1 - 1, 3, 2).rect(fx + 3, y1, 1, 1).pintar(g, ro.bota, { relieve: 1, max: cerca ? 4 : 2, separar: true });
+      return;
+    }
+    const pw = t.pw;
+    const hpx = hx + (cerca ? -1 : 0);
+    K().linea(hpx, hip, fx + pw / 2 - 0.5, y1 - 2, pw).pintar(g, ro.pierna, { relieve: 1, max: cerca ? 3 : 1, separar: cerca });
+    const b = K().rect(fx, y1 - 1, pw + 1, 2).rect(fx + pw + 1, y1, 1, 1);
+    if (ro.pezuna) { b.quitarRect(fx, y1 - 1, pw + 2, 2).rect(fx, y1 - 1, pw, 2); }
+    b.pintar(g, ro.bota, { relieve: 1, max: cerca ? 4 : 2, separar: true });
+    if (ro.pezuna) pon(g, CUERNO, 0, fx + pw - 1, y1);
+  }
+
+  /* ---------- Torso ---------- */
+  function torso(D, G) {
+    const { g, t, top, hip, hx, tx, pie, S } = G;
+    const ro = D.ro, clase = D.clase, tela = D.tela;
+    const m = t.m;
+    const c = K();
+    const fin = ro.tunica ? pie - 1 : hip + 1;
+    const filas = [];
+    for (let y = top; y <= fin; y++) {
+      const k = Math.min(1, (y - top) / Math.max(1, hip - top));
+      let cxr = tx + (hx - tx) * k;
+      let L = Math.round(cxr - m), Rr = Math.round(cxr + m);
+      if (y > hip) {
+        const e = Math.floor((y - hip + 1) / 2);
+        L -= e; Rr += e;
+        if (S.pieN[0] > S.pieF[0] + 3) Rr += 1;
+        if (S.pieN[0] < S.pieF[0] - 3) L -= 1;
+      }
+      filas.push([y, L, Rr]);
+      for (let x = L; x <= Rr; x++) c.on(x, y);
+    }
+    c.off(filas[0][1], top).off(filas[0][2], top);
+    c.pintar(g, ro.torso, { relieve: 3, separar: true });
+    const fila = y => filas.find(f => f[0] === Math.round(y)) || filas[filas.length - 1];
+    const cinY = ro.tunica ? hip - 1 : hip - 1;
+    /* Detalles por clase. */
+    if (clase === "guerrero") {
+      const [, L, Rr] = fila(top + 3);
+      K().rect(Rr - 2, top + 2, 2, hip - top + 1).pintar(g, tela, { relieve: 1, separar: true });
+      pon(g, R.hierro, 4, L + 1, top + 1);
+      K().ell(tx - 1, top + 1, 1.6, 1.2).pintar(g, R.hierro, { relieve: 1.5, separar: true });
+    } else if (clase === "clerigo") {
+      for (const [y, L, Rr] of filas) for (let x = L; x <= Rr; x++) if ((x + y) % 2 === 0 && g.rampa(x, y) === R.hierro) pon(g, R.hierro, 1, x, y);
+      const tb = K();
+      for (const [y, L, Rr] of filas) if (y > top) for (let x = L + 1; x <= Rr - 1; x++) tb.on(x, y);
+      for (let y = hip + 2; y <= hip + 3; y++) { const [, L, Rr] = fila(hip); for (let x = L + 1; x <= Rr - 1; x++) tb.on(x, y); }
+      tb.pintar(g, tela, { relieve: 2, separar: true });
+      const [, , Rr] = fila(top + 3);
+      const sx = Rr - 2, sy = top + 3;
+      pon(g, R.bronce, 4, sx, sy); pon(g, R.bronce, 3, sx - 1, sy); pon(g, R.bronce, 3, sx + 1, sy); pon(g, R.bronce, 3, sx, sy - 1); pon(g, R.bronce, 2, sx, sy + 1);
+    } else if (clase === "barbaro") {
+      const [, L, Rr] = fila(top + 3);
+      pon(g, D.piel, 1, Rr - 1, top + 3); pon(g, D.piel, 1, Rr - 2, top + 4);
+      for (let k = 0; k < hip - top; k++) pon(g, R.madera, 2, L + 1 + Math.round(k * (Rr - L - 1) / (hip - top)), top + k);
+      K().rect(hx - t.m, hip, 2 * t.m + 1, 3).pintar(g, tela, { relieve: 1, separar: true });
+      K().ell(tx - 1, top, 2.6, 1.6).pintar(g, LOBO, { relieve: 1.5, separar: true });
+    } else if (clase === "picaro" || clase === "explorador" || clase === "bardo" || clase === "llano") {
+      if (clase === "explorador") { const [, L, Rr] = fila(top); for (let k = 0; k <= hip - top; k++) pon(g, R.madera, 3, Rr - Math.round(k * (Rr - L) / (hip - top)), top + k); }
+      if (clase === "bardo") { for (let y = top + 1; y < hip - 1; y += 2) { const [, , Rr] = fila(y); pon(g, R.bronce, 4, Rr - 1, y); } }
+      if (clase === "picaro") { const [, L, Rr] = fila(top); for (let x = L; x <= Rr; x++) pon(g, R.tela.granate, x === Rr ? 3 : 2, x, top); for (let x = L; x <= Rr; x++) pon(g, R.tela.granate, 1, x, top + 1); }
+    } else if (clase === "mago" || clase === "brujo") {
+      const borde = clase === "mago" ? R.bronce : R.sombra;
+      for (let y = cinY + 1; y <= fin; y++) { const [, , Rr] = fila(y); pon(g, borde, 3, Rr - 1, y); }
+      const [, L, Rr] = fila(fin);
+      for (let x = L; x <= Rr; x++) pon(g, borde, x % 2 ? 2 : 3, x, fin);
+      if (clase === "brujo") { const [, , R2] = fila(top + 2); pon(g, R.magia, 4, R2 - 1, top + 2); pon(g, R.magia, 3, R2 - 2, top + 2); }
+    }
+    /* Cinturón. */
+    if (clase !== "barbaro") {
+      const cin = clase === "mago" ? R.bronce : clase === "brujo" ? R.sombra : R.madera;
+      const [, L, Rr] = fila(cinY);
+      for (let x = L; x <= Rr; x++) pon(g, cin, x % 2 ? 2 : 3, x, cinY);
+      if (clase !== "mago" && clase !== "brujo") pon(g, R.bronce, 4, Rr - 1, cinY);
+    } else { const [, L, Rr] = fila(hip - 1); for (let x = L; x <= Rr; x++) pon(g, R.madera, 2, x, hip - 1); }
+    G.fila = fila;
+  }
+
+  /* ---------- Escudo (brazo lejano, por delante del cuerpo) ---------- */
+  function escudoF(D, G, m) {
+    const { g, S } = G;
+    const alto = S.manoF[1] < 1;
+    const sx = m[0] + (alto ? 1 : 0.5), sy = m[1] - (alto ? 1 : 1.5);
+    K().ell(sx, sy, 2.2, 4.2).pintar(g, R.bronce, { relieve: 2, separar: true });
+    K().ell(sx + 0.4, sy, 1.2, 3.1).pintar(g, D.tela, { relieve: 1.5 });
+    pon(g, R.hierro, 4, Math.round(sx + 0.4), Math.round(sy)); pon(g, R.hierro, 2, Math.round(sx + 0.4), Math.round(sy) + 1);
+  }
+
+  /* ---------- Cabeza ---------- */
+  function cabeza(D, G) {
+    const { g, t, cab } = G;
+    const [cx, cy] = cab;
+    const { raza, piel } = D;
+    const rx = t.rx, ry = t.ry;
+    const drac = raza === "draconido";
+    const top = cy - ry;
+    const c = K().ell(cx, cy, rx, ry);
+    if (!drac) { c.on(Math.round(cx + rx + 0.4), Math.round(cy) + 2); }
+    c.pintar(g, piel, { relieve: 4 });
+    /* Mejilla y mandíbula más claras por delante, sombra bajo la barbilla. */
+    for (let x = Math.round(cx - rx); x <= cx + rx; x++) { const y = Math.round(cy + ry); if (g.rampa(x, y) === piel) pon(g, piel, 1, x, y); }
+    const ex = Math.round(cx + 0.5), ey = Math.round(cy);
+    const E = { cx, cy, rx, ry, top, ex, ey, fx: ex + 4 };
+    G.E = E;
+    if (drac) hocico(D, G, E);
+    /* Pelo (sale si el tocado no lo tapa entero). */
+    const tapa = ["capucha", "cofia", "yelmo", "cuernos", "lobo"].includes(D.sombrero);
+    if (!drac && !tapa) peloDelante(D, G, E);
+    if (!drac) { oreja(D, G, E); cara(D, G, E); }
+    if (D.barba !== "ninguna") barba(D, G, E);
+    accesorioCara(D, G, E);
+    if (!drac && tapa) peloBajoTocado(D, G, E);
+    tocado(D, G, E);
+    rasgos(D, G, E);
+  }
+
+  function hocico(D, G, E) {
+    const { g } = G;
+    const { cx, cy, ry, top } = E;
+    const piel = D.piel;
+    K().poly([[cx + 1, cy - 2], [cx + 7.5, cy - 0.5], [cx + 9.2, cy + 1.5], [cx + 8.5, cy + 3.5], [cx + 2, cy + 4.6]]).pintar(g, piel, { relieve: 2.5, separar: true });
+    for (let y = Math.floor(top); y <= cy + ry; y++) for (let x = 0; x < W; x++) if ((x + y * 2) % 4 === 0 && g.rampa(x, y) === piel && g.get(x, y) === piel[2]) pon(g, piel, 3, x, y);
+    const ex = Math.round(cx + 2), ey = Math.round(cy - 1);
+    pon(g, piel, 1, ex - 1, ey - 1); pon(g, piel, 1, ex, ey - 1); pon(g, piel, 1, ex + 1, ey - 1);
+    const gesto = G.S.gesto;
+    if (gesto === "alegre" || gesto === "ko") { pon(g, NEGRO_R, 1, ex, ey); pon(g, NEGRO_R, 1, ex + 1, ey); }
+    else if (gesto === "dolor") { pon(g, NEGRO_R, 1, ex, ey); pon(g, NEGRO_R, 1, ex + 1, ey + 1); pon(g, NEGRO_R, 1, ex, ey + 1); }
+    else { pon(g, D.ojos, 4, ex, ey); pon(g, NEGRO_R, 0, ex + 1, ey); pon(g, D.ojos, 3, ex, ey + 1); pon(g, D.ojos, 2, ex + 1, ey + 1); }
+    pon(g, piel, 0, Math.round(cx + 8), Math.round(cy + 1));
+    for (let x = Math.round(cx + 3); x <= cx + 8; x++) pon(g, piel, 1, x, Math.round(cy + 3));
+    if (gesto === "furia" || gesto === "dolor") { pon(g, BLANCO_R, 3, Math.round(cx + 6), Math.round(cy + 3)); pon(g, BLANCO_R, 3, Math.round(cx + 4), Math.round(cy + 3)); }
+    /* Vientre claro bajo la mandíbula. */
+    pon(g, R.hueso, 3, Math.round(cx + 2), Math.round(cy + 4)); pon(g, R.hueso, 2, Math.round(cx + 3), Math.round(cy + 4));
+  }
+
+  function oreja(D, G, E) {
+    const { g } = G;
+    const { cx, cy } = E;
+    const piel = D.piel;
+    const ox = Math.round(cx - 2), oy = Math.round(cy);
+    if (D.raza === "elfo" || D.raza === "gnomo" || D.raza === "semiorco" || D.raza === "tiefling") {
+      const l = D.raza === "elfo" ? 4.5 : D.raza === "gnomo" ? 2.5 : 1.6;
+      K().poly([[ox + 1.5, oy + 2.5], [ox + 1.5, oy - 0.5], [ox - 1 - l, oy - 1.5 - l * 0.55]]).rect(ox, oy, 2, 2).pintar(g, piel, { relieve: 1, min: 2, separar: true });
+      pon(g, piel, 1, ox + 1, oy + 1); pon(g, piel, 1, ox, oy);
+    } else {
+      K().rect(ox, oy, 2, 3).pintar(g, piel, { relieve: 1, min: 2, separar: true });
+      pon(g, piel, 1, ox + 1, oy + 1);
+    }
+    if (D.accesorio === "pendiente") { pon(g, R.bronce, 4, ox, oy + 3); pon(g, R.bronce, 2, ox, oy + 4); }
+  }
+
+  function cara(D, G, E) {
+    const { g } = G;
+    const { ex, ey, fx, cx, cy } = E;
+    const piel = D.piel, ir = D.ojos;
+    const sombra = D.clase === "brujo" && D.sombrero === "capucha";
+    const gesto = G.S.gesto || D.gesto;
+    const brilla = D.raza === "tiefling";
+    if (sombra) {
+      for (let y = ey - 1; y <= ey + 5; y++) for (let x = ex - 2; x < W; x++) if (g.rampa(x, y) === piel) pon(g, y < ey + 2 ? R.sombra : piel, y < ey + 2 ? 2 : 0, x, y);
+      pon(g, R.magia, 4, ex + 1, ey + 1); pon(g, R.magia, 3, ex, ey + 1); pon(g, R.magia, 4, fx, ey + 1);
+      return;
+    }
+    const ojo = (x, ancho) => {
+      if (gesto === "alegre") { pon(g, NEGRO_R, 1, x, ey + 1); if (ancho > 1) pon(g, NEGRO_R, 1, x + 1, ey + 1); pon(g, NEGRO_R, 1, x - (ancho > 1 ? 0 : 0), ey + 1); if (ancho > 1) { pon(g, NEGRO_R, 1, x - 1, ey + 2); pon(g, NEGRO_R, 1, x + 2, ey + 2); } return; }
+      if (gesto === "ko") { pon(g, NEGRO_R, 1, x, ey + 1); if (ancho > 1) pon(g, NEGRO_R, 1, x + 1, ey + 1); return; }
+      if (gesto === "dolor") { if (ancho > 1) { pon(g, NEGRO_R, 1, x, ey); pon(g, NEGRO_R, 1, x + 1, ey + 1); pon(g, NEGRO_R, 1, x, ey + 2); } else { pon(g, NEGRO_R, 1, x, ey); pon(g, NEGRO_R, 1, x - 1, ey + 1); pon(g, NEGRO_R, 1, x, ey + 2); } return; }
+      if (brilla) {
+        pon(g, R.bronce, 4, x, ey + 1); pon(g, ir, 3, x, ey + 2);
+        if (ancho > 1) { pon(g, R.bronce, 4, x + 1, ey + 1); pon(g, ir, 2, x + 1, ey + 2); }
+      } else if (ancho > 1) {
+        pon(g, NEGRO_R, 0, x, ey); pon(g, NEGRO_R, 0, x + 1, ey);
+        pon(g, ir, 1, x, ey + 1); pon(g, BLANCO_R, 4, x + 1, ey + 1);
+        pon(g, ir, 3, x, ey + 2); pon(g, ir, 2, x + 1, ey + 2);
+      } else {
+        pon(g, NEGRO_R, 0, x, ey); pon(g, ir, 1, x, ey + 1); pon(g, ir, 2, x, ey + 2);
+      }
+      if (gesto === "furia") { pon(g, NEGRO_R, 1, x, ey - 1); if (ancho > 1) pon(g, NEGRO_R, 1, x - 1, ey - 1); pon(g, NEGRO_R, 1, x + (ancho > 1 ? 1 : 0), ey); }
+    };
+    ojo(ex, 2);
+    ojo(fx, 1);
+    /* Rubor, nariz y boca. */
+    pon(g, R.piel.roja, 4, ex - 1, ey + 3);
+    if (D.accesorio !== "pecas" && piel !== R.piel.roja) pon(g, R.piel.roja, 4, ex, ey + 3);
+    const nx = Math.round(cx + E.rx + 0.4), ny = ey + 2;
+    pon(g, piel, 3, nx, ny); pon(g, piel, 1, nx - 1, ny + 1);
+    const by = ey + 4, bx = fx - 1;
+    if (gesto === "alegre") { pon(g, NEGRO_R, 1, bx, by); pon(g, NEGRO_R, 1, bx + 1, by); pon(g, R.sangre, 4, bx, by + 1); }
+    else if (gesto === "dolor") { pon(g, NEGRO_R, 1, bx, by); pon(g, NEGRO_R, 1, bx + 1, by + 1); }
+    else if (gesto === "furia") { pon(g, NEGRO_R, 1, bx, by); pon(g, BLANCO_R, 4, bx + 1, by); }
+    else if (gesto === "ko") { pon(g, NEGRO_R, 1, bx + 1, by); }
+    else pon(g, piel, 0, bx + 1, by);
+    if (D.raza === "semiorco") { pon(g, R.hueso, 4, bx + 1, by - 1); pon(g, R.hueso, 3, bx + 1, by); pon(g, piel, 0, ex, ey - 1); pon(g, piel, 0, ex + 1, ey - 1); pon(g, piel, 0, fx, ey - 1); }
+    if (D.clase === "picaro" && D.sombrero === "capucha") K().rect(ex - 1, ey + 3, 8, 3).pintar(g, D.tela, { relieve: 1, max: 2, separar: true });
+    if (D.raza === "gnomo") { K().rect(nx, ny - 1, 2, 2).on(nx + 1, ny + 1).pintar(g, piel, { relieve: 1, min: 2 }); pon(g, R.piel.roja, 4, nx + 1, ny); }
+  }
+
+  function barba(D, G, E) {
+    const { g } = G;
+    const { cx, cy, ex, ey, fx } = E;
+    const pelo = D.pelo, b = D.barba;
+    const c = K();
+    if (b === "larga") c.poly([[cx - 2.5, cy + 0.5], [cx + 6.5, cy + 2.5], [cx + 6, cy + 6], [cx + 3, cy + 10.5], [cx - 1, cy + 8]]);
+    else if (b === "corta") c.poly([[cx - 2.5, cy + 0.5], [cx + 6.5, cy + 3.5], [cx + 5, cy + 6.5], [cx, cy + 6]]);
+    else if (b === "perilla") c.rect(fx - 1, ey + 4, 3, 3).off(fx + 1, ey + 6);
+    if (b === "larga" || b === "corta") { c.quitarRect(fx - 2, ey + 4, 3, 1); for (let y = 0; y < ey + 3; y++) c.quitarRect(ex - 1, y, 12, 1); }
+    if (!c.vacia()) c.pintar(g, pelo, { relieve: 2, separar: true });
+    /* Bigote. */
+    if (b !== "perilla") for (let x = fx - 2; x <= fx + 1; x++) pon(g, pelo, x === fx - 2 ? 2 : 3, x, ey + 3);
+    pon(g, NEGRO_R, 1, fx - 1, ey + 4); pon(g, NEGRO_R, 1, fx, ey + 4);
+    if (b === "larga") for (let y = ey + 6; y < ey + 10; y += 2) pon(g, pelo, 1, Math.round(cx + 2 + ((y >> 1) & 1)), y);
+  }
+
+  /* Pelo detrás del cuerpo (largo, coleta, trenzas, melena). */
+  function peloTrasero(D, G) {
+    if (D.raza === "draconido") return;
+    const { g, cab, t } = G;
+    const [cx, cy] = cab;
+    const p = D.peinado, pelo = D.pelo;
+    if (["capucha", "cofia", "lobo"].includes(D.sombrero) && p !== "trenzas") return;
+    const c = K();
+    if (p === "largo") c.poly([[cx - t.rx + 1, cy - 4], [cx - 1, cy - 3], [cx - 1.5, cy + 7], [cx - 3, cy + 9.5], [cx - t.rx - 1.5, cy + 9], [cx - t.rx - 1, cy]]);
+    else if (p === "coleta") c.curva(cx - t.rx + 1, cy - 3, cx - t.rx - 4, cy, cx - t.rx - 2, cy + 7, 3.4, 1.6);
+    else if (p === "trenzas") { for (let k = 0; k < 4; k++) c.ell(cx - t.rx + 0.5 - k * 0.4, cy + 2 + k * 2.2, 1.3, 1.2); }
+    else return;
+    c.pintar(g, pelo, { relieve: 2, separar: true });
+    if (p === "trenzas") { for (let k = 0; k < 4; k++) pon(g, pelo, 1, Math.round(cx - t.rx + 0.5 - k * 0.4), Math.round(cy + 3 + k * 2.2)); pon(g, R.tela.granate, 3, Math.round(cx - t.rx - 1), Math.round(cy + 10)); }
+    if (p === "coleta") pon(g, R.tela.granate, 3, Math.round(cx - t.rx), Math.round(cy - 2));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && (x * 7 + y) % 5 === 0 && g.get(x, y) === pelo[2]) pon(g, pelo, 1, x, y);
+  }
+
+  /* Pelo sobre la cabeza: coronilla, nuca y flequillo; la cara queda libre. */
+  function peloDelante(D, G, E) {
+    const { g } = G;
+    const { cx, cy, rx, ry, top, ex, ey } = E;
+    const p = D.peinado, pelo = D.pelo;
+    if (p === "calvo") { pon(g, D.piel, 4, Math.round(cx - 1), Math.round(top + 1)); return; }
+    const c = K();
+    const ext = p === "rizado" ? 1.1 : p === "rapado" ? 0.1 : 0.6;
+    c.ell(cx - 0.3, cy - 0.7, rx + ext, ry + (p === "rapado" ? 0.1 : 0.4));
+    const cara = (x, y) => (x >= ex - 2 && y >= ey) || (x >= cx + rx - 0.5 && y >= ey - 1);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && (cara(x, y) || y > cy + (p === "melena" ? 3 : 1) || (y > ey && x > cx - 3)) && !(p === "largo" && y <= cy + 4 && x < cx - 2)) c.off(x, y);
+    /* Flequillo y patilla. */
+    if (p !== "rapado") {
+      c.on(ex - 2, ey).on(ex - 2, ey + 1).on(ex - 1, ey);
+      if (p === "puntas") c.on(ex + 1, ey).on(ex + 3, ey);
+      else c.on(ex + 2, ey);
+    }
+    if (p === "melena") { c.rect(Math.round(cx - rx - 0.5), Math.round(cy), 4, 4); c.on(ex - 2, ey + 2); }
+    if (p === "recogido") c.ell(cx - rx + 0.5, top + 1.5, 2.4, 2.2);
+    if (p === "rizado") for (let k = -3; k <= 2; k++) c.ell(cx + k * 2, top + 0.5 + Math.abs(k + 0.5) * 0.9, 1.6, 1.6);
+    if (p === "puntas") { c.poly([[cx - 4, top + 2], [cx - 9, top - 1], [cx - 2, top + 1]]); c.poly([[cx - 1, top + 1], [cx - 3, top - 4], [cx + 2, top + 0.5]]); c.poly([[cx + 2, top + 1], [cx + 3, top - 3], [cx + 5, top + 2]]); }
+    if (p === "cresta") {
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y)) c.off(x, y);
+      c.poly([[cx - 6, cy - 1], [cx - 5, top - 2], [cx + 1, top - 3.5], [cx + 4, top - 0.5], [cx + 3, top + 2], [cx - 3, top + 2.5]]);
+    }
+    if (p === "coleta" || p === "trenzas") c.on(Math.round(cx - rx), Math.round(cy - 2));
+    if (p === "rapado") {
+      for (let y = 0; y < H; y++) if (y > cy - 2) c.quitarRect(0, y, W, 1);
+      c.pintar(g, pelo, { relieve: 3, max: 2 });
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && (x + y) % 2) pon(g, pelo, 1, x, y);
+      return;
+    }
+    if (p === "cresta") {
+      /* Laterales rapados. */
+      for (let y = Math.floor(top + 2); y < cy + 1; y++) for (let x = Math.round(cx - rx); x < ex - 1; x++) if (g.rampa(x, y) === D.piel && (x + y) % 2 === 0) pon(g, pelo, 1, x, y);
+    }
+    c.pintar(g, pelo, { relieve: 3, separar: true });
+    /* Mechones. */
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && ((x * 5 + y * 3) % 7 === 0) && g.get(x, y) === pelo[2]) pon(g, pelo, 1, x, y);
+    if (p === "rizado") for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && (x * 3 + y * 5) % 7 === 0) pon(g, pelo, 3, x, y);
+    /* Brillo de pelo (banda). */
+    for (let x = Math.round(cx - 3); x <= cx + 1; x++) { const y = Math.round(top + 2 + (x - cx) * 0.2); if (c.tiene(x, y) && g.rampa(x, y) === pelo) pon(g, pelo, 4, x, y); }
+  }
+  /* Bajo yelmos y capuchas asoma un mechón en la frente. */
+  function peloBajoTocado(D, G, E) {
+    if (D.peinado === "calvo" || D.peinado === "rapado" || D.sombrero === "lobo") return;
+    const { g } = G;
+    if (D.sombrero === "yelmo" || D.sombrero === "cuernos") return;
+    pon(g, D.pelo, 2, E.ex - 1, E.ey); pon(g, D.pelo, 3, E.ex, E.ey - 1); pon(g, D.pelo, 2, E.ex + 2, E.ey - 1);
+  }
+
+  /* ---------- Tocados ---------- */
+  function tocado(D, G, E) {
+    const { g, t, top: tTop, tx, S } = G;
+    const { cx, cy, rx, ry, top, ex, ey, fx } = E;
+    const s = D.sombrero, tela = D.tela;
+    const viento = S.sube || S.incl > 1 ? 1 : 0;
+    if (s === "capucha" || s === "cofia") {
+      const ram = s === "cofia" ? R.hierro : D.capa || tela;
+      const c = K().ell(cx - 0.4, cy - 0.3, rx + 1, ry + 0.9);
+      c.rect(tx - t.m, tTop - 1, 2 * t.m + 1, 3);
+      if (s === "capucha") c.poly([[cx - 4, top + 1], [cx - 1, top], [cx - 8 - viento, top + 4 + viento]]);
+      c.quitarEll(cx + 3.4, cy + 2.2, 3.4, ry - 2.3);
+      c.pintar(g, ram, { relieve: 3, separar: true });
+      if (s === "cofia") {
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && (x + y) % 2 === 0) pon(g, ram, Math.max(1, ram.indexOf(g.get(x, y)) - 1), x, y);
+      } else {
+        /* Borde de la capucha más oscuro alrededor de la cara. */
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.tiene(x, y) && g.rampa(x + 1, y) === D.piel && !c.tiene(x + 1, y)) pon(g, ram, 1, x, y);
+      }
+    } else if (s === "yelmo" || s === "cuernos") {
+      const y = K().ell(cx, cy - 0.5, rx + 0.6, ry + 0.4);
+      for (let j = 0; j < H; j++) for (let x = 0; x < W; x++) if ((j >= ey && x > cx - 2) || j > cy + 3) y.off(x, j);
+      y.rect(Math.round(cx + rx - 1), ey, 2, 2);
+      y.pintar(g, R.hierro, { relieve: 3 });
+      for (let x = 0; x < W; x++) if (g.rampa(x, ey - 1) === R.hierro) pon(g, R.bronce, x % 2 ? 2 : 3, x, ey - 1);
+      pon(g, NEGRO_R, 1, ex - 1, ey); /* rendija */
+      for (let j = Math.round(top); j < ey - 1; j++) if (g.rampa(Math.round(cx), j) === R.hierro) pon(g, R.hierro, 4, Math.round(cx), j);
+      if (s === "yelmo") K().curva(cx + 1, top - 1, cx - 3, top - 4, cx - 8, top + 3 + viento, 2.6, 1.6).pintar(g, tela, { relieve: 2, separar: true });
+      else {
+        K().curva(cx - 3, top + 2, cx - 6, top + 1, cx - 6, top - 4, 2.4, 1.2).pintar(g, R.hueso, { relieve: 1, separar: true });
+        K().curva(cx + 3, top + 1.5, cx + 6, top, cx + 5, top - 4, 2.2, 1.2).pintar(g, R.hueso, { relieve: 1, max: 3, separar: true });
+      }
+    } else if (s === "sombrero") {
+      const ram = D.clase === "explorador" ? R.madera : R.tela.marron;
+      K().ell(cx + 0.5, top + 2.6, rx + 3, 1.4).pintar(g, ram, { relieve: 2, separar: true });
+      K().ell(cx - 0.5, top + 0.6, 4.2, 2.6).pintar(g, ram, { relieve: 3, separar: true });
+      for (let x = Math.round(cx - 4); x <= cx + 3; x++) if (g.rampa(x, Math.round(top + 2)) === ram) pon(g, tela, 3, x, Math.round(top + 2));
+    } else if (s === "puntiagudo") {
+      K().ell(cx + 0.5, top + 2.6, rx + 3, 1.6).pintar(g, tela, { relieve: 2, separar: true });
+      const cono = K().poly([[cx - 4.5, top + 2.5], [cx + 4.5, top + 2.5], [cx + 1.5, top - 2.5], [cx - 4 - viento, top - 7.5], [cx - 2, top - 2.5]]);
+      cono.pintar(g, tela, { relieve: 3, separar: true });
+      for (let x = 0; x < W; x++) if (cono.tiene(x, Math.round(top + 1))) pon(g, R.bronce, x % 2 ? 3 : 4, x, Math.round(top + 1));
+      pon(g, R.bronce, 4, Math.round(cx - 1), Math.round(top - 2)); pon(g, R.bronce, 3, Math.round(cx - 2), Math.round(top - 2)); pon(g, R.bronce, 3, Math.round(cx - 1), Math.round(top - 3));
+    } else if (s === "emplumado") {
+      K().ell(cx + 0.5, top + 2.4, rx + 2, 1.5).pintar(g, tela, { relieve: 2, separar: true });
+      K().ell(cx - 0.5, top + 0.4, 4, 2.6).pintar(g, tela, { relieve: 3, separar: true });
+      for (let x = Math.round(cx - 4); x <= cx + 3; x++) if (g.rampa(x, Math.round(top + 2)) === tela) pon(g, R.tela.granate, 3, x, Math.round(top + 2));
+      const pluma = tela === R.tela.granate ? R.tela.blanco : R.tela.granate;
+      K().curva(cx - 2, top, cx - 6, top - 2, cx - 9, top - 5 - viento, 2.4, 1).pintar(g, pluma, { relieve: 1, separar: true });
+    } else if (s === "corona_flores") {
+      const y0 = top + 2;
+      let k = 0;
+      for (let x = Math.round(cx - rx + 1); x <= cx + rx - 1; x += 2) {
+        const y = Math.round(y0 + Math.abs(x - cx) * 0.15);
+        const fl = FLORES[(k++) % FLORES.length];
+        pon(g, fl, 3, x, y); pon(g, fl, 4, x, y - 1); pon(g, fl, 2, x + 1, y);
+        pon(g, R.hoja, 3, x + 1, y - 1);
+      }
+    } else if (s === "diadema") {
+      for (let x = Math.round(cx - rx + 1); x <= cx + rx - 1; x++) { const y = Math.round(top + 2.5 + (x - cx) * 0.25); if (g.get(x, y)) pon(g, R.bronce, x % 2 ? 3 : 4, x, y); }
+      const gx = Math.round(cx + 3), gy = Math.round(top + 3.2);
+      pon(g, R.mar, 4, gx, gy); pon(g, R.mar, 3, gx, gy + 1);
+    } else if (s === "corona") {
+      const y0 = Math.round(top + 1);
+      const c = K().rect(Math.round(cx - 4), y0, 8, 2);
+      for (const x of [cx - 4, cx - 1.5, cx + 1, cx + 3]) c.on(Math.round(x), y0 - 1).on(Math.round(x), y0 - 2);
+      c.pintar(g, R.bronce, { relieve: 1.5, separar: true });
+      pon(g, R.sangre, 4, Math.round(cx), y0 + 1); pon(g, R.mar, 4, Math.round(cx - 3), y0 + 1);
+    } else if (s === "panuelo") {
+      const ram = tela === R.tela.granate ? R.tela.azul : R.tela.granate;
+      const c = K().ell(cx - 0.3, cy - 1.2, rx + 0.6, ry - 0.6);
+      for (let y = 0; y < H; y++) if (y > ey - 1) c.quitarRect(0, y, W, 1);
+      c.pintar(g, ram, { relieve: 3, separar: true });
+      K().poly([[cx - rx, cy - 2], [cx - rx - 4 - viento, cy - 1], [cx - rx - 3, cy + 2]]).pintar(g, ram, { relieve: 1, separar: true });
+      for (let x = 0; x < W; x++) if (c.tiene(x, Math.round(cy - 2)) && x % 3 === 0) pon(g, BLANCO_R, 3, x, Math.round(cy - 3));
+    } else if (s === "lobo") {
+      const c = K().ell(cx - 0.5, cy - 1.6, rx + 0.9, ry - 0.6);
+      for (let j = 0; j < H; j++) for (let x = 0; x < W; x++) if ((j >= ey && x > cx - 3) || j > cy + 3) c.off(x, j);
+      c.rect(Math.round(cx - rx - 1), Math.round(cy - 1), 3, 5);
+      c.pintar(g, LOBO, { relieve: 3, separar: true });
+      for (let j = 0; j < H; j++) for (let x = 0; x < W; x++) if (c.tiene(x, j) && !c.tiene(x, j + 1) && (x % 2 === 0)) pon(g, LOBO, 1, x, j);
+      /* Orejas. */
+      K().poly([[cx - 4.5, top + 1.5], [cx - 1.5, top + 0.5], [cx - 4, top - 3.5]]).pintar(g, LOBO, { relieve: 1, separar: true });
+      K().poly([[cx - 0.5, top + 0.5], [cx + 2.5, top + 1], [cx + 0.5, top - 3.5]]).pintar(g, LOBO, { relieve: 1, max: 3, separar: true });
+      pon(g, LOBO, 0, Math.round(cx - 3), Math.round(top - 1)); pon(g, LOBO, 0, Math.round(cx + 0.5), Math.round(top - 1));
+      /* Hocico sobre la frente con dientes, nariz y ojo. */
+      const sy = ey - 2;
+      K().ell(cx + 5, sy, 2.6, 1.4).pintar(g, LOBO, { relieve: 1.5, min: 2, separar: true });
+      pon(g, NEGRO_R, 0, Math.round(cx + 7.5), sy - 1); pon(g, NEGRO_R, 1, Math.round(cx + 7.5), sy);
+      for (let x = Math.round(cx + 3); x <= cx + 7; x += 2) pon(g, BLANCO_R, 3, x, sy + 2);
+      pon(g, FLORES[1], 3, Math.round(cx + 2), sy - 2); pon(g, NEGRO_R, 0, Math.round(cx + 3), sy - 2);
+    }
+  }
+
+  /* Rasgos de raza por encima del tocado. */
+  function rasgos(D, G, E) {
+    const { g } = G;
+    const { cx, cy, rx, ry, top } = E;
+    const r = D.raza;
+    const tapaCuernos = D.sombrero === "yelmo" || D.sombrero === "cuernos";
+    if ((r === "tiefling" || r === "satiro") && !tapaCuernos) {
+      const ram = r === "tiefling" ? CUERNO : R.hueso, k = r === "tiefling" ? 1 : 0.65;
+      K().curva(cx + 1, top + 2, cx - 1, top - 3 * k, cx - 4 - 2 * k, top - 1 * k, 2.6, 1).pintar(g, ram, { relieve: 1, separar: true });
+      K().curva(cx + 4, top + 2.5, cx + 4, top - 2 * k, cx + 1.5, top - 2 * k, 2, 1).pintar(g, ram, { relieve: 1, max: 2, separar: true });
+    }
+    if (r === "draconido" && !tapaCuernos) {
+      K().linea(cx - 2, top + 2, cx - 7, top - 1, 2).pintar(g, R.hueso, { relieve: 1, separar: true });
+      K().linea(cx, top + 1, cx - 3, top - 2, 1).pintar(g, R.hueso, { relieve: 1, separar: true });
+      for (let y = Math.round(top + 4); y < cy + ry; y += 2) pon(g, R.hueso, 3, Math.round(cx - rx), y);
+    }
+  }
+
+  /* ---------- Accesorios ---------- */
+  function accesorioCara(D, G, E) {
+    const { g } = G;
+    const { ex, ey, fx, cx, top } = E;
+    const a = D.accesorio;
+    if (D.raza === "draconido" && a !== "parche" && a !== "cicatriz") return;
+    if (a === "parche") {
+      const px = D.raza === "draconido" ? Math.round(cx + 2) : ex, py = D.raza === "draconido" ? Math.round(E.cy - 1) : ey;
+      trazo(g, NEGRO_R, 0, px - 1, py, Math.round(cx - 5), Math.round(top + 2));
+      K().rect(px - 1, py, 4, 3).off(px - 1, py + 2).off(px + 2, py + 2).pintar(g, NEGRO_R, { plano: 1 });
+      pon(g, NEGRO_R, 3, px, py); pon(g, NEGRO_R, 2, px + 1, py);
+    } else if (a === "cicatriz") {
+      const x0 = D.raza === "draconido" ? Math.round(cx + 1) : ex - 1;
+      trazo(g, R.piel.roja, 4, x0, ey - 1, x0 + 2, ey + 3);
+    } else if (a === "gafas") {
+      for (const [x, y] of [[ex - 1, ey], [ex - 1, ey + 1], [ex - 1, ey + 2], [ex, ey + 3], [ex + 1, ey + 3], [ex + 2, ey], [ex + 2, ey + 1], [ex + 2, ey + 2], [ex, ey - 1], [ex + 1, ey - 1], [ex + 3, ey + 1], [fx - 1, ey + 1], [fx + 1, ey + 1]]) pon(g, R.bronce, 3, x, y);
+      trazo(g, R.bronce, 2, ex - 2, ey + 1, ex - 3, ey + 1);
+    } else if (a === "pecas") {
+      for (const [x, y] of [[ex - 1, ey + 3], [ex + 1, ey + 3], [ex, ey + 4], [fx + 1, ey + 3]]) pon(g, D.piel, 1, x, y);
+    } else if (a === "pintura") {
+      const ram = D.tela === R.tela.azul ? R.sangre : R.tela.azul;
+      for (const x of [ex - 1, ex, ex + 1, ex + 2, fx]) pon(g, ram, 3, x, ey + 3);
+      pon(g, ram, 3, ex - 2, ey + 2);
+    }
+  }
+  function bufanda(D, G, trasera) {
+    const { g, top, tx, S } = G;
+    const ram = [R.tela.granate, R.tela.terracota, R.tela.rosa, R.tela.purpura].includes(D.tela) ? R.tela.ocre : R.tela.granate;
+    if (trasera) {
+      const v = S.sube || S.incl > 0 ? 2 : 0;
+      K().poly([[tx - 2, top - 0.5], [tx - 7 - v, top + 1 - v], [tx - 7 - v, top + 3 - v], [tx - 2, top + 2]]).pintar(g, ram, { relieve: 1, separar: true });
+      return;
+    }
+    const c = K().rect(tx - 3, top - 1, 8, 3).off(tx - 3, top + 1).off(tx + 4, top + 1);
+    c.pintar(g, ram, { relieve: 1.5, separar: true });
+    for (let x = tx - 2; x <= tx + 3; x += 2) pon(g, ram, 4, x, top - 1);
+    for (let x = tx - 2; x <= tx + 3; x += 2) pon(g, ram, 1, x, top + 1);
+  }
+
+  /* ---------- Objetos a la espalda ---------- */
+  function cola(D, G) {
+    const { g, hip, hx, S } = G;
+    const piel = D.piel;
+    const a = [hx - 2, hip - 1], c = [hx - 9, hip + 3], b = [hx - 8, hip - 5 + (S.sube ? 1 : 0)];
+    K().curva(a[0], a[1], c[0], c[1], b[0], b[1], 1.6, 1.2).pintar(g, piel, { relieve: 1, separar: true });
+    K().poly([[b[0] - 1.5, b[1] + 0.5], [b[0] + 1.5, b[1] + 0.5], [b[0], b[1] - 2.5]]).rect(b[0] - 1, b[1] - 1, 2, 2).pintar(g, piel, { relieve: 1, min: 2 });
+  }
+  function aljaba(D, G) {
+    const { g, top, hip, tx } = G;
+    K().linea(tx - 3, top - 2, tx - 1, hip - 1, 3).pintar(g, R.madera, { relieve: 1, max: 2 });
+    for (const [x, y, c] of [[tx - 4, top - 3, 0], [tx - 3, top - 4, 1], [tx - 2, top - 3, 2]]) { pon(g, BLANCO_R, 3, x, y); pon(g, R.tela.granate, 3, x, y - 1 - (c === 1 ? 0 : 0)); }
+  }
+  function laudEspalda(D, G) {
+    const { g, top, hip, tx } = G;
+    K().ell(tx - 4, hip - 1, 2.6, 3).pintar(g, R.madera, { relieve: 2 });
+    K().linea(tx - 3, hip - 4, tx - 1, top - 5, 2).pintar(g, R.madera, { relieve: 1, max: 2 });
+  }
+
+  /* ---------- Armas ---------- */
+  function arma(D, G, A, M, lejos) {
+    const { g } = G;
+    const tipo = A.segunda ? "daga" : D.arma;
+    const at = eje(M, A.ang || 0);
+    const P = (u, v = 0) => at(u, v).map(Math.round);
+    const T = (ram, tono, u0, v0, u1, v1) => { const a = P(u0, v0), b = P(u1, v1); trazo(g, ram, tono, a[0], a[1], b[0], b[1]); };
+    const bl = lejos ? 3 : 4;
+    const metal = R.plata;
+    switch (tipo) {
+      case "espada":
+        T(R.madera, 2, -1, 0, -2, 0);
+        T(R.bronce, 3, 1, -1.5, 1, 1.5);
+        T(metal, bl, 2, 0, 8, 0); T(metal, 2, 2, 1, 7, 1); pon(g, metal, 4, ...P(9, 0.4));
+        break;
+      case "daga":
+        T(R.bronce, 2, 0.6, -1, 0.6, 1);
+        T(metal, bl, 1.5, 0, 4, 0);
+        break;
+      case "dagas":
+        T(R.bronce, 2, 0.6, -1, 0.6, 1);
+        T(metal, bl, 1.5, 0, 4.4, 0); pon(g, metal, 2, ...P(2, 1));
+        break;
+      case "estoque":
+        T(R.madera, 2, -1, 0, -2, 0);
+        K().ell(...at(1, 0), 1.3, 1.3).pintar(g, R.bronce, { relieve: 1, min: 2 });
+        T(metal, bl, 2, 0, 10, 0);
+        break;
+      case "cimitarra":
+        T(R.madera, 2, -1, 0, -2, 0);
+        T(R.bronce, 3, 1, -1.5, 1, 1.5);
+        for (let u = 2; u <= 7; u++) { const v = -((u - 2) * (u - 2)) / 14; pon(g, metal, bl, ...P(u, v)); pon(g, metal, 2, ...P(u, v + 1)); }
+        pon(g, metal, 4, ...P(8, -2.4));
+        break;
+      case "mandoble":
+        T(R.madera, 2, -1, 0, -3, 0);
+        T(R.bronce, 3, 1, -2, 1, 2);
+        T(metal, bl, 2, 0, 11, 0); T(metal, 2, 2, 1, 10, 1); T(metal, 3, 2, -1, 10, -1); pon(g, metal, 4, ...P(12, 0));
+        break;
+      case "hacha":
+        T(R.madera, 3, -3, 0, 7, 0);
+        K().poly([at(4.5, 0), at(4, 4.4), at(8.6, 5.2), at(8.8, -1.2), at(7, -0.5)]).pintar(g, metal, { relieve: 2, separar: true });
+        pon(g, metal, 4, ...P(7.6, 3.6)); pon(g, metal, 4, ...P(8, 4.2));
+        break;
+      case "garrote":
+        K().linea(...at(-2, 0), ...at(3, 0), 1).linea(...at(3, 0), ...at(7, 0), 2).ell(...at(7.4, 0), 1.6, 1.6).pintar(g, R.madera, { relieve: 1.5, separar: true });
+        pon(g, R.hierro, 4, ...P(6, -1.5)); pon(g, R.hierro, 4, ...P(8, 1.5));
+        break;
+      case "martillo":
+        T(R.madera, 3, -3, 0, 6, 0);
+        K().poly([at(5, -2.2), at(8.4, -2.2), at(8.4, 2.6), at(5, 2.6)]).pintar(g, R.hierro, { relieve: 2, separar: true });
+        break;
+      case "maza":
+        T(R.madera, 3, -2, 0, 4, 0);
+        K().ell(...at(5.6, 0), 2, 2).pintar(g, R.hierro, { relieve: 1.5, min: 2, separar: true });
+        for (const v of [-2.4, 2.4]) pon(g, R.hierro, 3, ...P(5.6, v));
+        pon(g, R.hierro, 3, ...P(8, 0));
+        break;
+      case "lanza":
+        T(R.madera, 3, -6, 0, 9, 0);
+        K().poly([at(9, -1.4), at(13, 0), at(9, 1.4)]).pintar(g, metal, { relieve: 1, min: 3, separar: true });
+        pon(g, D.tela, 3, ...P(8, 1)); pon(g, D.tela, 2, ...P(7, 1.5));
+        break;
+      case "hoz":
+        T(R.madera, 3, -4, 0, 8, 0);
+        for (let k = 0; k <= 6; k++) { const a = rad(-90 + k * 22); pon(g, metal, k < 5 ? bl : 2, ...P(8 + Math.sin(a) * 0.5 - 0 + Math.cos(a + Math.PI / 2) * 0, -0)); }
+        for (let k = 0; k <= 5; k++) pon(g, metal, k === 5 ? 4 : bl, ...P(8.5 - k * 0.5 * (k / 5), k * 0.9 + (k > 3 ? 0 : 0)));
+        for (let k = 0; k <= 5; k++) pon(g, metal, 2, ...P(7.8 - k * 0.6 * (k / 5), k * 0.9));
+        break;
+      case "baston":
+      case "baston_sol":
+        T(R.madera, (k => (k % 3 === 0 ? 2 : 3)), -6, 0, 11, 0);
+        if (tipo === "baston") {
+          T(R.madera, 2, 11, -1, 12, -1); T(R.madera, 2, 11, 1, 12, 1);
+          K().ell(...at(12.8, 0), 1.6, 1.6).pintar(g, LUZ.mago, { relieve: 1, min: 2 });
+          pon(g, BLANCO_R, 4, ...P(13.2, -0.7));
+        } else {
+          K().ell(...at(12.6, 0), 1.8, 1.8).pintar(g, R.bronce, { relieve: 1, min: 2, separar: true });
+          for (const [u, v] of [[15, 0], [12.6, 2.6], [12.6, -2.6], [14.5, 1.8], [14.5, -1.8]]) pon(g, LUZ.clerigo, 3, ...P(u, v));
+          pon(g, LUZ.clerigo, 4, ...P(12.6, 0));
+        }
+        break;
+      case "varita":
+        T(R.madera, 2, -1, 0, 4, 0);
+        pon(g, LUZ.mago, 4, ...P(5, 0)); pon(g, LUZ.mago, 3, ...P(5, 1));
+        break;
+      case "libro": {
+        const b = P(0, 0);
+        if (A.abierto) {
+          K().rect(b[0] - 2, b[1] - 3, 5, 2).pintar(g, R.hueso, { relieve: 1, min: 3 });
+          pon(g, R.hueso, 1, b[0], b[1] - 3); pon(g, R.hueso, 1, b[0], b[1] - 2);
+          for (let x = b[0] - 2; x <= b[0] + 2; x++) pon(g, D.clase === "brujo" ? R.sangre : D.tela, 2, x, b[1] - 1);
+        } else {
+          K().rect(b[0] - 1, b[1] - 3, 4, 5).pintar(g, D.clase === "brujo" ? R.sangre : D.tela, { relieve: 1.5, separar: true });
+          for (let y = b[1] - 2; y <= b[1] + 1; y++) pon(g, R.hueso, 3, b[0] + 2, y);
+          pon(g, R.bronce, 4, b[0], b[1] - 1);
+        }
+        break;
+      }
+      case "orbe":
+        break; /* el orbe flota sobre la palma: se pinta aparte */
+      case "arco": {
+        const tensa = A.tensa;
+        const tira = tensa ? -3 : 0;
+        const pts = [];
+        for (let k = -6; k <= 6; k++) { const v = k, u = 3.2 * (1 - (k * k) / 36) * 0 + (2.8 - (k * k) / 13); pts.push([u, v]); }
+        /* El arco se dibuja en el eje perpendicular: u hacia delante (derecha), v a lo largo de la cuerda. */
+        const ad = at;
+        const ta = ad(-6, 0.6).map(Math.round), tb = ad(6, 0.6).map(Math.round), tm = ad(0, tira).map(Math.round);
+        trazo(g, BLANCO_R, 2, ta[0], ta[1], tm[0], tm[1]); trazo(g, BLANCO_R, 2, tm[0], tm[1], tb[0], tb[1]);
+        for (let i = 0; i < pts.length - 1; i++) { const a = ad(pts[i][1], pts[i][0]).map(Math.round), b = ad(pts[i + 1][1], pts[i + 1][0]).map(Math.round); trazo(g, R.madera, Math.abs(pts[i][1]) > 4 ? 2 : 3, a[0], a[1], b[0], b[1]); }
+        pon(g, R.madera, 4, ...ad(-1, 2.8).map(Math.round));
+        if (tensa) { const f0 = ad(0, tira).map(Math.round); trazo(g, R.madera, 3, f0[0], f0[1], f0[0] + 8, f0[1]); pon(g, metal, 4, f0[0] + 9, f0[1]); pon(g, R.tela.granate, 3, f0[0], f0[1] - 1); pon(g, R.tela.granate, 3, f0[0], f0[1] + 1); }
+        break;
+      }
+      case "ballesta":
+        T(R.madera, 3, -2, 0, 6, 0); T(R.madera, 2, -2, 1, 2, 1);
+        T(R.hierro, 3, 5, -3, 5, 3); pon(g, R.hierro, 4, ...P(5, -3)); pon(g, R.hierro, 4, ...P(5, 3));
+        T(BLANCO_R, 1, 5, -3, 3, 0); T(BLANCO_R, 1, 5, 3, 3, 0);
+        break;
+      case "laud": {
+        const c = at(0, 0);
+        K().linea(...at(1, 0), ...at(7, 0), 2).pintar(g, R.madera, { relieve: 1, max: 2, separar: true });
+        K().ell(c[0], c[1], 2.8, 2.6).pintar(g, R.madera, { relieve: 2, min: 2, separar: true });
+        pon(g, NEGRO_R, 0, Math.round(c[0]), Math.round(c[1]));
+        K().rect(...P(7.5, -0.5), 2, 2).pintar(g, R.madera, { plano: 1 });
+        for (let u = 1; u < 7; u++) pon(g, R.hueso, 2, ...P(u, 0));
+        break;
+      }
+      case "flauta":
+        T(R.madera, k => (k % 2 ? 3 : 2), -1, 0, 6, 0);
+        pon(g, R.bronce, 4, ...P(-1, 0));
+        break;
+      default:
+        break;
+    }
+  }
+  function orbe(D, G, m, S) {
+    const { g } = G;
+    const x = m[0] + 1.5, y = m[1] - 2.5;
+    K().ell(x, y, 1.8, 1.8).pintar(g, LUZ.brujo, { relieve: 1.5, min: 2 });
+    pon(g, BLANCO_R, 4, Math.round(x - 0.6), Math.round(y - 0.6));
+  }
+
+  /* ---------- Efectos (después del contorno) ---------- */
+  function efecto(D, G, e, A) {
+    const { g, shN, mN, mF, S } = G;
+    const libre = (x, y) => !g.get(x, y);
+    if (e.tipo === "estela") {
+      const r = D.arma === "mandoble" ? 12 : D.arma === "dagas" ? 8 : 10.5;
+      const c = e.debil ? [shN[0] + 1, shN[1]] : [shN[0] + 3, shN[1] - 1];
+      for (let a = e.a0; a <= e.a1; a += 3) {
+        const k = (a - e.a0) / (e.a1 - e.a0);
+        for (let dr = 0; dr < (e.debil ? 1 : 3); dr++) {
+          const rr = r + 1 - dr;
+          const x = Math.round(c[0] + Math.cos(rad(a)) * rr), y = Math.round(c[1] + Math.sin(rad(a)) * rr);
+          if (!libre(x, y)) continue;
+          const tono = e.debil ? 1 : Math.min(4, Math.round(1 + k * 3 - dr * 0.7));
+          if (e.debil && umbral(x, y) > 0.5) continue;
+          if (!e.debil && k < 0.35 && umbral(x, y) > k * 2.8) continue;
+          pon(g, ESTELA, tono, x, y);
+        }
+      }
+    } else if (e.tipo === "rayas") {
+      const y0 = Math.round(mN[1]);
+      for (const [dy, x0, x1] of [[-3, -10, -6], [0, -13, -7], [3, -9, -5]]) for (let x = G.hx + x0; x <= G.hx + x1; x++) if (libre(x, y0 + dy) && (x + dy) % 3 !== 0) pon(g, ESTELA, 2, x, y0 + dy);
+    } else if (e.tipo === "flecha") {
+      const y = Math.round(mF[1] - 1), x0 = Math.round(mF[0] + 2);
+      for (let x = x0; x < Math.min(W - 1, x0 + 9); x++) pon(g, R.madera, 3, x, y);
+      pon(g, R.plata, 4, Math.min(W - 1, x0 + 9), y); pon(g, R.plata, 3, Math.min(W - 2, x0 + 8), y - 1); pon(g, R.plata, 3, Math.min(W - 2, x0 + 8), y + 1);
+      for (const [dy, a, b] of [[-2, -5, 0], [2, -3, 1]]) for (let x = x0 + a; x <= x0 + b; x++) if (libre(x, y + dy)) pon(g, ESTELA, 2, x, y + dy);
+    } else if (e.tipo === "virote") {
+      const at = eje(mN, A ? A.ang : 0);
+      const p0 = at(7, 0).map(Math.round), p1 = at(14, 0).map(Math.round);
+      trazo(g, R.hierro, 3, p0[0], p0[1], p1[0], p1[1]); pon(g, R.plata, 4, p1[0], p1[1]);
+      for (let u = 4; u < 7; u++) { const p = at(u, -2).map(Math.round); if (libre(p[0], p[1])) pon(g, ESTELA, 2, p[0], p[1]); }
+    } else if (e.tipo === "luz") {
+      const ram = LUZ[D.clase] || LUZ.guerrero;
+      let p = e.mano === "F" ? mF : mN;
+      if (A && ["baston", "baston_sol", "lanza", "varita", "espada", "hacha", "martillo", "maza", "mandoble", "hoz", "estoque", "cimitarra", "garrote", "dagas"].includes(D.arma)) {
+        const largo = { baston: 8.6, baston_sol: 8.6, lanza: 12, varita: 5, espada: 8, mandoble: 11, hacha: 7, martillo: 7, maza: 6, hoz: 8, estoque: 9, cimitarra: 7, garrote: 7, dagas: 4 }[D.arma];
+        p = eje(mN, A.ang || 0)(largo, 0);
+      } else if (D.arma === "orbe") p = [mN[0] + 1.5, mN[1] - 2.5];
+      else if (D.arma === "libro" && A && A.mano === "F") p = [mF[0], mF[1] - 4];
+      else p = [p[0] + 1, p[1] - 1];
+      const r = e.grande ? 4.6 : 3.1;
+      const [px, py] = p;
+      for (let y = Math.floor(py - r - 1); y <= py + r + 1; y++) for (let x = Math.floor(px - r - 1); x <= px + r + 1; x++) {
+        const d = Math.hypot(x - px, y - py) / r;
+        if (d > 1) continue;
+        const v = (1 - d) * 4.2;
+        const tono = Math.min(4, Math.floor(v + umbral(x, y) * 0.9));
+        if (tono < 1) continue;
+        if (!libre(x, y) && tono < 3) continue;
+        pon(g, ram, tono, x, y);
+      }
+      const ch = e.grande ? [[-6, -4], [5, -6], [6, 3], [-4, 5]] : [[-4, -4], [4, 3]];
+      for (const [a, b] of ch) chispa(g, ram, Math.round(px + a), Math.round(py + b), e.grande && (a + b) % 2 === 0);
+    } else if (e.tipo === "notas") {
+      const ram = LUZ.bardo;
+      const base = [mN[0] + 4, mN[1] - 6];
+      const notas = e.f ? [[0, 0], [6, -3], [3, -8]] : [[2, -1], [7, -6]];
+      for (const [a, b] of notas) nota(g, ram, Math.round(base[0] + a), Math.round(base[1] + b));
+    } else if (e.tipo === "golpe") {
+      const x = G.tx + 7, y = G.top - 3;
+      for (const [a, b] of [[0, 0], [1, 1], [2, 2], [-1, 1], [0, 2], [2, 0], [3, -1], [-1, 3]]) if (libre(x + a, y + b)) pon(g, R.fuego, 4 - Math.abs(a - 1), x + a, y + b);
+      chispa(g, BLANCO_R, x + 4, y + 4, false);
+    } else if (e.tipo === "brillo") {
+      const ram = LUZ.clerigo;
+      const p = A ? eje(mN, A.ang || -90)(D.arma === "lanza" ? 12 : 8, 0) : [mN[0], mN[1] - 3];
+      chispa(g, ram, Math.round(p[0]) + (e.f ? 2 : -2), Math.round(p[1]) - 1, true);
+      chispa(g, ram, Math.round(p[0]) + (e.f ? -3 : 3), Math.round(p[1]) + 3, false);
+    }
+  }
+  function chispa(g, ram, x, y, grande) {
+    const libre = (a, b) => !g.get(a, b);
+    if (libre(x, y)) pon(g, ram, 4, x, y);
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (libre(x + a, y + b)) pon(g, ram, 3, x + a, y + b);
+    if (grande) for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) if (libre(x + a, y + b)) pon(g, ram, 2, x + a, y + b);
+  }
+  function nota(g, ram, x, y) {
+    for (const [a, b, t] of [[0, 2, 3], [1, 2, 3], [0, 3, 2], [1, 3, 2], [1, 1, 4], [1, 0, 4], [1, -1, 4], [2, -1, 3]]) if (!g.get(x + a, y + b)) pon(g, ram, t, x + a, y + b);
+  }
+
+  /* ================= API ================= */
+  function preparar(look) {
+    const D = normalizar(look);
+    D.t = medidas(D.cuerpo);
+    D.ro = ropa(D);
+    return D;
+  }
+  /* Tumbado: se dibuja de pie sin arma con los ojos cerrados, se gira y se apoya en el suelo con el arma al lado. */
+  function caido(D, sinContorno) {
+    const S = esqueleto(D, "ko", 0);
+    const up = dibujar(D, S, true);
+    let x0 = W, x1 = -1, y0 = H, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (up.get(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const g = new Rejilla(W, H);
+    const largo = y1 - y0 + 1;
+    const ox = Math.max(1, Math.round((W - largo) / 2)), oy = SUELO - (x1 - x0);
+    /* El arma, tirada en el suelo detrás. */
+    if (D.arma !== "ninguna") {
+      const Dg = Object.assign({}, D);
+      const Gg = { g, S, shN: [0, 0], shF: [0, 0], mN: [ox + largo - 6, SUELO - 1], mF: [0, 0] };
+      arma(Dg, Gg, { ang: D.arma === "arco" ? 0 : -8, mano: "N" }, [W - 12, D.arma === "arco" ? SUELO - 2 : SUELO - 1], true);
+      if (D.arma === "orbe") orbe(Dg, Gg, [W - 8, SUELO], S);
+    }
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const c = up.get(x, y);
+      if (!c) continue;
+      g.set(ox + (y - y0), oy + (x1 - x), c, up.rampa(x, y));
+    }
+    recortar(g);
+    if (!sinContorno) g.contorno();
+    return g;
+  }
+  /* Nada por debajo de la suela ni pegado a los bordes (deja sitio al contorno). */
+  function recortar(g) {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (y > SUELO || y === 0 || x === 0 || x === W - 1) g.quitar(x, y);
+  }
+  function pose(look = {}, nombre = "normal", frame = 0) {
+    if (!frames[nombre]) nombre = "normal";
+    const n = frames[nombre];
+    frame = ((Math.floor(frame) || 0) % n + n) % n;
+    const D = preparar(look);
+    let g;
+    if (nombre === "caido") g = caido(D, look.sinContorno);
+    else {
+      const S = esqueleto(D, nombre, frame);
+      if (!S.gesto && D.gesto !== "normal") S.gesto = D.gesto;
+      if (look.gesto && look.gesto !== "normal" && (nombre === "normal" || nombre === "andar")) S.gesto = look.gesto;
+      g = dibujar(D, S, look.sinContorno);
+    }
+    return look.espejo ? g.espejo() : g;
+  }
+  /* Cuadro que mejor resume cada pose cuando se pide una imagen fija (como HEROES_FR). */
+  const CLAVE = { ataque: 1, conjuro: 1, victoria: 0, andar: 0, normal: 0, herido: 0, caido: 0, defensa: 0 };
+  function componer(look = {}) {
+    const p = frames[look.pose] ? look.pose : "normal";
+    const f = Number.isFinite(look.frame) ? look.frame : CLAVE[p];
+    return pose(look, p, f);
+  }
+
+  window.HEROES_CHIBI = { W, H, SUELO, componer, pose, frames, POSES, OPCIONES, NOMBRES, RAMPAS: R, RAZAS, TELA_CLASE, ARMAS_CLASE, SOMBRERO_CLASE, normalizar };
 })();
 
 /* Dados y Mazmorras · enemigos normales en alta definición (48×48), primera tanda.
@@ -33690,7 +34887,9 @@ const ESCENARIO = (() => {
     cacheSprite.set(clave, v);
     return v;
   }
+  const CHIBI = () => tabla("HEROES_CHIBI") && tabla("HEROES_CHIBI").componer;
   const spriteHeroe = look => sprite("h:" + JSON.stringify(look), [
+    CHIBI() ? () => { const g = tabla("HEROES_CHIBI").componer(look); if (g) g.escala = 1.5; return g; } : null,
     tabla("HEROES_FR") && tabla("HEROES_FR").componer ? () => { const g = tabla("HEROES_FR").componer(look); if (g) g.escala = 0.5; return g; } : null,
     tabla("HEROES_BG") && tabla("HEROES_BG").componer ? () => { const g = tabla("HEROES_BG").componer(look); if (g) g.escala = 0.5; return g; } : null,
     tabla("HEROES_128") && tabla("HEROES_128").componer ? () => { const g = tabla("HEROES_128").componer(look); if (g) g.escala = 0.5; return g; } : null,
@@ -34264,7 +35463,22 @@ const ESCENARIO = (() => {
             else if (e.tipo === "golpe" && e.objetivo === a.id && p < 0.7 && pose === "normal") pose = "herido";
             else if (e.tipo === "salto" && (e.actor === a.id || e.actor === "h*") && pose === "normal") pose = "victoria";
           }
-          const v = spriteHeroe(pose === "normal" ? a.h.look : Object.assign({}, a.h.look, { pose }));
+          const chibi = !!CHIBI();
+          let v;
+          if (chibi) {
+            /* Muñequito de 16 bits: cada pose con sus fotogramas (andar, respirar, golpear...). */
+            let nombre = a.h.caido ? "caido" : pose === "normal" && marcha ? "andar" : pose, fr = 0;
+            if (nombre === "andar") fr = Math.floor(ahora / 120 + a.i) % 4;
+            else if (nombre === "normal") fr = reducido ? 0 : Math.floor(ahora / 520 + a.i * 0.37) % 2;
+            else if (nombre === "victoria" || nombre === "conjuro") fr = Math.floor(ahora / 180) % 2;
+            else if (nombre === "ataque") { const ea = efectos.find(e => e.tipo === "ataque" && e.actor === a.id); const pa = ea ? (ahora - ea.t0) / ea.dur : 0.5; fr = pa < 0.42 ? 0 : pa < 0.6 ? 1 : 2; }
+            v = spriteHeroe(Object.assign({}, a.h.look, { pose: nombre, frame: fr }));
+            if (a.h.caido) {
+              b.drawImage(v.normal, Math.round(a.fx - (v.w * v.k) / 2), Math.round(a.fy - (v.pie * v.k)), v.w * v.k, v.h * v.k);
+              marcas[a.id] = { alto: 12 };
+              continue;
+            }
+          } else v = spriteHeroe(pose === "normal" ? a.h.look : Object.assign({}, a.h.look, { pose }));
           if (a.h.caido) {
             sombraSuelo(a.fx, a.fy, (v.ancho * v.k) * 0.9);
             b.drawImage(v.tumbado, Math.round(a.fx - (v.tcx * v.k)), Math.round(a.fy - (v.tpie * v.k)), v.tw * v.k, v.w * v.k);
@@ -34273,6 +35487,7 @@ const ESCENARIO = (() => {
           }
           let bob;
           if (reducido) bob = 0;
+          else if (chibi) bob = 0;
           else if (marcha) bob = -Math.abs(Math.round(Math.sin(ahora / 160 + a.i * 1.3) * 2));
           else bob = Math.floor((ahora / 520 + a.i * 0.37) % 2);
           sombraSuelo(a.fx, a.fy, Math.max(16, (v.ancho * v.k) * 0.8));
@@ -34599,8 +35814,10 @@ const ESCENARIO = (() => {
       return;
     }
     if (grande || tamCss >= 90) {
-      const [c, s] = prepararLienzo(cv, tamCss, v.w);
-      c.drawImage(v.normal, 0, 0, v.w * s, v.h * s);
+      const lado = Math.max(v.w, v.h);
+      const [c, s] = prepararLienzo(cv, tamCss, lado);
+      c.clearRect(0, 0, lado * s, lado * s);
+      c.drawImage(v.normal, Math.round((lado - v.w) / 2) * s, (lado - v.h) * s, v.w * s, v.h * s);
       return;
     }
     /* Recorte cuadrado desde la cabeza: escala entera y el recorte se ajusta para llenar el tamaño pedido. */
@@ -34637,10 +35854,19 @@ const ESCENARIO = (() => {
   return { W, H, HUECOS, crear, precalentar, dibujarDado, retrato, retratoRival, icono, hayIcono: k => !!(tabla("ICONOS_HD") || {})[k], limpiarCache() { cacheFondo.clear(); cacheSprite.clear(); cacheIcono.clear(); } };
 })();
 
-/* ---------- Sonido medieval: efectos y música generativa sintetizados con Web Audio, sin archivos ----------
-   SONIDO_MED.efecto(nombre, ctx, destino)     → efecto al instante (dado, golpe, herido, magia, cura, fallo, victoria, nivel,
-                                                  botin, derrota, perfecto, bien, clic, bloqueo, pasos, fuego, hielo, critico, moneda, puerta)
-   const m = new SONIDO_MED.Musica(ctx, salida) → m.pista("taberna" | 0..4 | "jefe" | "combate"), m.tick() cada ~80 ms, m.parar()
+/* ---------- Sonido medieval: efectos y música sintetizados con Web Audio, sin archivos ----------
+   SONIDO_MED.efecto(nombre, ctx, destino)   → efecto al instante. Si destino falta o es ctx.destination, va por la cadena maestra.
+       dado, golpe, herido, magia, cura, fallo, victoria, nivel, botin, derrota, perfecto, bien, clic, bloqueo, pasos, fuego,
+       hielo, critico, moneda, puerta, seleccion, zoom, encuentro, compra, subida
+   const m = new SONIDO_MED.Musica(ctx, salida?) → m.pista(k), m.tick() cada ~50–100 ms, m.parar(), m.volumen(0..1), m.jingle("victoria")
+       k: "taberna" | 0..4 (bosque, mazmorra, castillo, volcán, abismo) | "combate" | "jefe" | "tienda" | "mapa" | "viaje" | "victoria"
+       Sin salida (o con ctx.destination) la música entra en la cadena maestra (EQ, reverberación, compresor y limitador).
+   SONIDO_MED.maestro(ctx)          → nodo de entrada de la cadena maestra (conectar aquí cualquier otra cosa)
+   SONIDO_MED.bus(ctx, "musica" | "efectos") → bus con su propia ganancia, dentro de la cadena maestra
+   SONIDO_MED.volumen(ctx, bus, v)  → volumen de un bus (0..1)
+   SONIDO_MED.desbloquear(ctx)      → llamar dentro de un gesto (touchend/click/keydown): reanuda el contexto en iOS,
+                                      reproduce un búfer mudo y pide la sesión de audio "playback" (ignora el interruptor de silencio)
+   SONIDO_MED.autoDesbloqueo(obtenerCtx) → instala una vez los oyentes de gesto y de visibilidad que llaman a desbloquear
    Todo es determinista (generador con semilla), con envolventes suaves y nodos que se liberan al acabar. */
 (function () {
   "use strict";
@@ -34665,7 +35891,11 @@ const ESCENARIO = (() => {
   }
   const azar = prng(0x5EED5);   // variación de los efectos entre llamadas, pero reproducible
   const conectar = (n, d) => { if (Array.isArray(d)) d.forEach(x => n.connect(x)); else n.connect(d); };
-  const soltar = (fuente, ...nodos) => { fuente.onended = () => { nodos.forEach(n => { try { n.disconnect(); } catch (e) {} }); }; };
+  const soltar = (fuente, ...nodos) => { fuente.onended = () => { try { fuente.disconnect(); } catch (e) {} nodos.forEach(n => { try { n.disconnect(); } catch (e) {} }); }; };
+  function rampa(p, ahora, v, dt) {
+    if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(ahora); else { p.cancelScheduledValues(ahora); p.setValueAtTime(p.value, ahora); }
+    p.linearRampToValueAtTime(v, ahora + dt);
+  }
 
   /* Envolventes: ataque lineal y caída exponencial hasta -80 dB (sin chasquidos). */
   function envolvente(p, t, a, v, dur) {
@@ -34675,7 +35905,7 @@ const ESCENARIO = (() => {
     p.exponentialRampToValueAtTime(0.0001, t + dur);
   }
   function sostenida(p, t, a, v, dur, rel) {
-    a = Math.max(0.002, a); rel = Math.max(0.02, Math.min(rel, dur - a - 0.001));
+    a = Math.max(0.002, Math.min(a, dur * 0.7)); rel = Math.max(0.02, Math.min(rel, dur - a - 0.001));
     p.setValueAtTime(0, t);
     p.linearRampToValueAtTime(v, t + a);
     p.setValueAtTime(v, t + dur - rel);
@@ -34687,7 +35917,7 @@ const ESCENARIO = (() => {
     for (let i = 1; i < pts.length; i++) p.exponentialRampToValueAtTime(pts[i][1], t + pts[i][0]);
   }
 
-  /* ---------- Caché por contexto: ruido, ondas, cuerdas Karplus–Strong y reverberación ---------- */
+  /* ---------- Caché por contexto: ruido, ondas, cuerdas Karplus–Strong y respuesta de la sala ---------- */
   const CACHE = new WeakMap();
   function cache(ctx) {
     let c = CACHE.get(ctx);
@@ -34700,10 +35930,11 @@ const ESCENARIO = (() => {
     return c;
   }
   const ONDAS = {
-    flauta: [0, 1, 0.16, 0.06, 0.025, 0.01],
+    flauta: [0, 1, 0.22, 0.07, 0.03, 0.012],
     organo: [0, 1, 0.55, 0.32, 0.28, 0.08, 0.14, 0, 0.1, 0, 0.04],
-    ocarina: [0, 1, 0.05, 0.04],
-    dron: [0, 1, 0.5, 0.33, 0.22, 0.14, 0.09, 0.05, 0.03]
+    ocarina: [0, 1, 0.08, 0.04],
+    dron: [0, 1, 0.6, 0.42, 0.3, 0.2, 0.12, 0.07, 0.04],
+    bajo: [0, 1, 0.55, 0.3, 0.18, 0.1, 0.05]      // armónicos 2–4 audibles en altavoces de móvil
   };
   function onda(ctx, k) {
     const c = cache(ctx);
@@ -34711,16 +35942,16 @@ const ESCENARIO = (() => {
     return c.ondas[k];
   }
   /* Timbres de cuerda pulsada: t60 = segundos hasta -60 dB, brillo de la excitación, posición de pulsación, s = filtro del lazo. */
-  const LAUD = { n: "laud", dur: 1.3, t60: 1.1, brillo: 0.55, pos: 0.17, s: 0.5 };
-  const LAUD_CORTO = { n: "laudc", dur: 0.7, t60: 0.55, brillo: 0.6, pos: 0.15, s: 0.5 };
-  const ARPA = { n: "arpa", dur: 1.6, t60: 1.9, brillo: 0.75, pos: 0.11, s: 0.58 };
+  const LAUD = { n: "laud", dur: 1.1, t60: 1.0, brillo: 0.36, pos: 0.17, s: 0.5 };
+  const LAUD_CORTO = { n: "laudc", dur: 0.6, t60: 0.5, brillo: 0.4, pos: 0.15, s: 0.5 };
+  const ARPA = { n: "arpa", dur: 1.4, t60: 1.7, brillo: 0.5, pos: 0.11, s: 0.58 };
   const ARPA_EF = { n: "arpae", dur: 1.0, t60: 1.0, brillo: 0.85, pos: 0.1, s: 0.6 };
-  const BAJO = { n: "bajo", dur: 1.0, t60: 0.9, brillo: 0.35, pos: 0.28, s: 0.5 };
-  const BAJO_CORTO = { n: "bajoc", dur: 0.45, t60: 0.35, brillo: 0.45, pos: 0.25, s: 0.5 };
+  const BAJO = { n: "bajo", dur: 0.9, t60: 0.85, brillo: 0.3, pos: 0.22, s: 0.5 };
+  const BAJO_CORTO = { n: "bajoc", dur: 0.45, t60: 0.35, brillo: 0.32, pos: 0.2, s: 0.5 };
   function ksBuffer(ctx, f, tb) {
     const c = cache(ctx), clave = tb.n + "|" + f.toFixed(2);
     let b = c.ks.get(clave);
-    if (b) return b;
+    if (b) { c.ks.delete(clave); c.ks.set(clave, b); return b; }   // LRU
     const sr = ctx.sampleRate, n = Math.floor(sr * tb.dur), out = new Float32Array(n);
     const P = sr / f;
     let L = Math.floor(P - (1 - tb.s)), d = P - (1 - tb.s) - L;
@@ -34754,27 +35985,127 @@ const ESCENARIO = (() => {
     }
     b = ctx.createBuffer(1, n, sr);
     b.getChannelData(0).set(out);
-    if (c.ks.size > 160) c.ks.delete(c.ks.keys().next().value);
+    if (c.ks.size > 72) c.ks.delete(c.ks.keys().next().value);   // ~12 MB como mucho
     c.ks.set(clave, b);
     return b;
   }
-  function reverb(ctx) {
+  /* Respuesta al impulso estéreo: reflexiones tempranas + cola de ruido que se oscurece al decaer. */
+  function sala(ctx) {
     const c = cache(ctx);
     if (c.rev) return c.rev;
-    const sr = ctx.sampleRate, n = Math.floor(sr * 1.8), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), r = prng(4242);
-    const pre = Math.floor(sr * 0.014);
-    let lp = 0;
-    for (let i = pre; i < n; i++) {
-      const x = (i - pre) / (n - pre), a = 0.55 - 0.45 * x;
-      lp += a * ((r() * 2 - 1) - lp);
-      d[i] = lp * Math.exp(-x * 5.5) * (1 - x);
+    const sr = ctx.sampleRate, n = Math.floor(sr * 2.3), b = ctx.createBuffer(2, n, sr), pre = Math.floor(sr * 0.016);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch), r = prng(4242 + ch * 77);
+      let lp = 0;
+      for (let i = pre; i < n; i++) {
+        const x = (i - pre) / (n - pre), a = 0.6 - 0.5 * x;
+        lp += a * ((r() * 2 - 1) - lp);
+        d[i] = lp * Math.exp(-x * 6.2) * (1 - x * x);
+      }
+      [[0.009, 0.5], [0.021, -0.38], [0.034, 0.3], [0.047, -0.22]].forEach(([dt, a], j) => {
+        const i = pre + Math.floor(sr * (dt + (ch ? 0.0037 * (j + 1) : 0)));
+        if (i < n) d[i] += a * 0.25;
+      });
+      let e = 0;
+      for (let i = 0; i < n; i++) e += d[i] * d[i];
+      const k = 1 / Math.sqrt(e);
+      for (let i = 0; i < n; i++) d[i] *= k;
     }
-    let e = 0;
-    for (let i = 0; i < n; i++) e += d[i] * d[i];
-    const k = 1 / Math.sqrt(e);    // energía unidad: la ganancia del envío es la de la cola
-    for (let i = 0; i < n; i++) d[i] *= k;
     c.rev = b;
     return b;
+  }
+
+  /* ---------- Cadena maestra (una por contexto) ----------
+     bus música ─┐
+     bus efectos ┼─ entrada ─ HPF 38 Hz ─ estante grave -3 dB ─ presencia +2.5 dB (2 kHz) ─ estante agudo -3 dB (8.5 kHz)
+     envío ─ HPF 260 ─ convolución ┘          ─ compresor suave ─ ganancia ─ limitador ─ saturación suave (techo -1 dBFS) ─ altavoz */
+  const MAESTROS = new WeakMap();
+  function maestroDe(ctx) {
+    let M = MAESTROS.get(ctx);
+    if (M) return M;
+    const bq = (tipo, f, q, g) => { const x = ctx.createBiquadFilter(); x.type = tipo; x.frequency.value = f; if (q !== undefined) x.Q.value = q; if (g !== undefined) x.gain.value = g; return x; };
+    const entrada = ctx.createGain(), musica = ctx.createGain(), efectos = ctx.createGain(), envio = ctx.createGain();
+    musica.gain.value = 1; efectos.gain.value = 2.4; entrada.gain.value = 1; envio.gain.value = 1;
+    /* Los efectos pasan por un recortador suave propio (-5 dBFS): sus chasquidos de 1–2 ms no hacen bombear al limitador. */
+    const recorte = ctx.createWaveShaper(), cr = new Float32Array(1024), PICO_EF = 0.56;
+    for (let i = 0; i < 1024; i++) { const x = (i / 1023) * 2 - 1; cr[i] = (PICO_EF * Math.tanh((2 * x) / PICO_EF)) / 2; }
+    recorte.curve = cr; recorte.oversample = "2x";
+    const efPre = ctx.createGain(), efPost = ctx.createGain();
+    efPre.gain.value = 0.5; efPost.gain.value = 2;
+    musica.connect(entrada); efectos.connect(efPre); efPre.connect(recorte); recorte.connect(efPost); efPost.connect(entrada);
+    const hpR = bq("highpass", 260, 0.6), conv = ctx.createConvolver(), ret = ctx.createGain();
+    conv.normalize = false; conv.buffer = sala(ctx); ret.gain.value = 0.55;
+    envio.connect(hpR); hpR.connect(conv); conv.connect(ret); ret.connect(entrada);
+    const hp = bq("highpass", 45, 0.7), grave = bq("lowshelf", 120, undefined, -4), medio = bq("peaking", 2000, 0.8, 2.5), agudo = bq("highshelf", 8500, undefined, -3);
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -24; comp.knee.value = 12; comp.ratio.value = 2; comp.attack.value = 0.012; comp.release.value = 0.3;
+    const empuje = ctx.createGain(); empuje.gain.value = 1.6;
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 1; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.09;
+    /* Saturación tanh: lineal por debajo de -8 dB, nunca supera -1 dBFS. La entrada se escala ×0.5 para cubrir ±2. */
+    const pre = ctx.createGain(), sat = ctx.createWaveShaper(), TECHO = 0.89, N = 2048, cur = new Float32Array(N);
+    pre.gain.value = 0.5;
+    for (let i = 0; i < N; i++) { const x = (i / (N - 1)) * 2 - 1; cur[i] = TECHO * Math.tanh((2 * x) / TECHO); }
+    sat.curve = cur; sat.oversample = "2x";
+    if (RAIZ.SONIDO_MED_CRUDO) entrada.connect(ctx.destination); else
+    entrada.connect(hp); hp.connect(grave); grave.connect(medio); medio.connect(agudo); agudo.connect(comp);
+    comp.connect(empuje); empuje.connect(lim); lim.connect(pre); pre.connect(sat); sat.connect(ctx.destination);
+    M = { entrada, musica, efectos, envio, comp, lim, musicas: new Set(), vivos: [], desbloqueado: false };
+    MAESTROS.set(ctx, M);
+    return M;
+  }
+  function maestro(ctx) { return maestroDe(ctx).entrada; }
+  function bus(ctx, k) { const M = maestroDe(ctx); return k === "efectos" ? M.efectos : M.musica; }
+  function volumen(ctx, k, v) { rampa(bus(ctx, k).gain, ctx.currentTime, Math.max(0, Math.min(1.5, +v || 0)), 0.08); }
+  /* Baja la música un momento para que se oiga un efecto grande. */
+  function agachar(ctx, cuanto, dur) {
+    const M = maestroDe(ctx), t = ctx.currentTime;
+    M.musicas.forEach(m => m._agachar(t, cuanto, dur));
+  }
+
+  /* ---------- Desbloqueo de audio en móviles ---------- */
+  let audioMudo = null;
+  function wavMudo() {
+    const sr = 8000, n = 2000, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+    return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  }
+  const esIOS = () => typeof navigator !== "undefined" && (/iP(hone|ad|od)/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+  function desbloquear(ctx) {
+    if (!ctx || ctx.state === "closed") return;
+    try {   // Safari 16.4+/17: categoría "playback" → suena aunque el interruptor de silencio esté activado
+      if (typeof navigator !== "undefined" && navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
+    } catch (e) {}
+    if (ctx.state !== "running") { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    const M = maestroDe(ctx);
+    if (!M.desbloqueado) {
+      M.desbloqueado = true;
+      try {
+        const s = ctx.createBufferSource();
+        s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); s.connect(ctx.destination); s.start(0); soltar(s);
+      } catch (e) {}
+      /* iOS antiguo sin audioSession: un <audio> mudo en bucle pasa la página a "reproducción" e ignora el interruptor. */
+      if (esIOS() && !(navigator.audioSession) && typeof Audio !== "undefined" && !audioMudo) {
+        try {
+          audioMudo = new Audio(wavMudo());
+          audioMudo.loop = true; audioMudo.setAttribute("playsinline", ""); audioMudo.preload = "auto";
+        } catch (e) { audioMudo = null; }
+      }
+    }
+    if (audioMudo && audioMudo.paused && (typeof document === "undefined" || !document.hidden)) { try { const p = audioMudo.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  }
+  let autoInstalado = false;
+  function autoDesbloqueo(obtener) {
+    if (autoInstalado || typeof document === "undefined") return;
+    autoInstalado = true;
+    const al = () => { let c = null; try { c = obtener(); } catch (e) {} if (c) desbloquear(c); };
+    ["touchend", "pointerup", "click", "keydown"].forEach(ev => document.addEventListener(ev, al, { capture: true, passive: true }));
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { if (audioMudo) try { audioMudo.pause(); } catch (e) {} return; }
+      al();
+    });
   }
 
   /* ---------- Piezas básicas (devuelven el nº de fuentes que suenan) ---------- */
@@ -34836,27 +36167,53 @@ const ESCENARIO = (() => {
     }
     return n;
   }
+  /* Metal (trompa/cuerno): dos sierras desafinadas con filtro que se abre al soplar y se cierra al sostener. */
   function trompa(ctx, dest, t, f, dur, v) {
     dur = Math.max(dur, 0.1);
-    const lp = { q: 1.4, fs: [[0, f * 1.3], [0.05, Math.min(f * 7, 9000)], [Math.max(0.06, dur * 0.7), f * 3.2]] };
-    const fs = [[0, f * 0.97], [0.04, f]];
-    osc(ctx, dest, t, { tipo: "sawtooth", fs, dur, v, a: 0.025, rel: Math.min(0.12, dur * 0.4), lp });
-    osc(ctx, dest, t, { tipo: "sawtooth", fs: fs.map(([a, b]) => [a, b * 1.0035]), dur, v: v * 0.7, a: 0.03, rel: Math.min(0.12, dur * 0.4), lp });
+    const lp = { q: 1.1, fs: [[0, f * 1.2], [0.06, Math.min(f * 5, 4200)], [Math.max(0.08, dur * 0.7), Math.min(f * 2.6, 2600)]] };
+    const fs = [[0, f * 0.97], [0.045, f]], rel = Math.min(0.14, dur * 0.4);
+    osc(ctx, dest, t, { tipo: "sawtooth", fs, dur, v, a: 0.03, rel, lp });
+    osc(ctx, dest, t, { tipo: "sawtooth", fs: fs.map(([a, b]) => [a, b * 1.004]), dur, v: v * 0.7, a: 0.035, rel, lp });
     return 2;
   }
-  function bombo(ctx, dest, t, f, v, dec) {
-    osc(ctx, dest, t, { f: f * 2.2, f2: f, tf: 0.05, dur: dec, v, a: 0.002 });
-    ruido(ctx, dest, t, { dur: Math.min(0.09, dec), v: v * 0.45, tipo: "lowpass", f: f * 7, q: 0.7 });
-    return 2;
+  /* Cuerdas frotadas: pares de sierras desafinadas por un único pasa-bajos, ataque lento. */
+  function cuerdas(ctx, dest, t, ms, v, dur, o = {}) {
+    const at = o.a || 0.35, rel = o.rel || 0.5, corte = o.corte || 1900, total = dur + rel;
+    const fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    fl.type = "lowpass"; fl.Q.value = 0.5;
+    fl.frequency.setValueAtTime(corte * 0.45, t); fl.frequency.linearRampToValueAtTime(corte, t + at + 0.15);
+    sostenida(g.gain, t, at, v / Math.sqrt(ms.length), total, rel);
+    fl.connect(g); conectar(g, dest);
+    let ult = null;
+    ms.forEach((m, i) => [-8, 8].forEach(det => {
+      const s = ctx.createOscillator();
+      s.type = "sawtooth"; s.frequency.value = hz(m); s.detune.value = det + (i % 2 ? 2 : -2);
+      s.connect(fl); s.start(t); s.stop(t + total + 0.03);
+      if (ult) soltar(s); ult = s;
+    }));
+    if (ult) soltar(ult, fl, g);
+    return ms.length * 2;
   }
+  /* Tambor de marco / bombo: cuerpo con caída de tono + armónico (audible en móvil) + golpe de piel. */
+  function marco(ctx, dest, t, f, v, dec) {
+    osc(ctx, dest, t, { f: f * 1.7, f2: f, tf: 0.035, dur: dec, v: v * 0.8, a: 0.0015 });
+    osc(ctx, dest, t, { tipo: "triangle", f: f * 2.6, f2: f * 2.05, tf: 0.03, dur: dec * 0.5, v: v * 0.45, a: 0.001 });
+    ruido(ctx, dest, t, { dur: 0.045, v: v * 0.35, tipo: "bandpass", f: 1100, f2: 480, q: 0.9 });
+    return 3;
+  }
+  function bombo(ctx, dest, t, f, v, dec) { return marco(ctx, dest, t, f, v, dec); }
   function tabor(ctx, dest, t, v) {
     ruido(ctx, dest, t, { dur: 0.13, v, tipo: "bandpass", f: 1900, q: 0.8 });
-    osc(ctx, dest, t, { tipo: "triangle", f: 250, f2: 160, tf: 0.05, dur: 0.09, v: v * 0.8 });
+    osc(ctx, dest, t, { tipo: "triangle", f: 250, f2: 165, tf: 0.05, dur: 0.09, v: v * 0.8 });
     return 2;
   }
   function campana(ctx, dest, t, f, v, dur) {
     return parciales(ctx, dest, t, f, [0.5, 1, 1.19, 1.5, 2, 2.51, 3.01],
       [0.35, 1, 0.45, 0.3, 0.55, 0.2, 0.12], [dur, dur * 0.85, dur * 0.6, dur * 0.5, dur * 0.45, dur * 0.3, dur * 0.22], v);
+  }
+  /* Carillón (glockenspiel): pocas parciales, brillo limpio. */
+  function campanita(ctx, dest, t, f, v, dur) {
+    return parciales(ctx, dest, t, f, [1, 2.76, 5.4], [1, 0.22, 0.06], [dur, dur * 0.35, dur * 0.15], v, 0, 0.001);
   }
   function moneda(ctx, dest, t, esc, v) {
     ruido(ctx, dest, t, { dur: 0.012, v: v * 0.5, tipo: "bandpass", f: 6500, q: 1.5 });
@@ -34889,18 +36246,21 @@ const ESCENARIO = (() => {
         osc(ctx, d, t + dt, { tipo: "triangle", f, dur: 0.05, v: 0.32 * v });
         osc(ctx, d, t + dt, { f: f * 2.35, dur: 0.03, v: 0.12 * v });
       });
+      ruido(ctx, d, t, { dur: 0.06, v: 0.18, tipo: "bandpass", f: 420, q: 1.2 });   // cuerpo de la mesa
     },
     golpe(ctx, d, t) {
       ruido(ctx, d, t, { dur: 0.08, a: 0.055, v: 0.14, tipo: "bandpass", f: 900, f2: 3500, q: 1.2 });
       const ti = t + 0.06;
-      osc(ctx, d, ti, { f: 150, f2: 55, tf: 0.12, dur: 0.2, v: 0.6 });
+      osc(ctx, d, ti, { f: 150, f2: 55, tf: 0.12, dur: 0.2, v: 0.55 });
+      osc(ctx, d, ti, { tipo: "triangle", f: 300, f2: 130, tf: 0.07, dur: 0.12, v: 0.35 });   // cuerpo audible en móvil
       ruido(ctx, d, ti, { dur: 0.13, v: 0.5, tipo: "lowpass", f: 1400, f2: 300, q: 0.7 });
-      ruido(ctx, d, ti, { dur: 0.035, v: 0.35, tipo: "bandpass", f: 3200, q: 1 });
+      ruido(ctx, d, ti, { dur: 0.035, v: 0.4, tipo: "bandpass", f: 3200, q: 1 });
       parciales(ctx, d, ti, 1250, [1, 1.62, 2.33, 3.1], [1, 0.6, 0.4, 0.25], [0.3, 0.22, 0.15, 0.1], 0.08, 0.004);
     },
     herido(ctx, d, t) {
-      osc(ctx, d, t, { f: 110, f2: 42, tf: 0.15, dur: 0.24, v: 0.65 });
-      ruido(ctx, d, t, { dur: 0.16, v: 0.5, tipo: "lowpass", f: 600, f2: 150, q: 0.7 });
+      osc(ctx, d, t, { f: 110, f2: 42, tf: 0.15, dur: 0.24, v: 0.55 });
+      osc(ctx, d, t, { tipo: "triangle", f: 240, f2: 110, tf: 0.1, dur: 0.14, v: 0.3 });
+      ruido(ctx, d, t, { dur: 0.16, v: 0.5, tipo: "lowpass", f: 700, f2: 160, q: 0.7 });
       voz(ctx, d, t + 0.05, { fs: [[0, 128], [0.07, 138], [0.42, 88]], dur: 0.46, a: 0.05, v: 0.55,
         formantes: [[450, 7, 1], [820, 8, 0.6], [2600, 10, 0.12]] });
     },
@@ -34921,12 +36281,13 @@ const ESCENARIO = (() => {
     fallo(ctx, d, t) {
       ruido(ctx, d, t, { dur: 0.34, a: 0.12, v: 0.4, tipo: "bandpass", fs: [[0, 350], [0.12, 1800], [0.32, 650]], q: 2.2 });
       ruido(ctx, d, t, { dur: 0.3, a: 0.11, v: 0.12, tipo: "bandpass", fs: [[0, 1100], [0.12, 2600], [0.28, 1400]], q: 9 });
+      osc(ctx, d, t + 0.05, { tipo: "triangle", f: hz(62), f2: hz(55), tf: 0.3, dur: 0.32, v: 0.12, a: 0.02 });
     },
     victoria(ctx, d, t) {
       [[0, 67, 0.11, 0.3], [0.13, 67, 0.08, 0.24], [0.22, 72, 0.11, 0.28], [0.35, 76, 0.11, 0.28], [0.5, 79, 0.72, 0.32], [0.5, 72, 0.72, 0.2]]
         .forEach(([dt, m, du, v]) => trompa(ctx, d, t + dt, hz(m), du, v));
       [48, 55, 60, 64, 67].forEach((m, i) => cuerda(ctx, d, t + 0.5 + i * 0.016, hz(m), 0.2, LAUD, 0.9));
-      bombo(ctx, d, t, 90, 0.35, 0.25); bombo(ctx, d, t + 0.5, 80, 0.45, 0.4);
+      marco(ctx, d, t, 90, 0.35, 0.25); marco(ctx, d, t + 0.5, 80, 0.45, 0.4);
     },
     nivel(ctx, d, t) {
       [60, 64, 67, 72, 76, 79, 84, 88].forEach((m, i) => cuerda(ctx, d, t + i * 0.05, hz(m), 0.32, ARPA_EF, 1.0));
@@ -34949,6 +36310,7 @@ const ESCENARIO = (() => {
     bien(ctx, d, t) {
       tabor(ctx, d, t, 0.6);
       ruido(ctx, d, t, { dur: 0.05, v: 0.18, tipo: "highpass", f: 5000, q: 0.7 });
+      osc(ctx, d, t, { tipo: "triangle", f: hz(79), dur: 0.16, v: 0.12 });
     },
     clic(ctx, d, t) {
       ruido(ctx, d, t, { dur: 0.06, a: 0.02, v: 0.3, tipo: "bandpass", f: 2400, f2: 4800, q: 0.9 });
@@ -34964,14 +36326,14 @@ const ESCENARIO = (() => {
       [0, 0.3, 0.6].forEach((dt, i) => {
         const tt = t + dt, v = [0.9, 1, 0.85][i];
         ruido(ctx, d, tt, { dur: 0.09, v: 0.5 * v, tipo: "lowpass", f: 750, f2: 250, q: 0.8 });
-        osc(ctx, d, tt, { f: 95, f2: 50, dur: 0.07, v: 0.4 * v });
-        ruido(ctx, d, tt + 0.012, { dur: 0.06, a: 0.005, v: 0.12 * v, tipo: "bandpass", f: 2200 + azar() * 600, q: 1.5 });
-        ruido(ctx, d, tt + 0.055, { dur: 0.05, v: 0.3 * v, tipo: "lowpass", f: 550, q: 0.7 });
+        osc(ctx, d, tt, { f: 160, f2: 80, dur: 0.07, v: 0.35 * v });
+        ruido(ctx, d, tt + 0.012, { dur: 0.06, a: 0.005, v: 0.14 * v, tipo: "bandpass", f: 2200 + azar() * 600, q: 1.5 });
+        ruido(ctx, d, tt + 0.055, { dur: 0.05, v: 0.3 * v, tipo: "bandpass", f: 450, q: 1 });
       });
     },
     fuego(ctx, d, t) {
       ruido(ctx, d, t, { dur: 1.05, a: 0.2, v: 0.45, tipo: "lowpass", fs: [[0, 250], [0.25, 2600], [1.0, 450]], q: 1.2 });
-      ruido(ctx, d, t, { dur: 1.0, a: 0.25, v: 0.35, tipo: "lowpass", f: 170, q: 0.7 });
+      ruido(ctx, d, t, { dur: 1.0, a: 0.25, v: 0.3, tipo: "bandpass", f: 260, q: 0.8 });
       for (let i = 0; i < 10; i++) ruido(ctx, d, t + 0.05 + azar() * 0.85, { dur: 0.014, v: 0.12 + azar() * 0.16, tipo: "highpass", f: 3000, q: 0.7 });
     },
     hielo(ctx, d, t) {
@@ -34985,7 +36347,8 @@ const ESCENARIO = (() => {
       parciales(ctx, d, t + 0.38, 2093, [1, 1.51, 2.2, 2.95], [1, 0.6, 0.4, 0.25], [0.75, 0.55, 0.4, 0.3], 0.07);
     },
     critico(ctx, d, t) {
-      osc(ctx, d, t, { f: 120, f2: 38, tf: 0.25, dur: 0.42, v: 0.7 });
+      osc(ctx, d, t, { f: 120, f2: 38, tf: 0.25, dur: 0.42, v: 0.6 });
+      osc(ctx, d, t, { tipo: "triangle", f: 260, f2: 90, tf: 0.12, dur: 0.2, v: 0.35 });
       ruido(ctx, d, t, { dur: 0.08, v: 0.5, tipo: "bandpass", f: 1800, q: 0.7 });
       ruido(ctx, d, t, { dur: 0.22, v: 0.35, tipo: "lowpass", f: 900, f2: 200, q: 0.7 });
       parciales(ctx, d, t, 330, [1, 1.34, 1.87, 2.41, 2.93, 3.6, 4.4], [1, 0.8, 0.7, 0.55, 0.45, 0.3, 0.2],
@@ -35011,291 +36374,531 @@ const ESCENARIO = (() => {
         g.connect(fl); fl.connect(ga); ga.connect(sal); nodos.push(fl, ga);
       });
       sal.gain.value = 0.9; sal.connect(d);
-      s.start(t); s.stop(t + 1.03); lfo.start(t); lfo.stop(t + 1.03); soltar(s, ...nodos);
-      osc(ctx, d, t + 1.0, { f: 80, f2: 45, dur: 0.22, v: 0.5 });
+      s.start(t); s.stop(t + 1.03); lfo.start(t); lfo.stop(t + 1.03); soltar(s, ...nodos); soltar(lfo);
+      marco(ctx, d, t + 1.0, 70, 0.5, 0.25);
       ruido(ctx, d, t + 1.0, { dur: 0.16, v: 0.4, tipo: "lowpass", f: 450, q: 0.7 });
+    },
+    /* --- nuevos --- */
+    seleccion(ctx, d, t) {
+      osc(ctx, d, t, { tipo: "triangle", f: hz(84), dur: 0.07, v: 0.32 });
+      osc(ctx, d, t + 0.045, { tipo: "triangle", f: hz(91), dur: 0.12, v: 0.28 });
+      osc(ctx, d, t + 0.045, { f: hz(103), dur: 0.06, v: 0.05 });
+      ruido(ctx, d, t, { dur: 0.015, v: 0.08, tipo: "highpass", f: 6000, q: 0.7 });
+    },
+    zoom(ctx, d, t) {
+      ruido(ctx, d, t, { dur: 0.58, a: 0.4, rel: 0.14, v: 0.42, tipo: "bandpass", fs: [[0, 260], [0.42, 2600], [0.58, 1300]], q: 1.4 });
+      ruido(ctx, d, t + 0.1, { dur: 0.48, a: 0.33, rel: 0.12, v: 0.14, tipo: "highpass", fs: [[0, 2500], [0.38, 7500], [0.48, 5000]], q: 0.7 });
+      osc(ctx, d, t, { tipo: "triangle", f: 110, f2: 330, tf: 0.45, dur: 0.5, a: 0.35, rel: 0.08, v: 0.18 });
+      marco(ctx, d, t + 0.46, 70, 0.55, 0.4);
+    },
+    encuentro(ctx, d, t) {
+      /* Remolino: pares de notas que bajan por semitonos, cada vez más rápido, y golpe orquestal en la menor. */
+      const seq = [76, 75, 74, 73, 72, 71, 70, 69, 68, 67, 66, 65, 64, 63, 62, 61];
+      let tt = t;
+      seq.forEach((m, i) => {
+        const f = hz(m + (i % 2 ? 0 : 12) - 12);
+        osc(ctx, d, tt, { tipo: "sawtooth", f, dur: 0.085, v: 0.13, a: 0.003, lp: { f: Math.min(f * 4, 4000), q: 0.8 } });
+        tt += 0.048 - i * 0.0012;
+      });
+      ruido(ctx, d, t, { dur: tt - t + 0.05, a: tt - t, rel: 0.04, v: 0.16, tipo: "bandpass", fs: [[0, 400], [tt - t, 4000]], q: 1.2 });
+      const h = tt + 0.02;
+      [57, 60, 64, 69].forEach((m, i) => trompa(ctx, d, h, hz(m), 0.85, 0.15 - i * 0.015));
+      cuerdas(ctx, d, h, [45, 52, 57, 64, 72], 0.2, 0.7, { a: 0.01, rel: 0.4, corte: 3200 });
+      marco(ctx, d, h, 55, 0.7, 0.7); marco(ctx, d, h, 110, 0.3, 0.3);
+      ruido(ctx, d, h, { dur: 1.1, v: 0.12, tipo: "highpass", f: 4500, q: 0.5 });
+    },
+    compra(ctx, d, t) {
+      ruido(ctx, d, t, { dur: 0.03, v: 0.45, tipo: "bandpass", f: 2300, q: 2 });           // teclas
+      ruido(ctx, d, t + 0.06, { dur: 0.04, v: 0.4, tipo: "bandpass", f: 1500, q: 2 });     // cajón
+      osc(ctx, d, t + 0.06, { tipo: "triangle", f: 220, f2: 110, dur: 0.08, v: 0.3 });
+      parciales(ctx, d, t + 0.11, 2093, [1, 2, 2.76, 4.07], [1, 0.45, 0.3, 0.12], [0.9, 0.6, 0.4, 0.25], 0.15, 0.003);   // ¡cling!
+      parciales(ctx, d, t + 0.17, 2637, [1, 2, 2.76, 4.07], [1, 0.45, 0.3, 0.12], [0.8, 0.5, 0.35, 0.2], 0.11, 0.003);
+      for (let i = 0; i < 4; i++) moneda(ctx, d, t + 0.25 + i * 0.06 + azar() * 0.02, 0.9 + azar() * 0.3, 0.08 * (1 - i * 0.15));
+    },
+    subida(ctx, d, t) {
+      [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => cuerda(ctx, d, t + i * 0.055, hz(m), 0.3, ARPA_EF, 0.9));
+      const tt = t + 0.42;
+      [[48, 0.13], [72, 0.2], [76, 0.16], [79, 0.16]].forEach(([m, v]) => trompa(ctx, d, tt, hz(m), 0.75, v));
+      campanita(ctx, d, tt, hz(96), 0.1, 0.9); campanita(ctx, d, tt + 0.12, hz(91), 0.07, 0.7);
+      ruido(ctx, d, tt, { dur: 0.6, a: 0.05, v: 0.05, tipo: "highpass", f: 7000, q: 0.5 });
+      marco(ctx, d, tt, 85, 0.35, 0.3);
     }
   };
   /* Ganancia de cada efecto para que suenen parejos (calibrado midiendo el RMS de su tramo más fuerte). */
   const NIVEL = {
-    dado: 1.54, golpe: 0.43, herido: 0.389, magia: 0.951, cura: 0.573, fallo: 1.82, victoria: 0.235, nivel: 0.775, botin: 0.991, derrota: 0.788, perfecto: 0.768, bien: 0.906, clic: 1.82, bloqueo: 0.486, pasos: 1.05, fuego: 0.775, hielo: 1.17, critico: 0.262, moneda: 0.929, puerta: 0.533
+    dado: 1.54, golpe: 0.43, herido: 0.62, magia: 0.951, cura: 0.573, fallo: 1.82, victoria: 0.235, nivel: 0.775, botin: 0.991, derrota: 0.788, perfecto: 0.768, bien: 1.36, clic: 1.82, bloqueo: 0.68, pasos: 1.05, fuego: 0.775, hielo: 1.17, critico: 0.42, moneda: 0.929, puerta: 0.533,
+    seleccion: 0.9, zoom: 0.52, encuentro: 0.32, compra: 0.63, subida: 0.43
   };
-  const VOL_EFECTOS = 1;
+  /* Duración aproximada (para liberar el bus), envío a la reverberación y si baja la música. */
+  const DUR = { victoria: 1.6, derrota: 1.7, cura: 1.4, puerta: 1.4, critico: 1.5, encuentro: 2.2, subida: 1.5, compra: 1.2, nivel: 1.4, hielo: 1.3, fuego: 1.2 };
+  const ENVIO = { clic: 0.04, seleccion: 0.06, dado: 0.06, pasos: 0.05, zoom: 0.1, golpe: 0.1, herido: 0.08, critico: 0.12, magia: 0.3, cura: 0.3, nivel: 0.25, subida: 0.25, perfecto: 0.28, victoria: 0.22, encuentro: 0.2, derrota: 0.25 };
+  const AGACHA = { encuentro: [0.35, 1.6], victoria: [0.45, 1.3], derrota: [0.45, 1.5], subida: [0.5, 1.2], nivel: [0.6, 1.0], critico: [0.65, 0.6] };
+  const VOL_EFECTOS = 1, MAX_EFECTOS = 10;
   function efecto(nombre, ctx, destino) {
     const f = EFECTOS[nombre];
     if (!f || !ctx || ctx.state === "closed") return;
-    const d = ctx.createGain();
+    const M = maestroDe(ctx), ahora = ctx.currentTime;
+    M.vivos = M.vivos.filter(x => x > ahora);
+    if (M.vivos.length >= MAX_EFECTOS && (nombre === "clic" || nombre === "seleccion" || nombre === "pasos" || nombre === "moneda" || nombre === "dado")) return;
+    if (!destino || destino === ctx.destination) destino = M.efectos;
+    const dur = DUR[nombre] || 1.1, d = ctx.createGain(), e = ctx.createGain();
     d.gain.value = (NIVEL[nombre] || 1) * VOL_EFECTOS;
-    d.connect(destino || ctx.destination);
-    f(ctx, d, ctx.currentTime + 0.005);
-    const fin = ctx.createConstantSource ? ctx.createConstantSource() : null;   // desconecta el bus del efecto al acabar
-    if (fin) { const z = ctx.createGain(); z.gain.value = 0; fin.connect(z); z.connect(d); fin.start(); fin.stop(ctx.currentTime + 1.6); soltar(fin, z, d); }
+    e.gain.value = ENVIO[nombre] === undefined ? 0.12 : ENVIO[nombre];
+    d.connect(destino); d.connect(e); e.connect(M.envio);
+    M.vivos.push(ahora + dur);
+    f(ctx, d, ahora + 0.01);
+    if (AGACHA[nombre]) agachar(ctx, AGACHA[nombre][0], AGACHA[nombre][1]);
+    const fin = ctx.createConstantSource ? ctx.createConstantSource() : ctx.createOscillator();   // desconecta el bus del efecto al acabar
+    const z = ctx.createGain(); z.gain.value = 0; fin.connect(z); z.connect(d);
+    fin.start(ahora); fin.stop(ahora + dur + 0.1); soltar(fin, z, d, e);
   }
 
-  /* ---------- Música ---------- */
-  const MODOS = {
-    mixo: [0, 2, 4, 5, 7, 9, 10], jonico: [0, 2, 4, 5, 7, 9, 11], dorico: [0, 2, 3, 5, 7, 9, 10], frigio: [0, 1, 3, 5, 7, 8, 10],
-    eolico: [0, 2, 3, 5, 7, 8, 10], armonico: [0, 2, 3, 5, 7, 8, 11], frigdom: [0, 1, 4, 5, 7, 8, 10], locrio: [0, 1, 3, 5, 6, 8, 10]
-  };
-  const RIT = {
-    r6: [[[0, 2], [2, 1], [3, 2], [5, 1]], [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1]], [[0, 1], [1, 1], [2, 1], [3, 3]],
-      [[0, 3], [3, 1], [4, 1], [5, 1]], [[0, 2], [2, 1], [3, 1], [4, 1], [5, 1]]],
-    c6: [[0, 2], [2, 1], [3, 3]],
-    lento: [[[0, 4], [4, 4], [8, 4], [12, 4]], [[0, 6], [6, 2], [8, 8]], [[0, 8], [8, 4], [12, 4]], [[0, 4], [4, 2], [6, 2], [8, 8]], [[0, 12], [12, 4]]],
-    clento: [[0, 4], [4, 4], [8, 8]],
-    rapido: [[[0, 2], [2, 2], [4, 2], [6, 2], [8, 2], [10, 2], [12, 2], [14, 2]], [[0, 3], [3, 1], [4, 2], [6, 2], [8, 3], [11, 1], [12, 4]],
-      [[0, 2], [2, 1], [3, 1], [4, 2], [6, 2], [8, 4], [12, 2], [14, 2]], [[0, 4], [4, 2], [6, 2], [8, 2], [10, 2], [12, 4]]],
-    crapido: [[0, 2], [2, 2], [4, 4], [8, 8]],
-    escaso: [[[0, 8]], [[4, 4], [8, 8]], [[0, 6], [6, 2], [8, 4]], [], [[0, 4], [8, 8]]],
-    cescaso: [[0, 16]]
-  };
-  const md7 = x => ((x % 7) + 7) % 7;
-  function grado(P, g) { return P.raiz + P.modo[md7(g)] + 12 * Math.floor(g / 7); }
-  /* Melodía de 8 compases con forma de frase (motivo, respuesta, motivo, cadencia) a partir de una semilla. */
-  function componer(P, semilla, prog) {
-    const r = prng(semilla), C = P.compas, fuerte = C / 2, lo = P.rango[0], hi = P.rango[1];
-    const pick = a => a[Math.floor(r() * a.length)];
-    const A = pick(P.ritmos), B = pick(P.ritmos), D = pick(P.ritmos);
-    const orden = [A, B, A, D, A, B, D, P.cadencia];
-    let g = Math.round((lo + hi) / 2);
-    const mel = [];
-    for (let b = 0; b < prog.length; b++) {
-      const ac = prog[b], rit = orden[b % 8];
-      if (b === 4 && prog[4] === prog[0]) {
-        mel.push(mel[0].slice());
-        mel[0].forEach(x => { if (x) g = x.g; });
-        continue;
-      }
-      const fila = new Array(C).fill(null);
-      rit.forEach(([o, d], i) => {
-        if (b === prog.length - 1 && i === rit.length - 1) {
-          g = Math.round(g / 7) * 7;
-          while (g > hi) g -= 7;
-          while (g < lo) g += 7;
-        } else if (o % fuerte === 0) {
-          const obj = g + Math.round((r() - 0.5) * 6), repetir = r() < 0.2;
-          let mejor = g, bd = 99;
-          for (let x = lo; x <= hi; x++) {
-            const k = md7(x - ac);
-            if ((k === 0 || k === 2 || k === 4) && (repetir || x !== g) && Math.abs(x - obj) < bd) { bd = Math.abs(x - obj); mejor = x; }
-          }
-          g = mejor;
-        } else {
-          let st = r() < 0.75 ? 1 : 2;
-          if (r() < 0.5) st = -st;
-          g += st;
-          if (g > hi || g < lo) g -= 2 * st;
-        }
-        fila[o] = { g, d };
-      });
-      mel.push(fila);
-    }
-    return mel;
+  /* ---------- Música: partituras escritas a mano ----------
+     Cada pista: bpm (negras), compas (corcheas por compás), orden de secciones, y por sección:
+       ac:  acordes por compás, separados por "|" (dos acordes en un compás = mitad y mitad)
+       mel: melodía en corcheas, "|" entre compases. "-" alarga, "." silencio, "a4/b4" = dos semicorcheas.
+     La rejilla interna va en semicorcheas. La contramelodía se deriva de los acordes (notas del acorde que se
+     mueven poco, preferentemente una 3.ª o 6.ª por debajo de la melodía). */
+  const PC = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+  function nota(s) {
+    const r = /^([a-g])(#|b)?(\d)$/.exec(s);
+    if (!r) throw new Error("nota mal escrita: " + s);
+    return 12 * (+r[3] + 1) + PC[r[1]] + (r[2] === "#" ? 1 : r[2] === "b" ? -1 : 0);
   }
-  /* Voicing de un acorde (grados ac, ac+2, ac+4) dentro de [lo, hi] en MIDI. */
-  function acorde(P, ac, lo, hi, n) {
+  const CALIDAD = { "": [0, 4, 7], m: [0, 3, 7], dim: [0, 3, 6], aug: [0, 4, 8], sus4: [0, 5, 7], sus2: [0, 2, 7], "7": [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11] };
+  const ACORDES = {};
+  function acordeDe(s) {
+    if (ACORDES[s]) return ACORDES[s];
+    const r = /^([A-G])(#|b)?(.*)$/.exec(s);
+    if (!r || !CALIDAD[r[3]]) throw new Error("acorde mal escrito: " + s);
+    const raiz = (PC[r[1].toLowerCase()] + (r[2] === "#" ? 1 : r[2] === "b" ? -1 : 0) + 12) % 12;
+    return (ACORDES[s] = { r: raiz, iv: CALIDAD[r[3]], pcs: CALIDAD[r[3]].map(i => (raiz + i) % 12), nombre: s });
+  }
+  /* Nota del acorde (grado i: 0 raíz, 1 tercera, 2 quinta, 3 séptima) en la octava más cercana por encima de lo. */
+  function enAcorde(ac, i, lo) {
+    const pc = (ac.r + ac.iv[i % ac.iv.length]) % 12;
+    let m = lo + ((pc - lo) % 12 + 12) % 12;
+    return m + 12 * Math.floor(i / ac.iv.length);
+  }
+  /* Disposición cerrada del acorde con la nota más grave ≥ lo (y sin pasar de hi). */
+  function disposicion(ac, lo, hi, n) {
     const out = [];
-    for (let i = 0; i < (n || 3); i++) {
-      let m = grado(P, ac + 2 * i);
-      while (m > hi) m -= 12;
-      while (m < lo) m += 12;
+    for (let i = 0; i < (n || ac.iv.length); i++) {
+      let m = enAcorde(ac, i % ac.iv.length, lo);
+      while (out.length && m <= out[out.length - 1]) m += 12;
+      while (hi && m > hi) m -= 12;
       out.push(m);
     }
     return out.sort((a, b) => a - b);
   }
+  function compilar(P) {
+    if (P._c) return P._c;
+    const SB = P.compas * 2, secs = {};
+    P.orden.forEach(nombre => {
+      if (secs[nombre]) return;
+      const S = P[nombre], barrasAc = S.ac.split("|").map(x => x.trim().split(/\s+/).map(acordeDe)), nb = barrasAc.length;
+      const acs = [];
+      for (let b = 0; b < nb; b++) for (let s = 0; s < SB; s++) acs.push(barrasAc[b][Math.floor(s * barrasAc[b].length / SB)]);
+      const rej = [];
+      const barras = S.mel.split("|").map(b => b.trim().split(/\s+/));
+      if (barras.length !== nb) throw new Error(`${nombre}: ${barras.length} compases de melodía y ${nb} de acordes`);
+      barras.forEach((tk, bi) => {
+        if (tk.length !== P.compas) throw new Error(`${nombre} compás ${bi + 1}: ${tk.length} corcheas`);
+        tk.forEach(x => {
+          const partes = x.includes("/") ? x.split("/") : [x, x === "." ? "." : "-"];
+          partes.forEach(p => rej.push(p === "-" ? "-" : p === "." ? "." : nota(p)));
+        });
+      });
+      const mel = new Array(rej.length).fill(null), suena = new Array(rej.length).fill(null);
+      let cur = null;
+      rej.forEach((g, i) => {
+        if (typeof g === "number") { cur = { m: g, d: 1 }; mel[i] = cur; }
+        else if (g === "-") { if (cur) cur.d++; }
+        else cur = null;
+        suena[i] = cur ? cur.m : null;
+      });
+      /* Contramelodía */
+      const lo = P.contra[0], hi = P.contra[1], medio = SB / 2, con = new Array(rej.length).fill(null);
+      let prev = Math.round((lo + hi) / 2);
+      for (let i = 0; i < rej.length; i += medio) {
+        const ac = acs[i], mm = suena[i] === null ? suena[Math.min(rej.length - 1, i + 2)] : suena[i];
+        let mejor = prev, pm = 1e9;
+        for (let x = lo; x <= hi; x++) {
+          if (ac.pcs.indexOf(x % 12) < 0) continue;
+          let p = Math.abs(x - prev);
+          if (mm !== null) {
+            const dv = mm - x, k = ((dv % 12) + 12) % 12;
+            if (dv > 0 && (k === 3 || k === 4 || k === 8 || k === 9)) p -= 2.5;
+            if (k === 0) p += 5;
+            if (Math.abs(dv) < 3) p += 6;
+          }
+          if (x === prev) p += 1.2;   // que se mueva algo
+          if (p < pm) { pm = p; mejor = x; }
+        }
+        con[i] = { m: mejor, d: medio };
+        prev = mejor;
+      }
+      secs[nombre] = { nb, acs, mel, con };
+    });
+    return (P._c = secs);
+  }
+
+  /* Ayudas para los arreglos */
+  const raizEn = (ac, lo) => enAcorde(ac, 0, lo);
 
   const PISTAS = {
+    /* Taberna: giga irlandesa en 6/8, re mayor con giro mixolidio (do natural) en la segunda parte. */
     taberna: {
-      compas: 6, paso: 0.165, raiz: 50, modo: MODOS.mixo, semilla: 31,
-      prog: [0, 0, 6, 0, 0, 3, 4, 0], progB: [3, 3, 0, 0, 6, 6, 4, 0], ritmos: RIT.r6, cadencia: RIT.c6, rango: [7, 15],
+      bpm: 168, compas: 6, orden: ["A", "B"], contra: [57, 69], nivel: 1,
+      A: { ac: "D | G | D | A | D | G | A | D",
+        mel: "d5 - a4 f#4 a4 d5 | e5 - d5 b4 - g4 | f#4 - a4 d5 - f#5 | e5 - c#5 a4 - - | d5 - a4 f#4 a4 d5 | g5 - f#5 e5 d5 b4 | a4 - b4 c#5 - e5 | d5 - a4 d5 - ." },
+      B: { ac: "D | C | D | G | D | C | A | D",
+        mel: "f#5 - e5 d5 - a4 | e5 - d5 c5 - g4 | f#5 - e5 d5 - f#5 | g5 - d5 b4 - d5 | a5 - f#5 d5 - f#5 | g5 - e5 c5 - e5 | e5 - d5 c#5 - a4 | d5 - - - . ." },
       toca(m, e) {
-        const { t, s, ac, P } = e;
-        if (e.nota) m.laud(t, grado(P, e.nota.g), 0.4, e.nota.d * e.paso + 0.45, { prio: 2 });
-        if (s === 0) m.laud(t, grado(P, ac) - 12, 0.34, 0.9, { tb: BAJO, prio: 2 });
-        if (s === 3) m.rasgueo(t, acorde(P, ac, 52, 64), 0.15, 0.55);
-        if (s === 5 && e.b % 2) m.rasgueo(t, acorde(P, ac, 52, 64), 0.08, 0.3);
-        m.pandereta(t, s === 0 ? 0.18 : s === 3 ? 0.14 : 0.06);
-        if (s === 0) m.tambor(t, 70, 0.2, 0.25);
-        if (s === 3 && e.b % 4 === 3) m.tambor(t, 85, 0.18, 0.18);
-      }
-    },
-    0: {   // bosque: flauta y arpa, dórico
-      compas: 16, paso: 0.17, raiz: 52, modo: MODOS.dorico, semilla: 7,
-      prog: [0, 3, 0, 6, 2, 3, 6, 0], progB: [5, 6, 0, 0, 3, 3, 6, 0], ritmos: RIT.lento, cadencia: RIT.clento, rango: [10, 18],
-      toca(m, e) {
-        const { t, s, ac, P } = e;
-        if (e.nota) m.flauta(t, grado(P, e.nota.g), 0.26, e.nota.d * e.paso, { prio: 2 });
-        if (s % 2 === 0) {
-          const pat = [0, 2, 4, 7, 9, 7, 4, 2];
-          m.laud(t, grado(P, ac + pat[s / 2]), 0.14, 1.2, { tb: ARPA, envio: "Rb" });
+        const { t, s, ac, paso } = e, v = e.vuelta % 2;
+        if (e.mel) {
+          if (v === 0) m.laud(t, e.mel.m, 0.4, e.mel.d + 0.35, { prio: 2 });
+          else { m.flauta(t, e.mel.m, 0.2, e.mel.d, { prio: 2 }); m.laud(t, e.mel.m - 12, 0.16, e.mel.d + 0.2, { pan: "L" }); }
         }
-        if (s === 0) m.laud(t, grado(P, ac) - 12, 0.2, 1.4, { tb: ARPA, prio: 2 });
-        if (s === 6 && hash(P.semilla * 31 + e.b, 5) < 0.3) m.pajaro(t, 0.05);
+        if (e.con && v === 1) m.arpa(t, e.con.m, 0.13, e.con.d * 1 + 0.3, { pan: "R" });
+        const r = raizEn(ac, 38);
+        if (s === 0) m.bajo(t, r, 0.42, paso * 6);
+        if (s === 6) m.bajo(t, r + 7, 0.34, paso * 6);
+        if (s === 2 || s === 4 || s === 8 || s === 10) m.rasgueo(t, disposicion(ac, 55, 69), s % 6 === 2 ? 0.12 : 0.09, paso * 2.4, { pan: "L" });
+        if (s === 0) m.marco(t, 95, 0.5, 0.3); else if (s === 6) m.marco(t, 100, 0.34, 0.25);
+        else if ((s === 4 || s === 10) && v) m.marco(t, 120, 0.12, 0.12);
+        if (e.fin && e.sec === "B" && s >= 6 && s % 2 === 0) m.marco(t, 120, 0.2, 0.12);
+        if (s % 2 === 0) m.pandereta(t, s % 6 === 0 ? 0.13 : 0.06);
       }
     },
-    1: {   // mazmorra: dron, gotas, campana lejana, frigio
-      compas: 16, paso: 0.24, raiz: 45, modo: MODOS.frigio, semilla: 11,
-      prog: [0, 0, 1, 0, 0, 1, 6, 0], progB: [5, 5, 1, 1, 0, 0, 1, 0], ritmos: RIT.escaso, cadencia: RIT.cescaso, rango: [7, 12],
+    /* Bosque: vals pastoral en sol mayor, flauta y arpa, cuerdas suaves en la repetición. */
+    0: {
+      bpm: 92, compas: 6, orden: ["A", "B"], contra: [62, 74], nivel: 1,
+      A: { ac: "G | Em | C | D | G | Bm | C | D",
+        mel: "d5 - - - b4 c5 | e5 - b4 - g4 - | c5 - - - e5 d5 | a4 - - - f#4 a4 | b4 - - - g4 b4 | d5 - - - b4 f#4 | e4 - g4 - c5 - | a4 - - - - -" },
+      B: { ac: "Em | C | G | D | C | D | G D | G",
+        mel: "g4 - b4 - e5 - | e5 - d5 - c5 - | b4 - d5 - g5 - | f#5 - - - e5 d5 | e5 - - - c5 e5 | d5 - - - a4 c5 | b4 - - - a4 - | g4 - - - - ." },
       toca(m, e) {
-        const { t, s, ac, P, b } = e;
-        if (s === 0 && b % 2 === 0) { m.dron(t, grado(P, 0) - 12, 0.16, e.paso * 32 + 1.2); m.dron(t, grado(P, 4) - 12, 0.09, e.paso * 32 + 1.2); }
-        if (e.nota) m.ocarina(t, grado(P, e.nota.g), 0.13, e.nota.d * e.paso, { prio: 2 });
-        if (hash(P.semilla * 977 + e.n, 1) < 0.07) m.gota(t, 1100 + hash(e.n, 2) * 1500, 0.1);
-        if (s === 0 && b % 4 === 2) m.campana(t, grado(P, 7), 0.07, 2.6, "Ra");
-        if (s === 0 || s === 9) m.tambor(t, 48, s ? 0.12 : 0.2, 0.5);
-        if (s === 8 && ac !== 0) m.laud(t, grado(P, ac + 7), 0.1, 1.2, { tb: BAJO, envio: "Ra" });
+        const { t, s, ac, paso } = e, v = e.vuelta % 2;
+        if (e.mel) m.flauta(t, e.mel.m, 0.24, e.mel.d, { prio: 2 });
+        if (e.mel && v) m.arpa(t, e.mel.m - 12, 0.1, 1.0, { pan: "R" });
+        if (s % 2 === 0) { const ns = disposicion(ac, 50, 76, 4), pat = [0, 1, 2, 3, 2, 1]; m.arpa(t, ns[pat[s / 2]], 0.13, 1.3, { pan: "L" }); }
+        if (s === 0) m.bajo(t, raizEn(ac, 40), 0.3, paso * 12, { tb: ARPA });
+        if (v && e.nuevo) m.cuerdas(t, disposicion(ac, 55, 67), 0.05, e.durAc - 0.1, { pan: "R", a: 0.6 });
+        if (v && e.con && s % 6 === 0) m.flauta(t, e.con.m, 0.09, e.con.d - 0.05, { pan: "R", onda: "ocarina" });
+        if (s === 6 && hash(e.n, 5) < 0.18) m.pajaro(t, 0.04);
+        if (v && s % 4 === 2) m.pandereta(t, 0.025);
       }
     },
-    2: {   // castillo: órgano y coro, solemne, eólico armónico
-      compas: 16, paso: 0.2, raiz: 48, modo: MODOS.armonico, semilla: 5,
-      prog: [0, 3, 4, 0, 5, 3, 4, 0], progB: [5, 1, 4, 0, 5, 3, 4, 4], ritmos: RIT.lento, cadencia: RIT.clento, rango: [9, 16],
+    /* Mazmorra: la menor con mi mayor (armónica) y napolitano (si bemol); pedal grave, gotas, arpa lejana. */
+    1: {
+      bpm: 66, compas: 8, orden: ["A", "B"], contra: [57, 69], nivel: 1,
+      A: { ac: "Am | Am | F | E | Am | Dm | E | E",
+        mel: "a4 - - - c5 - b4 - | a4 - - - - - . . | f4 - a4 - c5 - - - | b4 - - - g#4 - - - | c5 - - - e5 - d5 - | f5 - - - e5 - d5 - | e5 - - - d5 - b4 - | g#4 - - - - - . ." },
+      B: { ac: "F | G | Am | Am | Dm | Bb | E | Am",
+        mel: "a4 - - - c5 - f5 - | g5 - - - f5 - d5 - | e5 - - - - - c5 - | a4 - - - - - . . | d5 - - - f4 - a4 - | d5 - - - bb4 - - - | g#4 - - - b4 - d5 - | a4 - - - - - - ." },
       toca(m, e) {
-        const { t, s, ac, P, b } = e, compas = e.paso * 16;
-        if (s === 0) {
-          acorde(P, ac, 55, 67).forEach(x => m.organo(t, x, 0.075, compas + 0.15));
-          m.organo(t, grado(P, ac) - 12, 0.09, compas + 0.15, { prio: 2 });
-          if (b % 2 === 0) { const x = acorde(P, ac, 62, 74); m.coro(t, x[0], 0.11, compas * 2 + 0.3); m.coro(t, x[2], 0.08, compas * 2 + 0.3); }
-          m.tambor(t, 62, b % 8 === 7 ? 0.32 : 0.18, 0.6);
-        }
-        if (e.nota) m.organo(t, grado(P, e.nota.g) + 12, 0.1, e.nota.d * e.paso, { prio: 2, envio: "Ra" });
-        if (s === 12 && b % 8 === 7) m.tambor(t, 58, 0.26, 0.6);
-        if (s === 0 && b % 16 === 0) m.campana(t, grado(P, 14), 0.05, 2.4, "Ra");
+        const { t, s, ac, paso, b } = e, v = e.vuelta % 2, compas = paso * 16;
+        if (s === 0 && b % 2 === 0) { m.dron(t, 45, 0.11, compas * 2 + 0.6); m.dron(t, 52, 0.06, compas * 2 + 0.6); }
+        if (e.nuevo) m.cuerdas(t, disposicion(ac, 52, 64), 0.035, e.durAc - 0.2, { pan: "L", a: 1.0, rel: 1.0, corte: 900, envio: "l" });
+        if (e.mel) m.flauta(t, e.mel.m, 0.15, e.mel.d, { onda: "ocarina", envio: "l", prio: 2 });
+        if ((v || b % 2 === 1) && s % 4 === 0) { const ns = disposicion(ac, 57, 76, 4); m.arpa(t, ns[(s / 4 + b) % 4], 0.08, 1.3, { pan: "R", envio: "l" }); }
+        if (v && e.con && s === 8) m.vidrio(t, e.con.m + 12, 0.035, paso * 7, { pan: "R" });
+        if (s === 0) m.marco(t, 60, 0.32, 0.45); else if (s === 3) m.marco(t, 60, 0.16, 0.35);
+        if (hash(e.n + 977, 1) < 0.05) m.gota(t, 1100 + hash(e.n, 2) * 1500, 0.06);
+        if (s === 0 && b % 4 === 2) m.campana(t, 69, 0.045, 2.6);
       }
     },
-    3: {   // volcán: tambores graves, metales y yunque, frigio dominante
-      compas: 16, paso: 0.14, raiz: 46, modo: MODOS.frigdom, semilla: 13,
-      prog: [0, 0, 1, 0, 0, 6, 1, 0], progB: [5, 5, 6, 6, 0, 1, 1, 0], ritmos: RIT.rapido, cadencia: RIT.crapido, rango: [7, 13],
+    /* Castillo: marcha solemne en do menor; metales, cuerdas, timbales y caja. */
+    2: {
+      bpm: 96, compas: 8, orden: ["A", "B"], contra: [55, 67], nivel: 1,
+      A: { ac: "Cm | Cm | Ab | G | Cm | Fm | G | G",
+        mel: "c5 - - g4 c5 - d5 eb5 | g5 - - - eb5 - c5 - | ab4 - - c5 eb5 - c5 - | d5 - - - b4 - g4 - | c5 - - g4 c5 - d5 eb5 | f5 - - eb5 f5 - ab5 - | g5 - - f5 d5 - b4 - | g4 - - - - - . ." },
+      B: { ac: "Ab | Bb | Eb | Eb | Fm | Cm | G7 | G",
+        mel: "eb5 - - - c5 - ab4 - | f5 - - - d5 - bb4 - | g5 - - - eb5 - bb4 - | eb5 - - f5 g5 - - - | ab5 - - - f5 - c5 - | eb5 - - - c5 - g4 - | b4 - - - d5 - f5 - | d5 - - - b4 - - ." },
       toca(m, e) {
-        const { t, s, ac, P, b } = e;
-        const tb = { 0: 0.5, 3: 0.28, 6: 0.34, 8: 0.44, 11: 0.28, 14: 0.3 }[s];
-        if (tb) m.tambor(t, s === 0 || s === 8 ? 52 : 66, tb, 0.4);
-        if (s === 4 || s === 12) m.caja(t, 0.2);
-        if (s === 10 && b % 2) m.yunque(t, 0.08);
-        if (s === 0) m.dron(t, grado(P, ac) - 12, 0.22, e.paso * 16 + 0.5);
-        if (s === 0 && ac !== e.acPrev) acorde(P, ac, 53, 65).forEach(x => m.metal(t, x, 0.07, 0.35));
-        if (e.nota) m.metal(t, grado(P, e.nota.g), 0.15, e.nota.d * e.paso * 0.9, { prio: 2 });
+        const { t, s, ac, paso, b } = e, v = e.vuelta % 2, compas = paso * 16;
+        if (e.mel) { m.metal(t, e.mel.m - 12, 0.13, e.mel.d * 0.95, { prio: 2 }); if (v) m.flauta(t, e.mel.m, 0.1, e.mel.d, { pan: "R" }); }
+        if (e.nuevo) m.cuerdas(t, disposicion(ac, 53, 67), 0.07, e.durAc - 0.1, { pan: "L", a: 0.25 });
+        if (s === 0 || s === 8) { const r = raizEn(ac, 36); m.bajo(t, r, 0.4, paso * 8); }
+        if (v && e.con && s % 8 === 0) m.metal(t, e.con.m - 12, 0.05, paso * 7, { pan: "R" });
+        if (s === 0) m.marco(t, 72, 0.5, 0.6); else if (s === 8) m.marco(t, 80, 0.32, 0.5);
+        if (e.fin && s >= 8) m.marco(t, 78, 0.1 + (s - 8) * 0.03, 0.2);
+        if (s === 4 || s === 12) m.caja(t, 0.13); else if (s === 14 || s === 15) m.caja(t, 0.05);
+        if (s === 0 && b === 0) m.campana(t, 72, 0.04, 2.4);
       }
     },
-    4: {   // abismo: pads oscuros y disonantes, locrio
-      compas: 16, paso: 0.26, raiz: 43, modo: MODOS.locrio, semilla: 23,
-      prog: [0, 1, 0, 4, 0, 1, 6, 0], progB: [3, 4, 1, 1, 0, 6, 1, 0], ritmos: RIT.escaso, cadencia: RIT.cescaso, rango: [14, 20],
+    /* Volcán: mi frigio con ostinato de semicorcheas, taikos, yunque y metales. */
+    3: {
+      bpm: 136, compas: 8, orden: ["A", "B"], contra: [55, 67], nivel: 1,
+      A: { ac: "Em | F | Em | F | Am | G | F | E",
+        mel: "e5 - - - b4 - e5 f5 | a5 - - - f5 - c5 - | b4 - - - e5 - g5 - | a5 - g5 - f5 - - - | e5 - - - c5 - a4 - | d5 - - - b4 - g4 - | a4 - c5 - f5 - - - | g#4 - - - b4 - e5 -" },
+      B: { ac: "C | D | Em | Em | C | D | B7 | B",
+        mel: "e5 - - - g5 - - - | f#5 - - - a5 - - - | g5 - f#5 - e5 - b4 - | e5 - - - - - . . | g4 - c5 - e5 - g5 - | a4 - d5 - f#5 - a5 - | b5 - - - a5 - f#5 - | d#5 - - - f#5 - - -" },
       toca(m, e) {
-        const { t, s, ac, P, b } = e, compas = e.paso * 16;
-        if (s === 0) { const r = grado(P, ac); [r, r + 1, r + 6].forEach(x => m.pad(t, x, 0.06, compas + 1.2)); }
-        if (s === 0 && b % 2 === 0) m.sub(t, 0.18, 2.6);
-        if (s === 8 && hash(P.semilla + b, 9) < 0.5) m.susurro(t, 0.07);
-        if (e.nota) m.vidrio(t, grado(P, e.nota.g), 0.07, e.nota.d * e.paso + 0.4, { prio: 2 });
-        if (hash(P.semilla * 31 + e.n, 4) < 0.03) m.gota(t, 600 + hash(e.n, 6) * 500, 0.06);
+        const { t, s, ac, paso, b } = e, v = e.vuelta % 2;
+        const r = raizEn(ac, 40), pat = [0, 0, 12, 0, 0, 12, 0, 7];
+        if (s % 2 === 0) m.bajo(t, r + pat[s / 2], s % 4 === 0 ? 0.36 : 0.24, paso * 1.8, { tb: BAJO_CORTO });
+        const tk = { 0: 0.55, 3: 0.25, 6: 0.32, 8: 0.48, 11: 0.25, 14: 0.3 }[s];
+        if (tk) m.marco(t, s === 0 || s === 8 ? 64 : 78, tk, 0.4);
+        if (e.fin && s >= 12) m.marco(t, 85, 0.2, 0.15);
+        if (s === 4 || s === 12) m.caja(t, 0.16);
+        if (s === 10 && b % 2) m.yunque(t, 0.05);
+        if (e.nuevo) { disposicion(ac, 52, 64).forEach(x => m.metal(t, x, 0.045, 0.32, { pan: "L" })); m.cuerdas(t, disposicion(ac, 52, 67), 0.04, e.durAc - 0.1, { pan: "R", a: 0.2 }); }
+        if (e.mel) { m.metal(t, e.mel.m - 12, 0.13, e.mel.d * 0.9, { prio: 2 }); if (v) m.laud(t, e.mel.m, 0.18, e.mel.d + 0.2, { tb: LAUD_CORTO, pan: "R" }); }
+        if (s % 2 === 1 && v) m.pandereta(t, 0.035);
       }
     },
+    /* Abismo: re menor con mediantes cromáticas, coro sin palabras, vidrio, gotas y latido. */
+    4: {
+      bpm: 56, compas: 8, orden: ["A", "B"], contra: [60, 72], nivel: 1,
+      A: { ac: "Dm | Eb | Dm | C#dim | Bb | Gm | A | A",
+        mel: "d5 - - - - - f5 - | g5 - - - - - . . | a5 - - - f5 - - - | e5 - - - - - . . | d5 - - - f5 - - - | bb4 - - - - - d5 - | c#5 - - - e5 - - - | a4 - - - - - . ." },
+      B: { ac: "Dm | Fm | Dm | Bbm | Gm | Eb | A | A",
+        mel: "f5 - - - - - . . | ab5 - - - - - c5 - | a5 - - - - - f5 - | db5 - - - - - . . | d5 - - - bb4 - - - | g4 - - - bb4 - eb5 - | e5 - - - c#5 - - - | a4 - - - - - . ." },
+      toca(m, e) {
+        const { t, s, ac, paso, b } = e, v = e.vuelta % 2, compas = paso * 16;
+        if (e.nuevo) { m.coro(t, disposicion(ac, 57, 69), 0.09, e.durAc + 0.4); m.pad(t, raizEn(ac, 50), 0.035, e.durAc + 1.0); }
+        if (s === 0 && b % 2 === 0) m.dron(t, 38, 0.1, compas * 2 + 0.8);
+        if (e.mel) m.vidrio(t, e.mel.m, 0.06, e.mel.d + 0.4, { prio: 2 });
+        if (v && e.con && s === 8) m.flauta(t, e.con.m, 0.05, paso * 7, { onda: "ocarina", pan: "R", envio: "l" });
+        if (s === 8 && hash(b + 31, 9) < 0.5) m.susurro(t, 0.045);
+        if (s === 0) m.marco(t, 55, 0.28, 0.5); else if (s === 2) m.marco(t, 55, 0.16, 0.4);
+        if (hash(e.n * 31, 4) < 0.035) m.gota(t, 600 + hash(e.n, 6) * 500, 0.05);
+        if (s === 0 && b % 4 === 0) m.campana(t, 62, 0.03, 3.0);
+      }
+    },
+    /* Combate: re menor a 138, laúd y flauta, bajo a corcheas, tambores y pandereta. */
     combate: {
-      compas: 16, paso: 0.115, raiz: 50, modo: MODOS.eolico, semilla: 41,
-      prog: [0, 6, 5, 6, 0, 6, 3, 4], progB: [3, 3, 0, 0, 5, 6, 4, 4], ritmos: RIT.rapido, cadencia: RIT.crapido, rango: [7, 14],
+      bpm: 138, compas: 8, orden: ["A", "B"], contra: [57, 69], nivel: 1,
+      A: { ac: "Dm | C | Bb | C | Dm | C | Bb | A",
+        mel: "d5 - a4 - d5 e5 f5 - | e5 - c5 - g4 - c5 - | d5 - bb4 - f4 - bb4 d5 | c5 - - - e5/f5 g5 - e5 | f5 - e5 - d5 - a4 - | g5 - f5 - e5 - c5 - | d5 - - - f5 - d5 bb4 | c#5 - - - e5 - a5 -" },
+      B: { ac: "Gm | Gm | Dm | Dm | Bb | C | A | A7",
+        mel: "bb5 - a5 - g5 - d5 - | g5 - f5 - d5 - bb4 - | a5 - - - f5 - d5 - | f5 - e5 - d5 - a4 - | bb4 - d5 - f5 - bb5 - | g5 - e5 - c5 - e5 - | c#5 - e5 - a5 - g5 - | e5 - - - c#5 - - -" },
       toca(m, e) {
-        const { t, s, ac, P } = e;
-        if (s === 0 || s === 8) m.tambor(t, 80, 0.3, 0.3);
-        if (s === 10 || s === 7) m.tambor(t, 95, 0.2, 0.2);
-        if (s === 4 || s === 12) m.caja(t, 0.22);
-        if (s % 2 === 0) m.pandereta(t, s % 4 === 0 ? 0.1 : 0.06);
-        if (e.nota) m.laud(t, grado(P, e.nota.g), 0.36, e.nota.d * e.paso + 0.2, { tb: LAUD_CORTO, prio: 2 });
-        const bj = { 0: 0, 6: 4, 8: 0, 14: 4 }[s];
-        if (bj !== undefined) m.laud(t, grado(P, ac + bj) - 12, 0.3, 0.4, { tb: BAJO_CORTO, prio: 2 });
-        if (s === 4 || s === 12) m.rasgueo(t, acorde(P, ac, 55, 67), 0.09, 0.3);
+        const { t, s, ac, paso, b } = e, v = e.vuelta % 2;
+        if (s === 0 || s === 6 || s === 8 || (s === 10 && b % 2)) m.marco(t, 85, s % 8 === 0 ? 0.5 : 0.32, 0.25);
+        if (s === 4 || s === 12) m.caja(t, 0.14);
+        if (e.fin && s >= 12) m.caja(t, 0.06 + (s - 12) * 0.02);
+        if (s % 2 === 0) m.pandereta(t, s % 4 === 2 ? 0.05 : 0.028);
+        const r = raizEn(ac, 38);
+        if (s % 2 === 0) m.bajo(t, r + (s === 4 || s === 12 ? 12 : 0), s % 4 === 0 ? 0.36 : 0.25, paso * 1.8, { tb: BAJO_CORTO });
+        if (e.mel) { m.laud(t, e.mel.m, 0.36, e.mel.d + 0.15, { tb: LAUD_CORTO, prio: 2 }); if (v) m.flauta(t, e.mel.m, 0.11, e.mel.d, { pan: "R" }); }
+        if (s === 4 || s === 12) m.rasgueo(t, disposicion(ac, 55, 67), 0.08, 0.25, { pan: "L" });
+        if (e.nuevo && (v || e.sec === "B")) m.cuerdas(t, disposicion(ac, 50, 64), 0.05, e.durAc - 0.15, { pan: "L", a: 0.15 });
+        if (v && e.con && s % 8 === 0) m.metal(t, e.con.m - 12, 0.05, paso * 7, { pan: "R" });
       }
     },
+    /* Jefe: do menor a 148; ostinato, coro, metales en octavas, tambores grandes y platillo. */
     jefe: {
-      compas: 16, paso: 0.1, raiz: 40, modo: MODOS.armonico, semilla: 17,
-      prog: [0, 0, 5, 4, 0, 0, 1, 4], progB: [5, 5, 3, 4, 5, 1, 4, 4], ritmos: RIT.rapido, cadencia: RIT.crapido, rango: [10, 16],
+      bpm: 148, compas: 8, orden: ["A", "B"], contra: [55, 67], nivel: 1,
+      A: { ac: "Cm | Cm | Ab | G7 | Cm | Cm | Db | G",
+        mel: "g4 - - - c5 - - - | eb5 - - - d5 - c5 - | eb5 - - - ab5 - - - | g5 - - - f5 - d5 - | c5 - - - eb5 - g5 - | g5 - - - f5 - eb5 - | f5 - - - db5 - ab4 - | b4 - - - d5 - g5 -" },
+      B: { ac: "Fm | Fm | Cm | Cm | Ab | Bb | G | G7",
+        mel: "ab5 - - - g5 - f5 - | c5 - - - f5 - ab5 - | g5 - - - eb5 - c5 - | eb5 - d5 - c5 - g4 - | c5 - - - eb5 - ab5 - | bb5 - - - f5 - d5 - | d5 - - - g5 - f5 - | d5 - - - b4 - - -" },
       toca(m, e) {
-        const { t, s, ac, P, b } = e;
-        const tb = { 0: 0.5, 2: 0.25, 3: 0.3, 6: 0.36, 8: 0.46, 10: 0.25, 11: 0.3, 14: 0.34 }[s];
-        if (tb) m.tambor(t, s === 0 || s === 8 ? 50 : 62, tb, 0.35);
-        if (s === 4 || s === 12 || (b % 8 === 7 && s >= 13)) m.caja(t, s > 12 ? 0.16 : 0.26);
-        if (s % 2 === 0) { const semi = [0, 0, 7, 0, 1, 0, 7, 0][s / 2]; m.laud(t, grado(P, ac) + semi, 0.28, 0.25, { tb: BAJO_CORTO, prio: 2 }); }
-        if (s === 0 && ac !== e.acPrev) acorde(P, ac, 52, 64).forEach(x => m.metal(t, x, 0.06, 0.3));
-        if (e.nota) m.metal(t, grado(P, e.nota.g), 0.14, e.nota.d * e.paso * 0.9, { prio: 2 });
-        if (s === 0 && b % 8 === 0) m.platillo(t, 0.07);
+        const { t, s, ac, paso, b } = e, v = e.vuelta % 2;
+        const r = raizEn(ac, 36), pat = [0, 0, 12, 0, 0, 12, 0, 12];
+        if (s % 2 === 0) m.bajo(t, r + pat[s / 2], s % 4 === 0 ? 0.38 : 0.26, paso * 1.8, { tb: BAJO_CORTO, prio: 2 });
+        const ns = disposicion(ac, 60, 76, 3), arp = [0, 1, 2, 1];
+        m.laud(t, ns[arp[s % 4]], s % 4 === 0 ? 0.12 : 0.08, 0.2, { tb: LAUD_CORTO, pan: "R" });
+        const tk = { 0: 0.55, 3: 0.3, 6: 0.36, 8: 0.5, 10: 0.28, 11: 0.3, 14: 0.34 }[s];
+        if (tk) m.marco(t, s === 0 || s === 8 ? 62 : 74, tk, 0.38);
+        if (s === 4 || s === 12) m.caja(t, 0.22);
+        if (e.fin && s >= 8) m.caja(t, 0.06 + (s - 8) * 0.025);
+        if (s === 0 && b % 4 === 0) m.platillo(t, 0.06);
+        if (e.nuevo) m.coro(t, disposicion(ac, 55, 67), 0.1, e.durAc);
+        if (e.mel) { m.metal(t, e.mel.m - 12, 0.13, e.mel.d * 0.92, { prio: 2 }); m.metal(t, e.mel.m - 24, v ? 0.08 : 0.05, e.mel.d * 0.92, { pan: "L" }); }
+        if (v && e.con && s % 8 === 0) m.cuerdas(t, [e.con.m + 12], 0.06, paso * 7.5, { pan: "R", a: 0.08 });
+      }
+    },
+    /* Tienda: polca alegre en fa mayor; laúd pizzicato, carillón, umpa del bajo. */
+    tienda: {
+      bpm: 120, compas: 8, orden: ["A", "B"], contra: [60, 72], nivel: 1,
+      A: { ac: "F | C7 | F | Bb | F | C | Bb C | F",
+        mel: "c5 - a4 - f4 - a4/bb4 c5 | bb4 - g4 - e4 - g4 bb4 | a4 - c5 - f5 - - - | d5 - f5 - d5 - bb4 - | c5 - a4 - f4 - a4/bb4 c5 | e5 - g5 - e5 - c5 - | d5 - bb4 - e5 - g5 - | f5 - - - - - . ." },
+      B: { ac: "Bb | F | C | F | Bb | F | G | C7",
+        mel: "f5 - d5 - bb4 - d5 - | c5 - a4 - f4 - - - | g4 - c5 - e5 - g5 - | f5 - - - a4 - c5 - | d5 - - - f5 - d5 - | c5 - - - a4 - f4 - | g4 - b4 - d5 - g5 - | e5 - - - c5 - bb4 -" },
+      toca(m, e) {
+        const { t, s, ac, paso } = e, v = e.vuelta % 2;
+        if (e.mel) { m.laud(t, e.mel.m, 0.5, Math.min(e.mel.d, 0.5) + 0.15, { tb: LAUD_CORTO, prio: 2 }); if (v) m.campanita(t, e.mel.m + 12, 0.03, 0.6); }
+        if (v && e.con && s % 8 === 0) m.flauta(t, e.con.m, 0.05, paso * 7, { pan: "R" });
+        const r = raizEn(ac, 41);
+        if (s === 0) m.bajo(t, r, 0.5, paso * 3.5, { tb: BAJO_CORTO }); else if (s === 8) m.bajo(t, r + 7 > 52 ? r - 5 : r + 7, 0.42, paso * 3.5, { tb: BAJO_CORTO });
+        if (s === 4 || s === 12) m.rasgueo(t, disposicion(ac, 57, 69), 0.15, 0.22, { pan: "L" });
+        if (s % 2 === 0) m.pandereta(t, s % 4 === 2 ? 0.025 : 0.012);
+        if (s === 0 || s === 8) m.marco(t, 110, 0.2, 0.15);
+      }
+    },
+    /* Mapa / viaje: aventura en re mayor, galope en el tambor, flauta y luego metales. */
+    mapa: {
+      bpm: 112, compas: 8, orden: ["A", "B"], contra: [59, 71], nivel: 1,
+      A: { ac: "D | C | G | D | D | C | G | A",
+        mel: "d5 - - - a4 - d5 e5 | g5 - - - e5 - c5 - | d5 - b4 - g4 - b4 - | a4 - - - - - . . | d5 - - - f#5 - a5 - | g5 - - - e5 - c5 e5 | d5 - b4 - g4 - b4 - | a4 - - - c#5 - e5 -" },
+      B: { ac: "Bm | G | D | A | Bm | G | Em | A",
+        mel: "f#5 - - - d5 - b4 - | g5 - - - d5 - b4 - | a5 - - - f#5 - d5 - | e5 - - - c#5 - a4 - | d5 - - - f#5 - b5 - | b5 - a5 - g5 - d5 - | e5 - - - g5 - b4 - | a4 - - - c#5 - e5 -" },
+      toca(m, e) {
+        const { t, s, ac, paso } = e, v = e.vuelta % 2;
+        if (e.mel) {
+          if (!v) { m.flauta(t, e.mel.m, 0.2, e.mel.d, { prio: 2 }); m.laud(t, e.mel.m - 12, 0.12, e.mel.d + 0.2, { pan: "L" }); }
+          else { m.metal(t, e.mel.m - 12, 0.12, e.mel.d * 0.95, { prio: 2 }); }
+        }
+        if (v && e.con && s % 8 === 0) m.flauta(t, e.con.m + 12, 0.07, paso * 7, { pan: "R" });
+        if (s % 4 === 0) m.marco(t, 95, s % 8 === 0 ? 0.36 : 0.24, 0.2); else if (s % 4 >= 2) m.marco(t, 130, 0.08, 0.08);
+        const r = raizEn(ac, 38);
+        if (s === 0) m.bajo(t, r, 0.36, paso * 6); else if (s === 6) m.bajo(t, r + 7, 0.26, paso * 2); else if (s === 8) m.bajo(t, r + 12, 0.3, paso * 6);
+        if (s % 2 === 0) { const ns = disposicion(ac, 55, 79, 4), pat = [0, 1, 2, 3, 2, 3, 1, 2]; m.arpa(t, ns[pat[s / 2]], 0.09, 0.9, { pan: "R" }); }
+        if (e.nuevo) m.cuerdas(t, disposicion(ac, 50, 64), v ? 0.06 : 0.035, e.durAc - 0.15, { pan: "L" });
+        if (v && s % 4 === 2) m.pandereta(t, 0.04);
+      }
+    },
+    /* Victoria: fanfarria corta, no se repite. */
+    victoria: {
+      bpm: 132, compas: 8, orden: ["A"], contra: [55, 67], nivel: 1, unaVez: true,
+      A: { ac: "C | F G | C | C",
+        mel: "g3/c4 e4/g4 c5 - - - g4 - | a4 - - - b4 - - - | c5 - - - - - - - | - - - - - - . ." },
+      toca(m, e) {
+        const { t, s, ac, paso, b } = e;
+        if (e.mel) { m.metal(t, e.mel.m, 0.15, Math.min(e.mel.d, 2.2), { prio: 2 }); if (e.mel.m >= 67) m.metal(t, e.mel.m - 12, 0.08, Math.min(e.mel.d, 2.2), { pan: "L", prio: 2 }); }
+        if (e.nuevo && b < 3) m.cuerdas(t, disposicion(ac, 48, 64, 4), 0.09, b === 2 ? 2.6 : e.durAc - 0.05, { pan: "L", a: 0.05 });
+        if (b === 0 && s < 8) m.arpa(t, disposicion(ac, 60, 96, 8)[s], 0.13, 1.2, { pan: "R" });
+        if (b === 0 && s === 0) m.marco(t, 75, 0.45, 0.4);
+        if (b === 1 && s >= 8) m.marco(t, 75, 0.08 + (s - 8) * 0.03, 0.15);
+        if (b === 2 && s === 0) { m.marco(t, 65, 0.6, 0.8); m.platillo(t, 0.07); m.campana(t, 84, 0.04, 2.2); m.bajo(t, 36, 0.4, 0.9); }
+        if (b === 1 && (s === 0 || s === 8)) m.bajo(t, raizEn(ac, 41), 0.35, paso * 7);
       }
     }
   };
-  /* Ganancia de cada pista (calibrada para que todas queden a un volumen de fondo parecido) */
-  const NIVEL_PISTA = { taberna: 0.497, 0: 0.164, 1: 0.178, 2: 0.283, 3: 0.253, 4: 0.358, combate: 0.588, jefe: 0.318 };
-  const VOL_MUSICA = 1;
-  const MAX_VOCES = 22;
-  const comps = {};
-  function composicion(k) {
-    if (!comps[k]) { const P = PISTAS[k]; comps[k] = [componer(P, P.semilla * 101 + 1, P.prog), componer(P, P.semilla * 101 + 77, P.progB)]; }
-    return comps[k];
-  }
+  PISTAS.viaje = PISTAS.mapa;
+  const NIVEL_PISTA = { taberna: 1.09, 0: 0.796, 1: 0.771, 2: 1.061, 3: 1.117, 4: 0.922, combate: 2.031, jefe: 1.117, tienda: 3.407, mapa: 1.016, victoria: 1.06 };
+  const VOL_MUSICA = 0.45, MAX_VOCES = 32, ADELANTO = 0.45, FUNDIDO_SALIDA = 1.2, FUNDIDO_ENTRADA = 0.8;
+  const PAN = { C: 0, L: -0.35, R: 0.35 }, ENVIOS = { s: 0.14, m: 0.32, l: 0.7 };
 
   class Musica {
     constructor(ctx, salida) {
       this.c = ctx;
-      this.maestro = ctx.createGain();
-      this.maestro.gain.value = VOL_MUSICA;
-      this.maestro.connect(salida || ctx.destination);
-      this.conv = ctx.createConvolver();
-      this.conv.normalize = false;
-      this.conv.buffer = reverb(ctx);
-      this.humedo = ctx.createGain(); this.humedo.gain.value = 0.6;
-      this.conv.connect(this.humedo); this.humedo.connect(this.maestro);
-      this.trk = null; this.nombre = null; this.viejas = []; this.voces = [];
-      this.n = 0; this.t = 0; this.acPrev = null;
+      const M = maestroDe(ctx);
+      this.M = M;
+      this.out = ctx.createGain(); this.outEnv = ctx.createGain();
+      this.vol = 1; this.agacho = 1;
+      this.out.gain.value = VOL_MUSICA; this.outEnv.gain.value = VOL_MUSICA;
+      this.out.connect(salida && salida !== ctx.destination ? salida : M.musica);
+      this.outEnv.connect(M.envio);
+      M.musicas.add(this);
+      this.trk = null; this.jin = null; this.nombre = null; this.viejas = []; this.voces = []; this._T = null;
+    }
+    volumen(v) {
+      this.vol = Math.max(0, Math.min(1.5, +v || 0));
+      const g = this.vol * this.agacho * VOL_MUSICA, a = this.c.currentTime;
+      rampa(this.out.gain, a, g, 0.1); rampa(this.outEnv.gain, a, g, 0.1);
+    }
+    _agachar(t, cuanto, dur) {
+      const g = this.vol * VOL_MUSICA;
+      [this.out.gain, this.outEnv.gain].forEach(p => { rampa(p, t, g * cuanto, 0.04); p.setValueAtTime(g * cuanto, t + dur); p.linearRampToValueAtTime(g, t + dur + 0.6); });
+    }
+    _buses(k, nivel, ahora, fadeIn) {
+      const c = this.c, sal = c.createGain(), env = c.createGain(), nodos = [sal, env];
+      [sal, env].forEach(g => { g.gain.setValueAtTime(0, ahora); g.gain.linearRampToValueAtTime(nivel, ahora + fadeIn); });
+      sal.connect(this.out); env.connect(this.outEnv);
+      const pan = {}, envios = {};
+      Object.keys(PAN).forEach(p => {
+        let n;
+        if (PAN[p] && c.createStereoPanner) { n = c.createStereoPanner(); n.pan.value = PAN[p]; } else n = c.createGain();
+        n.connect(sal); pan[p] = n; nodos.push(n);
+      });
+      Object.keys(ENVIOS).forEach(k2 => { const g = c.createGain(); g.gain.value = ENVIOS[k2]; g.connect(env); envios[k2] = g; nodos.push(g); });
+      /* Formantes de "ah" para el coro */
+      const fo = c.createGain();
+      nodos.push(fo);
+      [[700, 6, 1], [1150, 8, 0.55], [2800, 10, 0.2]].forEach(([f, q, a]) => {
+        const fl = c.createBiquadFilter(), ga = c.createGain();
+        fl.type = "bandpass"; fl.frequency.value = f; fl.Q.value = q; ga.gain.value = a * 2.2;
+        fo.connect(fl); fl.connect(ga); ga.connect(pan.C); ga.connect(envios.m); nodos.push(fl, ga);
+      });
+      return { sal, env, pan, envios, fo, nodos };
+    }
+    _crear(k, ahora, fadeIn) {
+      const P = PISTAS[k];
+      const T = this._buses(k, NIVEL_PISTA[k] || 1, ahora, fadeIn);
+      return Object.assign(T, { k, P, C: compilar(P), si: 0, b: 0, s: 0, vuelta: 0, n: 0, t: ahora + 0.05, fin: false, acPrev: null });
     }
     pista(nombre) {
       if (nombre === null || nombre === undefined || nombre === false) return this.parar();
       let k = String(nombre);
       if (!PISTAS[k]) k = "taberna";
+      if (k === "viaje") k = "mapa";
       if (k === this.nombre && this.trk) return;
-      const c = this.c, ahora = c.currentTime, P = PISTAS[k];
-      this._soltar(ahora);
-      const F = c.createGain(), R = c.createGain(), Rb = c.createGain(), Ra = c.createGain();
-      [F, R].forEach(g => { g.gain.setValueAtTime(0, ahora); g.gain.linearRampToValueAtTime(NIVEL_PISTA[k], ahora + 0.35); });
-      Rb.gain.value = 0.25; Ra.gain.value = 0.8;
-      F.connect(this.maestro); R.connect(this.conv); Rb.connect(R); Ra.connect(R);
-      /* Formantes de "ah" para el coro de la pista */
-      const fo = c.createGain(), nodos = [F, R, Rb, Ra, fo];
-      [[700, 6, 1], [1150, 8, 0.55], [2800, 10, 0.2]].forEach(([f, q, a]) => {
-        const fl = c.createBiquadFilter(), ga = c.createGain();
-        fl.type = "bandpass"; fl.frequency.value = f; fl.Q.value = q; ga.gain.value = a * 2.2;
-        fo.connect(fl); fl.connect(ga); ga.connect(F); ga.connect(Rb); nodos.push(fl, ga);
-      });
-      this.trk = { k, P, F, R, Rb, Ra, fo, nodos, comp: composicion(k) };
-      this.nombre = k; this.n = 0; this.t = ahora + 0.06; this.acPrev = null;
+      const ahora = this.c.currentTime;
+      this._soltar(this.trk, ahora);
+      this.trk = this._crear(k, ahora, this.nombre ? FUNDIDO_ENTRADA : 0.3);
+      this.nombre = k;
     }
-    parar() { this._soltar(this.c.currentTime); this.trk = null; this.nombre = null; }
+    /* Fanfarria por encima de la pista actual (que se baja mientras suena y vuelve después). */
+    jingle(nombre) {
+      const k = String(nombre || "victoria");
+      if (!PISTAS[k]) return;
+      const ahora = this.c.currentTime;
+      this._soltar(this.jin, ahora);
+      this.jin = this._crear(k, ahora, 0.02);
+      const P = PISTAS[k], dur = (15 / P.bpm) * P.compas * 2 * compilar(P)[P.orden[0]].nb;
+      if (this.trk) {
+        [this.trk.sal.gain, this.trk.env.gain].forEach(p => { rampa(p, ahora, 0.15 * (NIVEL_PISTA[this.trk.k] || 1), 0.2); p.setValueAtTime(0.15 * (NIVEL_PISTA[this.trk.k] || 1), ahora + dur - 1); p.linearRampToValueAtTime(NIVEL_PISTA[this.trk.k] || 1, ahora + dur + 1); });
+      }
+    }
+    parar() { const a = this.c.currentTime; this._soltar(this.trk, a); this._soltar(this.jin, a); this.trk = null; this.jin = null; this.nombre = null; }
     tick() {
       const c = this.c;
       if (c.state === "closed") return;
       const ahora = c.currentTime;
       this._limpiar(ahora);
-      const k = this.trk;
-      if (!k) return;
-      const P = k.P;
-      if (this.t < ahora) this.t = ahora + 0.03;
-      while (this.t < ahora + 0.3) {
-        const b = Math.floor(this.n / P.compas), s = this.n % P.compas, sec = [0, 0, 1, 1][Math.floor(b / 8) % 4], barra = b % 8;
-        const ac = (sec ? P.progB : P.prog)[barra];
-        const e = { t: this.t, s, b, n: this.n, ac, acPrev: this.acPrev, P, paso: P.paso, nota: k.comp[sec][barra][s] };
-        try { P.toca(this, e); } catch (err) { /* nunca romper el bucle del juego */ }
-        if (s === 0) this.acPrev = ac;
-        this.t += P.paso; this.n++;
-      }
+      [this.trk, this.jin].forEach(T => { if (T && !T.fin) this._programar(T, ahora); });
+      if (this.jin && this.jin.fin && ahora > this.jin.t + 3) { this._soltar(this.jin, ahora); this.jin = null; }
     }
-    _soltar(ahora) {
-      const k = this.trk;
-      if (!k) return;
-      [k.F, k.R].forEach(g => {
-        const p = g.gain;
-        if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(ahora); else { p.cancelScheduledValues(ahora); p.setValueAtTime(p.value, ahora); }
-        p.linearRampToValueAtTime(0, ahora + 0.6);
-      });
-      this.viejas.push({ nodos: k.nodos, fin: ahora + 0.7 });
-      this.trk = null;
+    _avanzar(T) {
+      const P = T.P, SB = P.compas * 2;
+      T.t += 15 / P.bpm; T.n++;
+      if (++T.s < SB) return;
+      T.s = 0;
+      if (++T.b < T.C[P.orden[T.si]].nb) return;
+      T.b = 0;
+      if (++T.si < P.orden.length) return;
+      T.si = 0; T.vuelta++;
+      if (P.unaVez) T.fin = true;
+    }
+    _programar(T, ahora) {
+      const P = T.P, paso = 15 / P.bpm, SB = P.compas * 2;
+      /* Si el temporizador llegó tarde (pestaña en segundo plano, iOS) se saltan pasos sin perder el compás. */
+      if (T.t < ahora) {
+        let k = Math.ceil((ahora - T.t) / paso);
+        if (k > 4096) { T.t += (k - 64) * paso; k = 64; }
+        while (k-- > 0 && !T.fin) this._avanzar(T);
+      }
+      this._T = T;
+      while (!T.fin && T.t < ahora + ADELANTO) {
+        const sec = P.orden[T.si], S = T.C[sec], i = T.b * SB + T.s, ac = S.acs[i];
+        const mel = S.mel[i], con = S.con[i];
+        let j = i + 1;
+        if (T.s === 0 || ac !== S.acs[i - 1]) while (j < S.acs.length && S.acs[j] === ac) j++;
+        const e = {
+          t: T.t, s: T.s, b: T.b, nb: S.nb, sec, vuelta: T.vuelta, n: T.n, paso, ac, acs: S.acs,
+          nuevo: T.s === 0 || ac !== S.acs[i - 1], durAc: (j - i) * paso, fin: T.b === S.nb - 1,
+          mel: mel ? { m: mel.m, d: mel.d * paso } : null, con: con ? { m: con.m, d: con.d * paso } : null
+        };
+        this._tPaso = T.t;
+        try { P.toca(this, e); } catch (err) { /* nunca romper el bucle del juego */ }
+        this._avanzar(T);
+      }
+      this._T = null;
+    }
+    _soltar(T, ahora) {
+      if (!T) return;
+      [T.sal.gain, T.env.gain].forEach(p => rampa(p, ahora, 0, FUNDIDO_SALIDA));
+      this.viejas.push({ nodos: T.nodos, fin: ahora + FUNDIDO_SALIDA + ADELANTO + 3 });
+      T.fin = true;
     }
     _limpiar(ahora) {
-      this.viejas = this.viejas.filter(v => {
-        if (ahora < v.fin + 1.5) return true;
+      if (this.viejas.length) this.viejas = this.viejas.filter(v => {
+        if (ahora < v.fin) return true;
         v.nodos.forEach(n => { try { n.disconnect(); } catch (e) {} });
         return false;
       });
@@ -35303,85 +36906,110 @@ const ESCENARIO = (() => {
     }
     /* Límite de voces: lo accesorio se omite antes que la melodía o el bajo. */
     _voz(n, fin, prio) {
-      const lim = prio === 2 ? MAX_VOCES + 2 : MAX_VOCES;
-      if (this.voces.length + n > lim) return false;
+      const lim = prio === 2 ? MAX_VOCES + 6 : prio === 1 ? MAX_VOCES : MAX_VOCES - 6, t = this._tPaso || 0;
+      let sonando = 0;
+      for (let i = 0; i < this.voces.length; i++) if (this.voces[i] > t) sonando++;   // voces que siguen sonando cuando empieza esta
+      if (sonando + n > lim) { this.rechazos = (this.rechazos || 0) + 1; return false; }
       for (let i = 0; i < n; i++) this.voces.push(fin);
       return true;
     }
-    _d(envio) { const k = this.trk; return envio ? [k.F, k[envio]] : k.F; }
+    _d(o, pan, envio) {
+      const T = this._T || this.trk;
+      const p = T.pan[o.pan || pan || "C"], e = o.envio === undefined ? envio : o.envio;
+      return e ? [p, T.envios[e]] : p;
+    }
 
     /* ---- Instrumentos ---- */
     laud(t, m, v, dur, o = {}) {
       const tb = o.tb || LAUD;
       dur = Math.max(0.12, Math.min(dur, tb.dur));
-      if (this._voz(1, t + dur, o.prio)) cuerda(this.c, this._d(o.envio), t, hz(m), v, tb, dur);
+      if (this._voz(1, t + dur, o.prio)) cuerda(this.c, this._d(o, "C", "s"), t, hz(m), v, tb, dur);
     }
-    rasgueo(t, ms, v, dur) { ms.forEach((m, i) => this.laud(t + i * 0.013, m, v, dur - i * 0.013, {})); }
+    arpa(t, m, v, dur, o = {}) { this.laud(t, m, v, dur, Object.assign({ tb: ARPA, envio: "m" }, o)); }
+    rasgueo(t, ms, v, dur, o = {}) { ms.forEach((m, i) => this.laud(t + i * 0.012, m, v, dur - i * 0.012, Object.assign({ prio: 0 }, o))); }
+    bajo(t, m, v, dur, o = {}) {
+      const tb = o.tb || BAJO;
+      dur = Math.max(0.12, Math.min(dur, tb.dur));
+      if (!this._voz(2, t + dur, 2)) return;
+      const d = this._d(o, "C", null);
+      cuerda(this.c, d, t, hz(m), v, tb, dur);
+      cuerda(this.c, d, t, hz(m + 12), v * 0.42, tb, dur);   // octava: el móvil no reproduce la fundamental
+    }
     flauta(t, m, v, dur, o = {}) {
       dur = Math.max(dur, 0.18);
       if (!this._voz(3, t + dur + 0.12, o.prio)) return;
-      const c = this.c, d = this._d(o.envio || "Rb"), f = hz(m);
+      const c = this.c, d = this._d(o, "C", "m"), f = hz(m);
       const s = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), g = c.createGain();
       s.setPeriodicWave(onda(c, o.onda || "flauta"));
-      s.frequency.setValueAtTime(f * 0.985, t); s.frequency.exponentialRampToValueAtTime(f, t + 0.06);
-      lfo.frequency.value = 5.1;
-      lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.005, t + Math.min(0.45, dur));
+      s.frequency.setValueAtTime(f * 0.985, t); s.frequency.exponentialRampToValueAtTime(f, t + 0.05);
+      lfo.frequency.value = 5.2;
+      lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + Math.min(0.25, dur * 0.5)); lg.gain.linearRampToValueAtTime(f * 0.006, t + Math.min(0.6, dur));
       lfo.connect(lg); lg.connect(s.frequency);
-      sostenida(g.gain, t, 0.05, v, dur + 0.1, 0.13);
+      sostenida(g.gain, t, 0.045, v * 0.5, dur + 0.1, 0.12);   // tono sostenido: la mitad que una cuerda pulsada
       s.connect(g); conectar(g, d);
       s.start(t); s.stop(t + dur + 0.12); lfo.start(t); lfo.stop(t + dur + 0.12);
-      soltar(s, g, lg);
-      ruido(c, d, t, { dur: 0.13, a: 0.02, v: v * 0.22, tipo: "bandpass", f: Math.min(f * 2, 8000), q: 3 });
+      soltar(s, g); soltar(lfo, lg);
+      /* soplo: golpe de aire al principio y algo de aliento mientras suena */
+      ruido(c, d, t, { dur: Math.min(dur + 0.08, 1.6), a: 0.02, rel: 0.1, v: v * 0.05, tipo: "bandpass", f: Math.min(f * 2, 7000), q: 2.5 });
     }
-    ocarina(t, m, v, dur, o = {}) { this.flauta(t, m, v, dur, Object.assign({ onda: "ocarina", envio: "Ra" }, o)); }
     organo(t, m, v, dur, o = {}) {
-      if (this._voz(1, t + dur, o.prio)) osc(this.c, this._d(o.envio || "Rb"), t, { onda: "organo", f: hz(m), dur, v, a: 0.05, rel: 0.25 });
+      if (this._voz(1, t + dur, o.prio)) osc(this.c, this._d(o, "C", "m"), t, { onda: "organo", f: hz(m), dur, v, a: 0.05, rel: 0.25 });
     }
-    coro(t, m, v, dur) {
-      if (!this._voz(2, t + dur, 0)) return;
-      [-9, 9].forEach(det => osc(this.c, this.trk.fo, t, { tipo: "sawtooth", f: hz(m), det, dur, v: v * 0.5, a: 0.4, rel: 0.6 }));
+    coro(t, ms, v, dur) {
+      if (!this._voz(ms.length * 2, t + dur, 0)) return;
+      const T = this._T || this.trk;
+      ms.forEach(m => [-9, 9].forEach(det => osc(this.c, T.fo, t, { tipo: "sawtooth", f: hz(m), det, dur, v: v * 0.5 / Math.sqrt(ms.length), a: 0.5, rel: 0.7 })));
+    }
+    cuerdas(t, ms, v, dur, o = {}) {
+      if (this._voz(ms.length * 2, t + dur + (o.rel || 0.5), o.prio === undefined ? 1 : o.prio)) cuerdas(this.c, this._d(o, "L", "m"), t, ms, v, dur, o);
     }
     metal(t, m, v, dur, o = {}) {
-      if (this._voz(2, t + dur, o.prio)) trompa(this.c, this._d("Rb"), t, hz(m), dur, v);
+      if (this._voz(2, t + dur, o.prio)) trompa(this.c, this._d(o, "C", "m"), t, hz(m), dur, v);
     }
-    tambor(t, f, v, dec) { if (this._voz(2, t + dec, 1)) bombo(this.c, this._d("Rb"), t, f, v, dec); }
-    caja(t, v) { if (this._voz(2, t + 0.13, 1)) tabor(this.c, this._d("Rb"), t, v); }
+    campanita(t, m, v, dur, o = {}) { if (this._voz(3, t + dur, 0)) campanita(this.c, this._d(o, "R", "m"), t, hz(m), v, dur); }
+    marco(t, f, v, dec, o = {}) { if (this._voz(3, t + dec, 1)) marco(this.c, this._d(o, "C", "s"), t, f, v, dec); }
+    tambor(t, f, v, dec) { this.marco(t, f, v, dec); }
+    caja(t, v, o = {}) { if (this._voz(2, t + 0.13, 1)) tabor(this.c, this._d(o, "C", "s"), t, v); }
     pandereta(t, v) {
       if (!this._voz(1, t + 0.09, 0)) return;
-      ruido(this.c, this.trk.F, t, { dur: 0.08, v, tipo: "bandpass", f: 8500, q: 0.9 });
+      ruido(this.c, this._d({}, "R", null), t, { dur: 0.075, v, tipo: "bandpass", f: 8200, q: 1.1 });
     }
-    platillo(t, v) { if (this._voz(1, t + 1, 0)) ruido(this.c, this._d("Rb"), t, { dur: 1.0, v, tipo: "highpass", f: 5000, q: 0.5 }); }
-    campana(t, m, v, dur, envio) { if (this._voz(7, t + dur, 0)) campana(this.c, this._d(envio || "Ra"), t, hz(m), v, dur); }
-    gota(t, f, v) { if (this._voz(1, t + 0.1, 0)) osc(this.c, this._d("Ra"), t, { f, f2: f * 1.9, tf: 0.03, dur: 0.09, v }); }
-    yunque(t, v) { if (this._voz(4, t + 0.5, 0)) parciales(this.c, this._d("Rb"), t, 1850, [1, 2.32, 3.86, 5.5], [1, 0.6, 0.4, 0.2], [0.5, 0.35, 0.22, 0.15], v); }
+    platillo(t, v) { if (this._voz(1, t + 1.2, 0)) ruido(this.c, this._d({}, "C", "m"), t, { dur: 1.2, v, tipo: "highpass", f: 5000, q: 0.5 }); }
+    campana(t, m, v, dur) { if (this._voz(7, t + dur, 0)) campana(this.c, this._d({}, "C", "l"), t, hz(m), v, dur); }
+    gota(t, f, v) { if (this._voz(1, t + 0.1, 0)) osc(this.c, this._d({}, hash(f | 0, 3) < 0.5 ? "L" : "R", "l"), t, { f, f2: f * 1.9, tf: 0.03, dur: 0.09, v }); }
+    yunque(t, v) { if (this._voz(4, t + 0.5, 0)) parciales(this.c, this._d({}, "R", "m"), t, 1850, [1, 2.32, 3.86, 5.5], [1, 0.6, 0.4, 0.2], [0.5, 0.35, 0.22, 0.15], v); }
     dron(t, m, v, dur) {
-      if (this._voz(1, t + dur, 2)) osc(this.c, this._d("Rb"), t, { onda: "dron", f: hz(m), dur, v, a: 1.0, rel: 1.0 });
+      if (this._voz(1, t + dur, 2)) osc(this.c, this._d({}, "C", "m"), t, { onda: "dron", f: hz(m), dur, v, a: 1.0, rel: 1.0, lp: { f: 1400, q: 0.5 } });
     }
     pad(t, m, v, dur) {
       if (!this._voz(2, t + dur, 1)) return;
-      [-11, 11].forEach(det => osc(this.c, this._d("Rb"), t, { tipo: "sawtooth", f: hz(m), det, dur, v, a: 1.2, rel: 1.2,
+      [-11, 11].forEach(det => osc(this.c, this._d({}, "C", "m"), t, { tipo: "sawtooth", f: hz(m), det, dur, v, a: 1.2, rel: 1.2,
         lp: { fs: [[0, 220], [dur * 0.5, 850], [dur, 260]], q: 1.5 } }));
     }
-    sub(t, v, dur) { if (this._voz(1, t + dur, 1)) osc(this.c, this.trk.F, t, { f: 52, f2: 36, tf: dur, dur, v, a: 0.4 }); }
-    susurro(t, v) { if (this._voz(1, t + 2.2, 0)) ruido(this.c, this._d("Ra"), t, { dur: 2.2, a: 1.1, v, tipo: "bandpass", fs: [[0, 300], [1.2, 1300], [2.2, 500]], q: 5 }); }
+    sub(t, v, dur) { if (this._voz(1, t + dur, 1)) osc(this.c, this._d({}, "C", null), t, { onda: "bajo", f: 52, f2: 40, tf: dur, dur, v, a: 0.4 }); }
+    susurro(t, v) { if (this._voz(1, t + 2.2, 0)) ruido(this.c, this._d({}, "L", "l"), t, { dur: 2.2, a: 1.1, v, tipo: "bandpass", fs: [[0, 300], [1.2, 1300], [2.2, 500]], q: 5 }); }
     vidrio(t, m, v, dur, o = {}) {
       dur = Math.max(dur, 0.5);
       if (!this._voz(2, t + dur, o.prio)) return;
       const c = this.c, s = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), g = c.createGain(), f = hz(m);
-      s.frequency.value = f; lfo.frequency.value = 3.7; lg.gain.value = f * 0.008;
+      s.setPeriodicWave(onda(c, "ocarina")); s.frequency.value = f; lfo.frequency.value = 3.7; lg.gain.value = f * 0.007;
       lfo.connect(lg); lg.connect(s.frequency);
-      sostenida(g.gain, t, 0.3, v, dur, 0.4);
-      s.connect(g); conectar(g, this._d("Ra"));
+      sostenida(g.gain, t, 0.25, v, dur, 0.4);
+      s.connect(g); conectar(g, this._d(o, "C", "l"));
       s.start(t); s.stop(t + dur + 0.02); lfo.start(t); lfo.stop(t + dur + 0.02);
-      soltar(s, g, lg);
+      soltar(s, g); soltar(lfo, lg);
     }
     pajaro(t, v) {
       if (!this._voz(3, t + 0.5, 0)) return;
-      for (let i = 0; i < 3; i++) osc(this.c, this._d("Rb"), t + i * 0.13, { fs: [[0, 2900], [0.035, 4300], [0.08, 3300]], dur: 0.09, v, a: 0.01 });
+      for (let i = 0; i < 3; i++) osc(this.c, this._d({}, "R", "m"), t + i * 0.13, { fs: [[0, 2900], [0.035, 4300], [0.08, 3300]], dur: 0.09, v, a: 0.01 });
     }
   }
 
-  RAIZ.SONIDO_MED = { efecto, Musica, efectos: Object.keys(EFECTOS), pistas: ["taberna", 0, 1, 2, 3, 4, "combate", "jefe"] };
+  RAIZ.SONIDO_MED = {
+    efecto, Musica, maestro, bus, volumen, desbloquear, autoDesbloqueo,
+    efectos: Object.keys(EFECTOS), pistas: ["taberna", 0, 1, 2, 3, 4, "combate", "jefe", "tienda", "mapa", "viaje", "victoria"],
+    _PISTAS: PISTAS, _compilar: compilar, _maestro: maestroDe
+  };
 })();
 
 /* Dados y Mazmorras · el juego: selección de personajes con cuenta atrás, mapa de caminos por actos,
@@ -38758,6 +40386,28 @@ function renderSeleccion() {
   pintarRetratos($("#p-seleccion"));
   tickSeleccion();
 }
+/* Opciones de aspecto: usa el editor de muñecos pequeños si está cargado. */
+const CAMPOS_ASPECTO = [["piel", "Piel"], ["pelo", "Pelo"], ["ojos", "Ojos"], ["peinado", "Peinado"], ["barba", "Barba"], ["sombrero", "Cabeza"], ["tela", "Ropa"], ["capa", "Capa"], ["accesorio", "Detalle"], ["arma", "Arma"]];
+function listaAspecto(campo, h) {
+  const CH = window.HEROES_CHIBI, vis = HEROES.RAZAS[h.raza] || {};
+  if (!CH) return ({ piel: vis.pieles, pelo: vis.pelos && vis.pelos.length ? vis.pelos : [null], tela: HEROES.TELAS, peinado: HEROES.PEINADOS })[campo] || [null];
+  const O = CH.OPCIONES;
+  const humana = (vis.pieles || []).includes("clara");
+  if (campo === "piel") return humana ? vis.pieles.concat(["palida", "canela", "ebano"].filter(x => O.piel.includes(x))) : vis.pieles;
+  if (campo === "pelo") return vis.pelos && vis.pelos.length ? vis.pelos.concat(O.pelo.filter(x => !vis.pelos.includes(x))) : [null];
+  if (campo === "peinado") return vis.pelos && vis.pelos.length ? O.peinado : ["calvo"];
+  if (campo === "barba") return h.raza === "draconido" ? ["ninguna"] : O.barba;
+  if (campo === "arma") return ["clase"].concat(((O.armaClase || {})[h.clase] || []).slice(1), ["ninguna"]);
+  return O[campo] || [null];
+}
+function nombreAspecto(campo, v, h) {
+  const CH = window.HEROES_CHIBI, N = CH && CH.NOMBRES[campo];
+  if (campo === "arma" && v === "clase" && CH) { const a = ((CH.OPCIONES.armaClase || {})[h.clase] || [])[0]; return a ? CH.NOMBRES.arma[a] : "—"; }
+  if (campo === "sombrero" && (v === "clase" || v === undefined)) return "El de la clase";
+  if (campo === "barba" && typeof v !== "string") return v ? "Sí" : "Sin barba";
+  if (v === undefined || v === null) return ({ ojos: "Los de la raza", capa: "La de la clase", accesorio: "Ninguno", arma: nombreAspecto("arma", "clase", h), tela: "La de la clase" })[campo] || "—";
+  return (N && N[v]) || (v == null ? "—" : String(v));
+}
 function cambiarSeleccion(campo, paso) {
   const h = heroeEditado();
   if (campo === "clase" || campo === "raza") {
@@ -38771,10 +40421,9 @@ function cambiarSeleccion(campo, paso) {
       if (vis.pelos.length && !vis.pelos.includes(h.look.pelo)) h.look.pelo = vis.pelos[0];
     }
   } else {
-    const vis = HEROES.RAZAS[h.raza];
-    const listas = { piel: vis.pieles, pelo: vis.pelos.length ? vis.pelos : [null], tela: HEROES.TELAS, peinado: HEROES.PEINADOS };
-    const l = listas[campo];
-    h.look[campo] = l[(l.indexOf(h.look[campo]) + 1) % l.length];
+    const l = listaAspecto(campo, h);
+    const i = l.indexOf(h.look[campo] === undefined ? l[0] : h.look[campo]);
+    h.look[campo] = l[((i < 0 ? 0 : i) + paso + l.length) % l.length];
   }
   if (sel.online) publicarPresencia();
   renderSeleccion();
@@ -39314,8 +40963,9 @@ function renderModal() {
   if (modal.tipo === "aspecto") {
     const h = heroeEditado(), look = Object.assign({ raza: h.raza, clase: h.clase }, h.look);
     html = `<h2>Aspecto de ${esc(h.nombre)}</h2>
-      <div class="aspecto-vista"><canvas class="retrato-grande" data-tam="108" data-look='${esc(JSON.stringify(look))}'></canvas></div>
-      <div class="sel-aspecto">${[["piel", "Piel"], ["pelo", "Pelo"], ["peinado", "Peinado"], ["tela", "Ropa"]].map(([c, t]) => `<button type="button" data-ui="sel-sig" data-c="${c}">${t} ›</button>`).join("")}</div>
+      <div class="aspecto-vista"><canvas class="retrato-grande" data-tam="128" data-look='${esc(JSON.stringify(look))}'></canvas></div>
+      <div class="sel-aspecto filas">${CAMPOS_ASPECTO.filter(([c]) => listaAspecto(c, h).length > 1).map(([c, t]) => `<div class="asp-fila"><span>${t}</span><button type="button" data-ui="sel-ant" data-c="${c}" aria-label="Anterior">‹</button><b>${esc(nombreAspecto(c, h.look[c], h))}</b><button type="button" data-ui="sel-sig" data-c="${c}" aria-label="Siguiente">›</button></div>`).join("")}
+        <button type="button" class="asp-azar" data-ui="aspecto-azar">🎲 Al azar</button></div>
       <button type="button" class="boton" data-ui="cerrar">Listo</button>`;
   }
   if (modal.tipo === "tuto") html = `<h2>Cómo se juega</h2><ol class="tuto">
@@ -39500,6 +41150,7 @@ document.addEventListener("click", ev => {
     case "cargar": soltarCombateLocal(); S = cargar(); vista = "juego"; return render();
     case "sel-ant": return cambiarSeleccion(ds.c, -1);
     case "sel-sig": return cambiarSeleccion(ds.c, 1);
+    case "aspecto-azar": { const h = heroeEditado(); for (const [c] of CAMPOS_ASPECTO) { const l = listaAspecto(c, h); if (l.length > 1) h.look[c] = l[Math.floor(Math.random() * l.length)]; } if (sel.online) publicarPresencia(); renderSeleccion(); return renderModal(); }
     case "sel-azar": { const h = heroeEditado(); const n = heroeAlAzar(Math.floor(Math.random() * 9)); Object.assign(h, { raza: n.raza, clase: n.clase, look: n.look }); if (sel.online) publicarPresencia(); return renderSeleccion(); }
     case "sel-heroe": sel.actual = +ds.i; return renderSeleccion();
     case "sel-anadir": { const n = heroeAlAzar(sel.heroes.length), usados = sel.heroes.map(h => h.nombre); n.nombre = NOMBRES.find(x => !usados.includes(x) && Math.random() < 0.3) || NOMBRES.find(x => !usados.includes(x)) || n.nombre; sel.heroes.push(n); } sel.actual = sel.heroes.length - 1; return renderSeleccion();
@@ -39556,6 +41207,15 @@ if (/^#prueba/.test(location.hash)) window.__dym = { xp: n => { ganarXp(n); rend
 render();
 if (typeof INTERFAZ !== "undefined") INTERFAZ.pintar(document);
 conectar();
+/* Al cambiar el alto visible (barra del navegador, giro, teclado) se recoloca todo: escenario e interfaz. */
+(function () {
+  let t = null;
+  const recolocar = () => { clearTimeout(t); t = setTimeout(() => { try { document.documentElement.style.setProperty("--alto", window.innerHeight + "px"); if (vista === "juego" && S) renderJuego(); else if (vista === "inicio" && escInicio) { escInicio.completa(Math.round(window.innerHeight * 0.6)); escInicio.ajustar(); } } catch (e) { console.error(e); } }, 120); };
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", recolocar);
+  window.addEventListener("orientationchange", recolocar);
+  window.addEventListener("pageshow", recolocar);
+  recolocar();
+})();
 })();
 
 </script>
