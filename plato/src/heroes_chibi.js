@@ -295,7 +295,7 @@
       P.gesto = "alegre";
     } else if (nombre === "defensa") {
       Object.assign(P, { agacha: 2 + f, resp: 1, incl: -1, pieN: [5, 0], pieF: [-5, 0], manoF: [9 + f, -3 + f], manoN: [4, 3], arma: defensaArma(tipo), gesto: "furia", viento: 1 + f });
-      if (f === 1) P.efectos = [{ tipo: "bloqueo" }];
+      if (f === 1 && (D.clase === "guerrero" || CUERPO_A_CUERPO.includes(tipo))) P.efectos = [{ tipo: "bloqueo" }];
     } else if (nombre === "ko") {
       Object.assign(P, { manoN: [-1, 9], manoF: [0, 9], pieN: [1, 0], pieF: [-1, 0], arma: null, gesto: "ko" });
     }
@@ -338,10 +338,10 @@
       ][f];
     } else if (tipo === "ballesta") {
       P = [
-        { manoN: [4, 2], manoF: [8, 3], pieN: [5, 0], pieF: [-4, 0], arma: { ang: -4, mano: "N" }, gesto: "normal", viento: 0 },
-        { resp: 1, manoN: [4, 1], manoF: [8, 2], pieN: [5, 0], pieF: [-5, 0], arma: { ang: -8, mano: "N" }, gesto: "furia", viento: 0 },
-        { incl: -2, cad: -1, manoN: [2, 0], manoF: [6, 1], pieN: [5, 0], pieF: [-5, 0], arma: { ang: -20, mano: "N" }, gesto: "furia", viento: 2, efectos: [{ tipo: "virote" }] },
-        { manoN: [4, 3], manoF: [7, 4], pieN: [5, 0], pieF: [-4, 0], arma: { ang: -6, mano: "N" }, gesto: "normal", viento: 1 }
+        { manoN: [5, 2], manoF: [9, 2], pieN: [5, 0], pieF: [-4, 0], arma: { ang: -4, mano: "N" }, gesto: "normal", viento: 0 },
+        { resp: 1, agacha: 1, manoN: [6, 0], manoF: [10, 0], pieN: [5, 0], pieF: [-5, 0], arma: { ang: -2, mano: "N" }, gesto: "furia", viento: 0 },
+        { incl: -2, cad: -1, manoN: [3, -1], manoF: [7, -1], pieN: [5, 0], pieF: [-5, 0], arma: { ang: -16, mano: "N" }, gesto: "furia", viento: 2, efectos: [{ tipo: "virote" }] },
+        { manoN: [5, 3], manoF: [8, 3], pieN: [5, 0], pieF: [-4, 0], arma: { ang: -6, mano: "N" }, gesto: "normal", viento: 1 }
       ][f];
     } else if (tipo === "laud" || tipo === "flauta") {
       const fl = tipo === "flauta";
@@ -356,7 +356,7 @@
       const bas = tipo === "baston" || tipo === "baston_sol";
       P = [
         { agacha: 1, incl: -1, manoN: [-3, -2], manoF: [3, 5], pieN: [4, 0], pieF: [-5, 0], arma: conjuroArma(tipo), gesto: "furia", viento: 1, efectos: [{ tipo: "luz", mano: "N", nivel: 0 }] },
-        { sube: 1, resp: -1, manoN: [3, -9], manoF: [5, 2], pieN: [5, 1], pieF: [-5, 0], arma: Object.assign(conjuroArma(tipo), bas ? { ang: -88 } : {}), gesto: "furia", viento: 2, efectos: [{ tipo: "luz", mano: "N", nivel: 1 }] },
+        { sube: 1, resp: -1, manoN: [-2, -11], manoF: [5, 2], pieN: [5, 1], pieF: [-5, 0], arma: Object.assign(conjuroArma(tipo), bas ? { ang: -88 } : {}), gesto: "furia", viento: 2, efectos: [{ tipo: "luz", mano: "N", nivel: 1 }] },
         { incl: 3, cad: 2, agacha: 1, manoN: [9, -1], manoF: [7, 3], pieN: [8, 0], pieF: [-5, 0], arma: Object.assign(conjuroArma(tipo), bas ? { ang: -38 } : {}), gesto: "furia", viento: 3, efectos: [{ tipo: "luz", mano: "N", nivel: 2 }, { tipo: "rayas" }] },
         { incl: 1, manoN: [5, 3], manoF: [3, 6], pieN: [6, 0], pieF: [-5, 0], arma: conjuroArma(tipo), gesto: "normal", viento: 1, efectos: [{ tipo: "luz", mano: "N", nivel: 0, apaga: true }] }
       ][f];
