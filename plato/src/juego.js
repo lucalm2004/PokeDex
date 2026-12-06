@@ -24,6 +24,8 @@ const reducido = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: re
 const RAPIDO = /rapido/.test(location.hash);
 const CONSUMIBLES = TIENDA.ZURRON;
 const RELIQUIAS = TIENDA.RELIQUIAS;
+/* [MECÁNICAS] elementos y reacciones, vínculos, campamento, contratos y grados de leyenda (mecanicas.js). */
+const MEC = typeof MECANICAS !== "undefined" ? MECANICAS : null;
 const leer = (k, def) => { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; } };
 const escribir = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
 
@@ -100,6 +102,7 @@ const LOGROS = {
   record: { nombre: "Nuevo récord", desc: "Supera tu mejor puntuación." },
   huida: { nombre: "Retirada táctica", desc: "Huye de un combate con una bomba de humo." }
 };
+if (MEC) Object.assign(LOGROS, MEC.LOGROS); /* [MECÁNICAS] logros nuevos */
 const MEJORAS = {
   alforjas: { nombre: "Alforjas", desc: "+1 poción al empezar.", coste: 6, max: 3 },
   herencia: { nombre: "Herencia", desc: "+10 po por héroe al empezar.", coste: 6, max: 3 },
@@ -122,7 +125,7 @@ function puntuacion() {
   if (!S) return 0;
   const m = S.marcador || {}, a = Math.max(0, S.acto) + (S.final ? 1 : 0);
   const base = (m.bajas || 0) * 10 + (m.elites || 0) * 40 + (m.jefes || 0) * 150 + Math.floor((m.oro || 0) / 2) + (S.reliquias || []).length * 25 + (m.rachaMax || 0) * 20 + a * 100 + (S.final ? 300 : 0) - (S.intentos || 0) * 75;
-  return Math.max(0, Math.round(base * ({ facil: 0.6, normal: 1, dificil: 1.6 }[S.dificultad] || 1)));
+  return Math.max(0, Math.round(base * ({ facil: 0.6, normal: 1, dificil: 1.6 }[S.dificultad] || 1) * (MEC ? MEC.multPuntos() : 1))); /* [MECÁNICAS] leyenda */
 }
 function htmlPuntos() {
   if (!S || S.puntos === undefined) return "";
@@ -139,7 +142,7 @@ function registrarAventura(fin) {
   m.historial = m.historial || []; m.records = m.records || {};
   const mejor = st.reduce((a, x, i) => (x && x.mejor > a.v ? { v: x.mejor, q: S.players[i] && S.players[i].nombre } : a), { v: 0, q: "" });
   const bajas = st.reduce((a, x) => a + ((x && x.bajas) || 0), 0);
-  m.historial.unshift({ f: Date.now(), fin, acto: S.acto, dif: S.dificultad, grupo: S.players.map(p => `${p.nombre} (${CLASES[p.clase].nombre} ${p.nivel})`), bajas, mejor, puntos: S.puntos });
+  m.historial.unshift({ f: Date.now(), fin, acto: S.acto, dif: S.dificultad, leyenda: S.leyenda || 0, grupo: S.players.map(p => `${p.nombre} (${CLASES[p.clase].nombre} ${p.nivel})`), bajas, mejor, puntos: S.puntos });
   m.historial = m.historial.slice(0, 8);
   const R_ = m.records;
   R_.aventuras = (R_.aventuras || 0) + 1;
@@ -149,6 +152,7 @@ function registrarAventura(fin) {
   R_.bajas = Math.max(R_.bajas || 0, bajas);
   R_.puntos = Math.max(R_.puntos || 0, S.puntos);
   guardarMeta(m);
+  if (MEC) MEC.alTerminar(fin); /* [MECÁNICAS] desbloquea el siguiente grado de leyenda */
 }
 function meta() {
   const base = { runas: 0, logros: {}, mejoras: {}, bloqueos: 0, historial: [], records: {} };
@@ -182,6 +186,7 @@ function htmlAltar() {
         <p class="quien">${R_.aventuras} aventura${R_.aventuras > 1 ? "s" : ""} · ${R_.victorias || 0} victoria${R_.victorias === 1 ? "" : "s"} · hasta el acto ${ROMANOS[Math.max(0, (R_.actoMax || 1) - 1)]}${R_.puntos ? ` · récord: ${R_.puntos} puntos` : ""}${R_.golpe && R_.golpe.v ? ` · mejor golpe: ${R_.golpe.v} (${esc(R_.golpe.q)})` : ""} · más bajas: ${R_.bajas || 0}</p>
         <ul class="lista-habs salon">${H_.map(a => `<li><p><b>${a.fin === "derrota" ? "Cayeron" : a.fin === "codicia" ? "Se lo quedaron todo" : "Vencieron"} · acto ${ROMANOS[Math.max(0, a.acto)]}</b><span>${new Date(a.f).toLocaleDateString("es")}</span></p><small>${a.grupo.map(esc).join(", ")}</small></li>`).join("")}</ul>`;
     })()}
+    ${MEC ? MEC.htmlAltar() : ""}
     <h3>Logros · ${Object.keys(m.logros).length}/${Object.keys(LOGROS).length}</h3>
     <ul class="logros">${Object.keys(LOGROS).map(k => `<li class="${m.logros[k] ? "ok" : ""}"><b>${m.logros[k] ? "★" : "☆"} ${LOGROS[k].nombre}</b><span>${LOGROS[k].desc}</span></li>`).join("")}</ul>`;
 }
@@ -415,7 +420,7 @@ const EJEMPLO = [
 
 /* ---------- Estado local, en línea y turnos ---------- */
 const red = { vistoEn: {}, listo: false, db: null, room: null, sala: null, mesa: null, doc: null, peers: [], subs: [], ultimo: null, pendiente: null, escribiendo: false, vistoAcc: {}, empezando: false };
-const sel = { heroes: [heroeAlAzar(0)], actual: 0, listo: false, fin: 0, online: false, dif: leer("dym-dif", "normal") };
+const sel = { heroes: [heroeAlAzar(0)], actual: 0, listo: false, fin: 0, online: false, dif: leer("dym-dif", "normal"), leyenda: +leer("dym-leyenda", "0") || 0 };
 
 const esHost = () => !!red.doc && red.doc.host === miId;
 /* ¿Puede actuar ahora este dispositivo (o el jugador remoto cuyo turno ejecuta el anfitrión)? */
@@ -531,7 +536,7 @@ function salirPartida(silencioso) {
 function publicarPresencia(extra = {}) {
   if (!red.sala) return;
   const h = sel.heroes[0];
-  red.sala.presence(Object.assign({ id: miId, heroe: { nombre: h.nombre, raza: h.raza, clase: h.clase, look: h.look }, listo: sel.listo, dif: sel.dif }, extra)).catch(() => {});
+  red.sala.presence(Object.assign({ id: miId, heroe: { nombre: h.nombre, raza: h.raza, clase: h.clase, look: h.look }, listo: sel.listo, dif: sel.dif, leyenda: sel.leyenda || 0 }, extra)).catch(() => {});
 }
 /* Jugadores de la sala con héroe elegido (yo incluido); el anfitrión primero. */
 function jugadoresSala() {
@@ -1175,6 +1180,7 @@ function gesto(i, clase) {
   if (S && escJuego && vista === "juego") { sincronizarEscenario(); clearTimeout(gesto.t); gesto.t = setTimeout(() => { if (S && escJuego && vista === "juego") { sincronizarEscenario(); renderGrupo(); } }, 720); }
 }
 function efectoLocal(e) {
+  if (MEC && MEC.efecto(e)) return; /* [MECÁNICAS] descubrimientos del bestiario y grados de leyenda */
   if (escJuego && (EFECTOS_ESCENA.has(e.tipo) || e.tipo === "salto")) escJuego.efecto(e);
   /* Al elegir camino, la interfaz se aparta y solo se ve al grupo andando por el mapa. */
   if (e.tipo === "ir" && !RAPIDO) { const pj = $("#p-juego"); pj.classList.add("andando"); clearTimeout(fx.tAndar); fx.tAndar = setTimeout(() => pj.classList.remove("andando"), 1700); }
@@ -1280,6 +1286,7 @@ function aplicarFx(f = {}, actor) {
     actor.alin = D.moverMoral(actor.alin, f.moral);
     if (actor.alin !== antes) out.push(`${actor.nombre}: ${ALINEAMIENTOS[actor.alin].toLowerCase()}`);
   }
+  if (MEC) MEC.aplicarFx(f, actor, out); /* [MECÁNICAS] vínculo, receta, guiso, guardia */
   out.push(...ganarXp(f.xp));
   return out;
 }
@@ -1719,6 +1726,7 @@ function nuevaPartida(defs, codigo, dificultad = "normal") {
   if (AG) log(`Augurio del día · ${AG.nombre}: ${AG.desc}`, "esc");
   log(`Comienza la aventura (${DIFICULTADES[S.dificultad].nombre}): ${S.players.map(p => `${p.nombre} (${nombreRazaClase(p)})`).join(", ")}.`);
   if (S.players.length === 1) { const p = S.players[0]; p.almaBase += 4; p.alma += 4; }
+  if (MEC) MEC.iniciarPartida(sel.leyenda); /* [MECÁNICAS] grado de leyenda y vínculos */
   submenu = null; modal = null; vista = "juego";
   siguienteActo();
   if (AG && S.esc && S.esc.tipo === "relato") { S.esc.texto += ` <b>Augurio del día · ${AG.nombre}:</b> ${AG.desc}`; guardar(); render(); }
@@ -1758,10 +1766,11 @@ function acampar() {
   S.zurron.racion -= costeAcampar();
   S.descanso = S.mapa.fila;
   const levantados = S.players.filter(p => p.alma <= 0).map(p => p.nombre);
-  S.players.forEach(p => { curar(p, Math.ceil(maxAlma(p) * 0.4)); p.pm = Math.min(pmMax(p), (p.pm || 0) + Math.ceil(pmMax(p) * 0.7)); p.est = {}; });
+  S.players.forEach(p => { curar(p, Math.ceil(maxAlma(p) * (MEC ? MEC.curaAcampar() : 0.4))); p.pm = Math.min(pmMax(p), (p.pm || 0) + Math.ceil(pmMax(p) * 0.7)); p.est = {}; });
   log(`Acampáis y coméis algo caliente${levantados.length ? `. ${levantados.join(" y ")} vuelve${levantados.length > 1 ? "n" : ""} en sí` : ""}.`, "ok");
   fx({ tipo: "descanso", texto: "Acampáis", sub: levantados.length ? `${levantados.join(" y ")} se levanta${levantados.length > 1 ? "n" : ""}` : "+40 % PG · +70 % maná" });
   S.players.forEach((p, i) => fx({ tipo: "cura", objetivo: "h" + i }));
+  if (MEC) MEC.escenaCampamento(); /* [MECÁNICAS] escena junto al fuego con decisiones */
   guardar(); render();
 }
 function volverAlMapa() {
@@ -1958,7 +1967,7 @@ function elegirFinal(clave) {
   S.final = clave;
   log(`Final: ${FINALES[clave].titulo}`, "esc");
   registrarAventura(clave);
-  fx({ tipo: "runas", n: Math.ceil(10 * dif().runas) });
+  fx({ tipo: "runas", n: Math.ceil(10 * dif().runas * (MEC ? MEC.multRunas() : 1)) }); /* [MECÁNICAS] leyenda */
   if (!S.abismo) log("Bajo el tesoro algo se mueve... El Acto V, el Abismo, queda desbloqueado en este móvil.", "esc");
   if (S.dificultad === "dificil") fx({ tipo: "logro", id: "pesadilla" });
   guardar(); render();
@@ -2029,7 +2038,7 @@ function precio(p, id) {
   const desc = (p.clase === "picaro" ? 0.75 : 1) * (reliquia("tasador") ? 0.9 : 1) * (augurio("mercaderes") ? 0.8 : 1) * (S.regateo ? 0.9 : 1) * (art && art.oferta ? 0.6 : 1);
   /* Cuanto más lejos de casa, más caro: el oro vale menos en cada acto (salvo los básicos). */
   const lejos = art && art.fijo ? 1 : 1 + 0.15 * Math.max(0, S.acto);
-  return Math.ceil(base * amigos * desc * lejos);
+  return Math.ceil(base * amigos * desc * lejos * (MEC ? MEC.multPrecio() : 1)); /* [MECÁNICAS] leyenda */
 }
 const precioVenta = id => Math.max(1, Math.floor(OBJETOS[id].precio * (OBJETOS[id].tipo === "consumible" ? 0.4 : 0.5)));
 const costeRenovar = () => 8 + 4 * Math.max(0, S.acto) + 6 * ((S.tienda && S.tienda.renovado) || 0);
@@ -2247,7 +2256,9 @@ function caidaHeroe(i) {
   if (objEspecial(p, "reloj") && !(p.fl || {}).reloj) { p.fl = p.fl || {}; p.fl.reloj = true; p.alma = Math.ceil(maxAlma(p) / 2); fx({ tipo: "cura", objetivo: "h" + i }); fx({ tipo: "numero", objetivo: "h" + i, texto: "¡TIEMPO ATRÁS!", color: RP.mar[4], fila: 2 }); return `. ¡El reloj de arena se rebobina y ${p.nombre} recupera ${p.alma} PG!`; }
   if (objEspecial(p, "fenix") && !(p.fl || {}).fenix) { p.fl = p.fl || {}; p.fl.fenix = true; p.alma = 1; fx({ tipo: "cura", objetivo: "h" + i }); return `. ¡El amuleto del fénix arde y ${p.nombre} sigue en pie!`; }
   if (reliquia("pluma") && S.plumaActo !== S.acto) { S.plumaActo = S.acto; p.alma = Math.ceil(maxAlma(p) / 2); fx({ tipo: "cura", objetivo: "h" + i }); fx({ tipo: "numero", objetivo: "h" + i, texto: "¡PLUMA DE FÉNIX!", color: RP.fuego[3], fila: 2 }); return `. ¡La pluma de fénix arde y ${p.nombre} se levanta con ${p.alma} PG!`; }
+  if (MEC) { const sv = MEC.salvarHeroe(i); if (sv) return sv; } /* [MECÁNICAS] vínculo «inseparables» */
   if (c) c.caidos++;
+  if (MEC) MEC.alCaer(i); /* [MECÁNICAS] furia vengadora */
   return `. ¡${p.nombre} cae!`;
 }
 /* Ataque especial de cada monstruo: cada N rondas sustituye a su primer ataque. */
@@ -2486,6 +2497,7 @@ function crearRival(clave, o = {}) {
     const v = azarDe(VARIANTES_JEFE[clave]);
     v.aplica(r); r.mod = { nombre: v.sufijo, desc: v.desc }; r.nombre = `${r.nombre} ${v.sufijo}`;
   }
+  if (MEC) MEC.ajustarRival(r, o); /* [MECÁNICAS] grados de leyenda */
   return r;
 }
 function crearRivalBase(clave, o = {}) {
@@ -2533,7 +2545,7 @@ function iniciarCombate(sc) {
   const n = S.players.length;
   const rivales = [crearRival(sc.enemigo, { jefe: sc.esJefe, elite: sc.esElite })];
   if (!sc.esJefe && !sc.unico) {
-    const extra = Math.random() < (S.acto === 0 ? 0.35 : 0.55) ? (S.acto >= 2 && Math.random() < 0.35 ? 2 : 1) : 0;
+    const extra = Math.random() < (S.acto === 0 ? 0.35 : 0.55) + (MEC ? MEC.extraEsbirros() : 0) ? (S.acto >= 2 && Math.random() < 0.35 ? 2 : 1) : 0;
     if (extra) {
       rivales[0] = crearRival(sc.enemigo, { elite: sc.esElite, factor: 0.8 });
       for (let k = 0; k < extra; k++) rivales.push(crearRival(azarDe(ESBIRROS[Math.max(0, S.acto)]), { esbirro: true, factor: 0.45 }));
@@ -2571,6 +2583,7 @@ function iniciarCombate(sc) {
     else if (A.efecto === "fuerte") { r.atk += A.valor || 2; log(A.texto, "ko"); }
   });
   if (S.memoria && S.memoria.aliado && Math.random() < 0.4) { fx({ tipo: "tajo", objetivo: "e0" }); log(`¡Thrain irrumpe con su hacha! → ${danarRival(0, tirar(2, 8), "fisica", false)}`, "ok"); }
+  if (MEC) MEC.iniciarCombate(c, sc); /* [MECÁNICAS] contrato del gremio y clima */
   c.fase = "plan"; c.planes = {};
   c.equipo = Math.max(c.equipo || 0, S.equipoGuardado || 0, sc.esJefe ? 50 : 0, reliquia("arena") ? 40 : 0);
   if (reliquia("alba")) { c.escudo = true; log("El escudo del alba brilla: el primer golpe enemigo no llegará.", "ok"); }
@@ -2769,10 +2782,13 @@ function danarRival(k, base, clase, crit, extra = 1, rampa, porHeroe = -1) {
   if (r.resiste === clase) { mult = 0.5; nota = " (lo resiste)"; }
   if (r.debil === clase) { mult = 2; nota = " (¡punto débil!)"; }
   if (extra > 1 && extra > mult) { mult = extra; nota = " (¡doble contra no muertos!)"; }
+  /* [MECÁNICAS] debilidades y resistencias elementales y clima */
+  if (MEC) { const em = MEC.multElemental(r, k, clase, porHeroe, mult); mult = em.mult; nota += em.nota; }
   const combo = porHeroe >= 0 && !!r.marca && r.marca.por !== porHeroe;
+  const marcaPor = combo ? r.marca.por : -1;
   if (combo) { r.marca = null; c.combos++; }
   dmg = mult < 1 ? Math.max(1, Math.floor(dmg * mult)) : Math.round(dmg * mult);
-  if (combo) dmg = Math.round(dmg * 1.5);
+  if (combo) dmg = Math.round(dmg * (MEC ? MEC.combo(marcaPor, porHeroe) : 1.5)); /* [MECÁNICAS] combo con nombre y vínculo */
   if (r.est.congelado) { dmg = Math.round(dmg * 1.5); nota += " (¡congelado!)"; }
   r.hp = Math.max(0, r.hp - dmg);
   /* Golpe de gracia: un enemigo (no jefe) que queda tocado de muerte cae del todo (más con el hacha del verdugo). */
@@ -2812,7 +2828,8 @@ function danarRival(k, base, clase, crit, extra = 1, rampa, porHeroe = -1) {
     if (vamp && ph.alma > 0) { const cu = curar(ph, vamp); if (cu) { fx({ tipo: "cura", objetivo: "h" + porHeroe }); fx({ tipo: "numero", objetivo: "h" + porHeroe, texto: "+" + cu, color: RP.hoja[4], fila: 1 }); } }
   }
   else comprobarFase(k);
-  return `${dmg} de daño${c.rivales.length > 1 ? ` a ${r.nombre}` : ""}${nota}${combo ? " · ¡COMBO!" : ""}${gracia ? " · ¡golpe de gracia!" : ""}${r.hp <= 0 && c.rivales.length > 1 ? " · ¡cae!" : ""}`;
+  const reac = MEC ? MEC.reaccion(k, porHeroe) : ""; /* [MECÁNICAS] reacción elemental */
+  return `${dmg} de daño${c.rivales.length > 1 ? ` a ${r.nombre}` : ""}${nota}${combo ? " · ¡COMBO!" : ""}${gracia ? " · ¡golpe de gracia!" : ""}${r.hp <= 0 && c.rivales.length > 1 ? " · ¡cae!" : ""}${reac}`;
 }
 function comprobarFase(k) {
   const c = S.combate, r = c.rivales[k], F = FASES[r.clave];
@@ -2901,7 +2918,7 @@ function accion(tipo, arg) {
   if (!resolviendo || c.enemigoActua) return;
   const p = S.players[S.turno], yo = "h" + S.turno;
   const arma = obj(p.equipo.arma) || {};
-  const fin = () => { submenu = null; const r = terminarAccion; terminarAccion = null; if (r) r(); };
+  const fin = () => { if (MEC) MEC.golpe(null); submenu = null; const r = terminarAccion; /* [MECÁNICAS] limpia el elemento del golpe */ terminarAccion = null; if (r) r(); };
   const marcar = r => { r.marca = { por: S.turno }; };
   if (tipo === "hab") {
     const [slot, qs, ts] = String(arg).split(":");
@@ -2943,6 +2960,7 @@ function accion(tipo, arg) {
           const elem = forma === "tajo" || forma === "flecha" ? null : elemDe(p, id, h);
           fx({ tipo: forma === "tajo" ? "tajo" : "proyectil", actor: yo, objetivo: "e" + k, forma, rampa, elem });
           const antes = rr.hp;
+          if (MEC) MEC.golpe(MEC.elementoHab(p, id, h), id); /* [MECÁNICAS] elemento del golpe */
           for (let g = 0; g < (h.golpes || 1) && rr.hp > 0; g++)
           {
             /* Cada golpe extra se ve: otra flecha, otro tajo u otro orbe. */
@@ -3064,6 +3082,7 @@ function accion(tipo, arg) {
     const q = +qs || 0, t = objetivoValido(ts === undefined ? c.objetivo : +ts);
     c.equipo = A.sello.recarga || 0;
     rachar(S.turno, q);
+    if (MEC) MEC.golpe(MEC.elementoTipo(A.tipo)); /* [MECÁNICAS] */
     const blancos = A.area ? vivosR() : [t];
     fx({ tipo: "anuncio", texto: "⚡ " + A.nombre, sub: `${p.nombre} y ${A.con.nombre}`, tono: A.tipo });
     fx({ tipo: "destello", color: "rgba(255,201,92,0.35)" });
@@ -3122,6 +3141,7 @@ function accion(tipo, arg) {
     if (!S.zurron[o] || o === "bendicion" || !TIENDA.USO_COMBATE.includes(o)) return;
     const t = objetivoValido(ts === undefined ? c.objetivo : +ts), r = c.rivales[t];
     S.zurron[o]--;
+    if (MEC) MEC.golpe(MEC.elemObjeto(o)); /* [MECÁNICAS] fuego, escarcha, relámpago, agua bendita y ácido tienen elemento */
     if (o === "pocion" || o === "superior") {
       const q = masHerido(), qi = idx(q);
       const real = curar(q, o === "pocion" ? 8 : maxAlma(q));
@@ -3173,6 +3193,7 @@ function accion(tipo, arg) {
   }
   if (tipo === "forcejeo") {
     const t = objetivoValido(c.objetivo);
+    if (MEC) MEC.golpe("fisico"); /* [MECÁNICAS] */
     fx({ tipo: "ataque", actor: yo }); fx({ tipo: "tajo", actor: yo, objetivo: "e" + t });
     log(`${p.nombre} forcejea a la desesperada → ${danarRival(t, tirar(1, 4, Math.max(0, stat(p, "ani"))), "fisica", false, 1, undefined, S.turno)}`, "ok");
     return fin();
@@ -3472,7 +3493,7 @@ function victoria() {
   if (c.combos >= 3) fx({ tipo: "logro", id: "combos" });
   if (principal.clave === "mimico") fx({ tipo: "logro", id: "mimico" });
   if (c.bloqueos) fx({ tipo: "bloqueos", n: c.bloqueos });
-  const runas = Math.ceil((sc.esJefe ? 3 : sc.esElite ? 1 : 0) * dif().runas);
+  const runas = Math.ceil((sc.esJefe ? 3 : sc.esElite ? 1 : 0) * dif().runas * (MEC ? MEC.multRunas() : 1)); /* [MECÁNICAS] leyenda */
   if (runas) { fx({ tipo: "runas", n: runas }); extra.push(`+${runas} runas`); }
   S.combate = null;
   objetivoLocal = null;
@@ -3488,6 +3509,7 @@ function victoria() {
   /* Jefes: bendición. Todos: premio a elegir (en élites y jefes, reliquias). */
   if (sc.esJefe) ofrecerBendiciones();
   ofrecerPremios(sc.esJefe ? "jefe" : sc.esElite ? "elite" : "combate");
+  if (MEC) extra.push(...MEC.alVencer(c)); /* [MECÁNICAS] premio del contrato */
   if (sc.esJefe && S.players.length >= 3) S.botin.push(sacarBotin(false));
   anunciarBotin();
   const fxV = Object.assign({}, sc.victoria.fx);
@@ -3739,10 +3761,10 @@ function renderSeleccion() {
     + (!sel.online && sel.heroes.length > 1 ? `<button type="button" class="chip-jugador mas" data-ui="sel-quitar">Quitar</button>` : "");
   /* Dificultad: la elige quien juega en local o el anfitrión; los demás ven la suya. */
   const manda = !sel.online || esHost();
-  if (!manda) { const hp = red.peers.find(x => x.presence && red.doc && x.presence.id === red.doc.host); if (hp && DIFICULTADES[hp.presence.dif]) sel.dif = hp.presence.dif; }
+  if (!manda) { const hp = red.peers.find(x => x.presence && red.doc && x.presence.id === red.doc.host); if (hp && DIFICULTADES[hp.presence.dif]) sel.dif = hp.presence.dif; if (hp && typeof hp.presence.leyenda === "number") sel.leyenda = hp.presence.leyenda; }
   if (!DIFICULTADES[sel.dif]) sel.dif = "normal";
-  $("#sel-dif").innerHTML = Object.keys(DIFICULTADES).map(k => `<button type="button" class="${k === sel.dif ? "sel" : ""}" data-ui="dif" data-k="${k}" ${manda ? "" : "disabled"} title="${DIFICULTADES[k].desc}">${DIFICULTADES[k].nombre}</button>`).join("");
-  $("#sel-dif-desc").textContent = DIFICULTADES[sel.dif].desc + (manda ? "" : " (la elige el anfitrión)");
+  $("#sel-dif").innerHTML = Object.keys(DIFICULTADES).map(k => `<button type="button" class="${k === sel.dif ? "sel" : ""}" data-ui="dif" data-k="${k}" ${manda ? "" : "disabled"} title="${DIFICULTADES[k].desc}">${DIFICULTADES[k].nombre}</button>`).join("") + (MEC ? MEC.htmlLeyenda(sel, manda) : "");
+  $("#sel-dif-desc").textContent = DIFICULTADES[sel.dif].desc + (MEC ? MEC.textoLeyenda(sel.leyenda || 0) : "") + (manda ? "" : " (la elige el anfitrión)");
   const listo = $("#sel-listo");
   if (!sel.online) listo.textContent = "¡A la aventura!";
   else if (esHost()) listo.textContent = `Empezar ya · ${jugadores.length} jugador${jugadores.length === 1 ? "" : "es"}`;
@@ -4293,7 +4315,7 @@ function renderCombate(el, sc, p0, mio0) {
   const t = miObjetivo(), r = c.rivales[t], e = ENEMIGOS[r.clave];
   const consumibles = TIENDA.USO_COMBATE.filter(k => S.zurron[k] > 0 && !(k === "humo" && c.jefe));
   const chips = [r.mod ? `<b title="${esc(r.mod.desc)}">${esc(r.mod.nombre.replace(/^./, x => x.toUpperCase()))}</b>` : c.elite && !r.esbirro ? "Élite" : "", r.jefe && r.fase === 2 ? "Fase 2" : "", r.jefe && (r.inmuneHasta ?? -9) >= c.ronda ? "Inmune a paralizar" : "", `CA ${caRival(r)}`, r.debil ? `Débil: ${TIPOS_DANO[r.debil]}` : "", r.resiste ? `Resiste ${TIPOS_DANO[r.resiste]}` : "",
-    r.marca ? "¡Listo para combo!" : "", c.escudo ? "Escudo" : ""].filter(Boolean)
+    r.marca ? "¡Listo para combo!" : "", c.escudo ? "Escudo" : "", ...(MEC ? MEC.chipsRival(r) : [])].filter(Boolean) /* [MECÁNICAS] debilidades descubiertas */
     .concat(Object.keys(r.est).filter(k => ESTADOS[k]).map(k => `<i class="est" style="--c:${ESTADOS[k].color}">${ESTADOS[k].nombre}${r.est[k] < 90 ? ` ${r.est[k]}` : ""}</i>`));
   const varios = c.rivales.length > 1;
   const etiquetas = plan ? S.players.map((x, i) => (x.alma > 0 && c.planes && c.planes[i] ? etiquetaPlan(i, c.planes[i]) : null)) : [];
@@ -4335,15 +4357,16 @@ function renderCombate(el, sc, p0, mio0) {
       return `<button type="button" class="suceso-btn" data-juego="suceso" data-v="1" ${mio ? "" : "disabled"}><canvas data-icono="${SC.icono}" data-tam="22" aria-hidden="true"></canvas><span><b>${SC.verbo}: ${SC.nombre.toLowerCase()}</b><small>${SC.desc}${sc.hasta > c.ronda ? " · quedan 2 rondas" : " · ¡última ronda!"}</small></span></button>`;
     })()}<div class="menu dos acciones">${p.habs.map((id, k) => {
       const h = H(id), coste = costeHab(p, h);
-      const ef = h.efecto !== "dano" ? "" : r.debil === h.tipo || (h.noMuerto && r.nomuerto) ? "alto" : r.resiste === h.tipo ? "bajo" : "";
-      const sub = resumenHab(id, p) + (h.area && varios ? ` <b class="ef area">a todos</b>` : "") + (ef === "alto" ? ` <b class="ef alto">¡Eficaz!</b>` : ef === "bajo" ? ` <b class="ef bajo">Poco eficaz</b>` : "");
+      const mx = MEC ? MEC.eficacia(p, id, h, r) : null; /* [MECÁNICAS] reacción posible o debilidad elemental descubierta */
+      const ef = (mx && mx.ef) || (h.efecto !== "dano" ? "" : r.debil === h.tipo || (h.noMuerto && r.nomuerto) ? "alto" : r.resiste === h.tipo ? "bajo" : "");
+      const sub = resumenHab(id, p) + (h.area && varios ? ` <b class="ef area">a todos</b>` : "") + (mx ? ` <b class="ef ${mx.ef}">${mx.txt}</b>` : ef === "alto" ? ` <b class="ef alto">¡Eficaz!</b>` : ef === "bajo" ? ` <b class="ef bajo">Poco eficaz</b>` : "");
       return boton(`data-juego="hab" data-v="${k}" data-tipo="${h.efecto === "dano" ? h.tipo : h.efecto === "cura" ? "cura" : "apoyo"}"${ef ? ` data-ef="${ef}"` : ""}`, h.nombre, coste ? `${coste} PM` : "∞", sub, !mio || (p.pm || 0) < coste);
     }).join("")}</div>
     ${p.habs.every(id => (p.pm || 0) < costeHab(p, H(id))) ? `<div class="menu">${boton('data-juego="accion" data-v="forcejeo" data-tipo="fisica"', "Forcejeo", "∞", `Sin maná: un golpe débil (1d4${fmt(stat(p, "ani"))})`, !mio)}</div>` : ""}
     <div class="fila-extra">${ataqueEquipo(p) && (c.equipo || 0) < 100 ? `<p class="energia" title="Se carga golpeando, con críticos, combos y defensas perfectas"><span>⚡ Equipo</span><i><b style="width:${c.equipo || 0}%"></b></i></p>` : ""}${boton('data-ui="objetos"', "Objetos", `${consumibles.reduce((a, k) => a + S.zurron[k], 0)}`, "", !mio || !consumibles.length)}${boton('data-juego="accion" data-v="fila"', filaDe(pi) === "delante" ? "Ir atrás" : "Ir delante", "", filaDe(pi) === "delante" ? "Menos golpes, −30 % cuerpo a cuerpo" : "Más daño, más golpes", !mio)}${boton('data-juego="accion" data-v="concentrar"', "Concentrarse", `${p.pm || 0}/${pmMax(p)}`, "+3 PM", !mio || (p.pm || 0) >= pmMax(p))}${S.anillo ? boton('data-juego="accion" data-v="anillo"', "Anillo", c.anilloUsado ? "usado" : "×1", "", !mio || c.anilloUsado) : ""}</div>`;
   el.innerHTML = `<div class="rivales${varios ? " varios" : ""}">${lista}</div>
     <div class="rival-info">${varios ? `<span class="etiqueta">Objetivo: ${esc(r.nombre)}</span>` : ""}<span class="chips">${chips.map(x => `<span>${x}</span>`).join("")}</span><button type="button" class="info" data-ui="bestia" data-k="${r.clave}" aria-label="Ver en el bestiario">ⓘ</button></div>
-    <p class="intencion"><span>Su turno:</span> ${intencion(c, t)}</p>
+    <p class="intencion"><span>Su turno:</span> ${intencion(c, t)}</p>${MEC ? MEC.htmlCombate(c) : ""}
     <ol class="orden">${orden}</ol>${menu}`;
   pintarIconos(el);
 }
@@ -4412,7 +4435,7 @@ function htmlFicha(p) {
     <span class="barra-xp grande"><i style="width:${pctXp(p)}%"></i></span>
     <h3>Habilidades (${p.habs.length}/4)</h3>
     <ul class="lista-habs">${p.habs.map(id => `<li><p><b>${H(id).nombre}</b><span>${resumenHab(id, p)}${H(id).usos ? ` · ${H(id).usos} usos` : ""}</span></p><small>${H(id).desc}</small></li>`).join("")}</ul>
-    <h3>Talentos</h3>${htmlArbol(p)}
+    <h3>Talentos</h3>${htmlArbol(p)}${MEC ? MEC.htmlVinculos(idx(p)) : ""}
     <dl class="habilidades"><dt>${cl.pasiva}</dt><dd>${cl.pasivaDesc}</dd><dt>${rz.pasiva}</dt><dd>${rz.pasivaDesc}</dd></dl>
     <ul class="equipo">${Object.keys(RANURAS).map(k => `<li><span class="etiqueta">${RANURAS[k]}</span> ${p.equipo[k] ? OBJETOS[p.equipo[k]].nombre : "—"}</li>`).join("")}</ul>`;
 }
@@ -4440,7 +4463,7 @@ function htmlCompendio(pestana, k) {
     const e = ENEMIGOS[x];
     return `<article class="bestia${x === k ? " destacada" : ""}"><canvas class="mini" data-tam="54" data-rival="enemigo:${x}"></canvas><div><h3>${e.nombre}</h3>
       <p class="bloque-stats">${e.tipo} · VD ${e.vd} · CA ${e.ca} · PG ${e.alma}${e.resiste ? ` · resiste ${TIPOS_DANO[e.resiste]}` : ""}${e.debil ? ` · débil a ${TIPOS_DANO[e.debil]}` : ""}</p>
-      <p><b>${e.rasgoDesc}</b> ${e.lore}</p></div></article>`;
+      ${MEC ? MEC.htmlBestia(x) : ""}<p><b>${e.rasgoDesc}</b> ${e.lore}</p></div></article>`; /* [MECÁNICAS] elementos descubiertos */
   }).join("") || `<p class="espera">Aún no os habéis cruzado con ningún monstruo.</p>`;
   if (pestana === "estados") cuerpo = Object.keys(ESTADOS).map(k => `<article><h3 style="color:${ESTADOS[k].color}">${ESTADOS[k].nombre}</h3><p>${ESTADOS[k].desc}</p></article>`).join("")
     + `<article><h3>Ataques especiales</h3><p>Cada monstruo tiene uno. «Su turno» avisa cuándo lo usará y qué estado provoca.</p></article>`;
@@ -4588,6 +4611,7 @@ document.addEventListener("click", ev => {
     case "altar": return abrirModal({ tipo: "altar" });
     case "aspecto": return abrirModal({ tipo: "aspecto" });
     case "mejora": return comprarMejora(ds.k);
+    case "leyenda": if (MEC) { sel.leyenda = MEC.ciclarLeyenda(sel.leyenda); escribir("dym-leyenda", String(sel.leyenda)); if (sel.online) publicarPresencia(); renderSeleccion(); } return; /* [MECÁNICAS] */
     case "dif": sel.dif = ds.k; escribir("dym-dif", ds.k); if (sel.online) publicarPresencia(); return renderSeleccion();
     case "velocidad": { const ks = Object.keys(VELOCIDADES), act = ks.find(k => VELOCIDADES[k] === VEL) || "rapida", sig = ks[(ks.indexOf(act) + 1) % ks.length]; VEL = VELOCIDADES[sig]; escribir("dym-vel", sig); return renderModal(); }
     case "musica": MUSICA.on = !MUSICA.on; escribir("dym-musica", MUSICA.on ? "1" : "0"); musica(pistaActual()); return renderModal();
@@ -4616,7 +4640,10 @@ document.addEventListener("submit", ev => {
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && modal) cerrarModal(); });
 window.addEventListener("resize", () => { if (S && S.modo === "mapa") requestAnimationFrame(dibujarLineas); });
 
-if (/^#prueba/.test(location.hash)) window.__dym = { xp: n => { ganarXp(n); render(); }, mini: (t, o) => minijuego(t, o || {}, q => { window.__dym.q = q; }), estado: () => S, H, render: () => render(), siguienteActo: () => siguienteActo(), ir: tipo => { S.siguiente = [{ nodo: tipo }]; procesarSiguiente(); }, reliquia: id => { ganarReliquia(id); render(); }, interno: () => ({ resolviendo, ocupado, tiradaEnCurso, terminar: !!terminarAccion, ventana: !!ventana, certeroActivo, vista, esperandoHost }) };
+/* [MECÁNICAS] puente: mecanicas.js lee el estado y usa estas piezas de juego.js. */
+if (MEC) MEC.conectar({ S: () => S, fx, log, meta, guardarMeta, ganarLogro, festejar, anunciarLocal: anunciar, danarRival, ponerEstado, curar, maxAlma, aplicarFx, ganarReliquia, sacarBotin, rareza, elemDe, nodoActual,
+  fondoActual: () => (S && S.mapa ? fondoNodo(S.mapa.fila, S.mapa.col) : ACTOS[Math.max(0, S ? S.acto : 0)].fondos[0]), tirar, esc, RP, OBJETOS, RELIQUIAS, ENEMIGOS, MODS_ELITE, USO_COMBATE: TIENDA.USO_COMBATE });
+if (/^#prueba/.test(location.hash)) window.__dym = { mec: () => (MEC ? MEC.contadores() : null), xp: n => { ganarXp(n); render(); }, mini: (t, o) => minijuego(t, o || {}, q => { window.__dym.q = q; }), estado: () => S, H, render: () => render(), siguienteActo: () => siguienteActo(), ir: tipo => { S.siguiente = [{ nodo: tipo }]; procesarSiguiente(); }, reliquia: id => { ganarReliquia(id); render(); }, interno: () => ({ resolviendo, ocupado, tiradaEnCurso, terminar: !!terminarAccion, ventana: !!ventana, certeroActivo, vista, esperandoHost }) };
 render();
 if (typeof INTERFAZ !== "undefined") INTERFAZ.pintar(document);
 conectar();
