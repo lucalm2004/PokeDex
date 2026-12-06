@@ -1287,6 +1287,8 @@ function aplicarFx(f = {}, actor) {
     if (actor.alin !== antes) out.push(`${actor.nombre}: ${ALINEAMIENTOS[actor.alin].toLowerCase()}`);
   }
   if (MEC) MEC.aplicarFx(f, actor, out); /* [MECÁNICAS] vínculo, receta, guiso, guardia */
+  /* Campañas (campanas.js): efectos campana, cmarca, cquita, cpista y cadios. */
+  if (typeof CAMPANAS !== "undefined") CAMPANAS.aplicarFx(S, f, out, actor);
   out.push(...ganarXp(f.xp));
   return out;
 }
@@ -1591,6 +1593,9 @@ function crearEscena(tipo) {
       { txt: "Ofrecer oro (−15 po cada uno)", stat: null, ok: { t: "El oro se funde en la piedra y escupe un objeto.", fx: { oro: -15, botin: true } } },
       { txt: "Destrozar el altar", stat: "ani", cd: 13, ok: { t: "La piedra estalla y libera la luz atrapada.", fx: { xp: 6, almaTodos: 4, moral: 1 } }, ko: { t: "La piedra se defiende con fuego negro.", fx: { almaTodos: -4 } } }] };
   if (tipo === "evento") {
+    /* Campañas: a veces el suceso es de la trama (o una pista del traidor). */
+    const ce = typeof CAMPANAS !== "undefined" && CAMPANAS.escenaEvento(S);
+    if (ce) return Object.assign({ fondo: azarDe(A.fondos) }, ce);
     const mem = S.memoria || {};
     const lugar = (nodoActual() || {}).lugar;
     const base = EVENTOS.filter(e => !S.vistosEv.includes(e.id) && (e.requiere ? !!mem[e.requiere] && e.actos.includes(S.acto) : (e.acto === S.acto || e.acto === null) && !e.lugar));
@@ -1626,8 +1631,10 @@ function crearEscena(tipo) {
   if (tipo === "tesoro") return { tipo: "tesoro", fondo: azarDe(A.fondos), titulo: "Un cofre olvidado", texto: azarDe(COFRES) };
   if (tipo === "tienda") return { tipo: "tienda", tienda: A.tienda, fondo: azarDe(A.fondos), pnj: TIENDAS[A.tienda].pnj, titulo: TIENDAS[A.tienda].nombre };
   if (tipo === "hoguera") return Object.assign({ tipo: "prueba", fondo: azarDe(A.fondos) }, JSON.parse(JSON.stringify(HOGUERA)));
-  return { tipo: "combate", esJefe: true, enemigo: A.jefe, fondo: A.fondoJefe, titulo: ENEMIGOS[A.jefe].nombre, texto: A.jefeTexto,
+  const jefe = { tipo: "combate", esJefe: true, enemigo: A.jefe, fondo: A.fondoJefe, titulo: ENEMIGOS[A.jefe].nombre, texto: A.jefeTexto,
     victoria: { t: VICTORIAS_JEFE[S.acto], fx: { xp: 10 + S.acto * 3, oro: 25, superior: 1 } } };
+  /* Campañas: el jefe cambia de nombre, texto, victoria y a veces de monstruo según la trama. */
+  return typeof CAMPANAS !== "undefined" ? CAMPANAS.ajustarJefe(S, jefe) : jefe;
 }
 
 const COFRES = [
@@ -1736,6 +1743,9 @@ const ultimoActo = () => (S && S.abismo ? 4 : 3);
 function siguienteActo() {
   S.modo = "escena"; S.fase = "elegir"; S.resultado = null; S.combate = null; S.tienda = null;
   if (S.acto >= ultimoActo()) {
+    /* Campañas: cada trama tiene su escena final (las opciones dependen de las decisiones). */
+    const fc = typeof CAMPANAS !== "undefined" && CAMPANAS.escenaFinal(S);
+    if (fc) { S.esc = fc; guardar(); return render(); }
     const abismo = S.acto >= 4;
     S.esc = { tipo: "final", fondo: abismo ? "ruinas" : "guarida", titulo: abismo ? "La luz vuelve" : "El tesoro del dragón",
       texto: (abismo ? "Subís del Abismo con las manos vacías y los ojos llenos de estrellas. Arriba sigue el tesoro del dragón. " : "Oro de mil reinos. ") + "Villabruma está medio quemada y los enanos llevan cien años sin hogar. ¿Qué hacéis con él?",
@@ -1752,6 +1762,8 @@ function siguienteActo() {
   const H = D.HISTORIA && D.HISTORIA[S.acto];
   S.siguiente = H && H.intro ? [{ historia: "intro" }] : [];
   S.esc = { tipo: "relato", fondo: typeof MUNDO !== "undefined" ? "mundo" : ACTOS[S.acto].fondos[0], titulo: `Acto ${ROMANOS[S.acto]}: ${ACTOS[S.acto].nombre}`, texto: ACTOS[S.acto].intro, boton: S.siguiente.length ? "Continuar" : "Ver el mapa" };
+  /* Campañas: en el Acto I se elige trama; en cada acto, su relato y lo que se encadena después. */
+  if (typeof CAMPANAS !== "undefined") CAMPANAS.alEmpezarActo(S);
   S.guardadoActo = null; S.guardadoActo = JSON.stringify(S);
   log(`Acto ${ROMANOS[S.acto]} · ${ACTOS[S.acto].nombre}`, "esc");
   guardar(); render();
@@ -1811,11 +1823,17 @@ function elegirNodo(j) {
 function escenaHistoria(parte) {
   const H = D.HISTORIA[S.acto][parte];
   S.historia[`${S.acto}:${parte}`] = true;
+  /* Campañas: la trama elegida pone sus propias escenas (la de Ignárax usa las de siempre). */
+  const cs = typeof CAMPANAS !== "undefined" && CAMPANAS.escenaHistoria(S, parte);
+  if (cs) return cs;
   const v = (H.variantes || []).find(x => S.memoria[x.requiere]);
   const base = Object.assign({}, H, v ? { texto: v.texto || H.texto, opciones: v.opciones || H.opciones } : {});
   return { tipo: "prueba", historia: true, fondo: azarDe(ACTOS[S.acto].fondos), titulo: base.titulo, texto: base.texto, pnj: base.pnj, opciones: JSON.parse(JSON.stringify(base.opciones || [{ txt: "Seguir", stat: null, ok: { t: "", fx: {} } }])) };
 }
 function escenaViaje() {
+  /* Campañas: sucesos de la trama y pistas del traidor. */
+  const cv = typeof CAMPANAS !== "undefined" && CAMPANAS.escenaViaje(S);
+  if (cv) return cv;
   /* A veces alguien se ofrece a acompañaros. */
   if (!S.companero && Math.random() < 0.28) {
     const ids = Object.keys(COMPANEROS).filter(k => !(S.vistosComp || []).includes(k));
@@ -1894,6 +1912,8 @@ function procesarSiguiente() {
     abrirTienda(S.esc);
     guardar(); return render();
   }
+  /* Campañas: elección de trama, relato del acto, escena de origen y acusación del traidor. */
+  if (sig.campana) { const e = typeof CAMPANAS !== "undefined" && CAMPANAS.escena(S, sig.campana); if (!e) return procesarSiguiente(); S.esc = e; if (!e.fondo) e.fondo = paisaje; log(`Historia · ${e.titulo}`, "esc"); guardar(); return render(); }
   if (sig.historia) { S.esc = escenaHistoria(sig.historia); S.esc.fondo = paisaje; log(`Historia · ${S.esc.titulo}`, "esc"); }
   else if (sig.viaje) { const e = escenaViaje(); if (!e) return procesarSiguiente(); S.esc = opcionDeClase(e); e.fondo = paisaje; log(`Por el camino · ${e.titulo}`, "esc"); }
   else {
@@ -2367,6 +2387,8 @@ const COMPANEROS = {
   sauce: { nombre: "Sauce", sprite: "driada", desc: "Dríada que cura heridas con savia y canciones.", ataque: "Savia curativa", cura: [2, 4], combates: 3, coste: 10, texto: "Una dríada os sigue entre los árboles: «Vuestras heridas huelen a muerte. Dejadme acompañaros un trecho.»" },
   ascua: { nombre: "Ascua", sprite: "forastero", desc: "El forastero de las brasas. Nadie sabe qué quiere.", ataque: "Lengua de fuego", tipo: "arcana", dado: [2, 6], aplica: ["quemadura", 2, 0.6], combates: 2, coste: 0, texto: "Ascua aparece junto al fuego, como siempre: «Caminaré con vosotros un rato. No me deis las gracias todavía.»" }
 };
+/* Campañas: compañeros propios de cada trama (Nieve, Ysolde, Bastian, Rasca, Corvo). */
+if (typeof CAMPANAS !== "undefined") Object.assign(COMPANEROS, CAMPANAS.COMPANEROS);
 function unirCompanero(id, out = []) {
   const C = COMPANEROS[id];
   if (!C) return;
@@ -2512,7 +2534,8 @@ function crearRivalBase(clave, o = {}) {
   const suave = n === 1 || S.acto <= 0;
   const base = Math.floor(niv / 3) + (o.elite ? 1 : 0) + Math.max(0, D_.atk - (suave ? 1 : 0));
   return {
-    clave, nombre: o.esbirro ? NOMBRE_ESBIRRO[clave] || e.nombre : e.nombre, hp, hpMax: hp,
+    /* Campañas: el jefe lleva el nombre que le da la trama. */
+    clave, nombre: o.esbirro ? NOMBRE_ESBIRRO[clave] || e.nombre : (o.jefe && typeof CAMPANAS !== "undefined" && CAMPANAS.nombreJefe(S, clave)) || e.nombre, hp, hpMax: hp,
     ataques: o.esbirro ? 1 : e.ataques + (n >= 4 ? 1 : 0), atk: e.atk, atkMod: base, atkBase: base,
     danoExtra: Math.floor(niv / 2) + (o.elite ? 1 : 0) + Math.max(0, D_.dano - (suave ? 1 : 0)) - (o.esbirro ? 1 : 0),
     regenera: o.esbirro ? 0 : e.regenera || 0, area: o.esbirro ? null : e.area || null, estado: o.esbirro ? null : e.estado || null,
@@ -2582,6 +2605,8 @@ function iniciarCombate(sc) {
     else if (A.efecto === "cura") { r.hpMax += A.valor || 10; r.hp += A.valor || 10; log(A.texto, "ko"); }
     else if (A.efecto === "fuerte") { r.atk += A.valor || 2; log(A.texto, "ko"); }
   });
+  /* Campañas: ayudas y estorbos del jefe según las decisiones de la trama, el presagio y la acusación. */
+  if (sc.esJefe && typeof CAMPANAS !== "undefined") CAMPANAS.alEmpezarJefe(S, rivales[0], { danar: v => danarRival(0, v, "fisica", false), estado: (k, n) => ponerEstado(rivales[0], k, n, false, "e0"), log, fx });
   if (S.memoria && S.memoria.aliado && Math.random() < 0.4) { fx({ tipo: "tajo", objetivo: "e0" }); log(`¡Thrain irrumpe con su hacha! → ${danarRival(0, tirar(2, 8), "fisica", false)}`, "ok"); }
   if (MEC) MEC.iniciarCombate(c, sc); /* [MECÁNICAS] contrato del gremio y clima */
   c.fase = "plan"; c.planes = {};
