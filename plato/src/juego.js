@@ -211,8 +211,7 @@ function musica(pista) {
   if (!a) return;
   /* Música medieval de sonido.js (laúd, arpa, órgano, tambores…), si está. */
   if (typeof SONIDO_MED !== "undefined") {
-    if (!MUSICA.salida) { MUSICA.salida = a.createGain(); MUSICA.salida.gain.value = 1; MUSICA.salida.connect(a.destination); }
-    if (!MUSICA.m) MUSICA.m = new SONIDO_MED.Musica(a, MUSICA.salida);
+    if (!MUSICA.m) MUSICA.m = new SONIDO_MED.Musica(a);   // cadena maestra: EQ, reverb, compresor, limitador
     if (MUSICA.pista !== pista) { MUSICA.pista = pista; try { MUSICA.m.pista(pista); } catch (e) {} }
     if (!MUSICA.iv) MUSICA.iv = setInterval(musicaTick, 80);
     return;
@@ -226,6 +225,8 @@ function pistaActual() {
   if (S.final) return "taberna";
   if (S.combate && S.combate.jefe) return "jefe";
   if (S.combate && typeof SONIDO_MED !== "undefined") return "combate";
+  if (S.tienda && typeof SONIDO_MED !== "undefined") return "tienda";
+  if (S.modo === "mapa" && typeof SONIDO_MED !== "undefined") return "mapa";
   return Math.max(0, S.acto);
 }
 
@@ -732,8 +733,10 @@ const SONIDO = { on: leer("dym-sonido", "1") === "1", ctx: null };
 function audio() {
   if (!SONIDO.on) return null;
   try {
-    SONIDO.ctx = SONIDO.ctx || new (window.AudioContext || window.webkitAudioContext)();
-    if (SONIDO.ctx.state === "suspended") SONIDO.ctx.resume();
+    if (!SONIDO.ctx) SONIDO.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "balanced" });
+    if (SONIDO.ctx.state !== "running") {   // "suspended" o "interrupted" (iOS)
+      if (typeof SONIDO_MED !== "undefined" && SONIDO_MED.desbloquear) SONIDO_MED.desbloquear(SONIDO.ctx); else SONIDO.ctx.resume();
+    }
     return SONIDO.ctx;
   } catch (e) { return null; }
 }
@@ -1148,7 +1151,7 @@ function efectoLocal(e) {
   else if (e.tipo === "magia") sonar(e.rampa === RP.fuego ? "fuego" : "magia");
   else if (e.tipo === "cura") sonar("cura");
   else if (e.tipo === "muerte") sonar("golpe");
-  else if (e.tipo === "victoria") { sonar("victoria"); festejar("¡Victoria!", "", "victoria"); }
+  else if (e.tipo === "victoria") { if (MUSICA.m && MUSICA.m.jingle) { try { MUSICA.m.jingle("victoria"); } catch (x) { sonar("victoria"); } } else sonar("victoria"); festejar("¡Victoria!", "", "victoria"); }
   else if (e.tipo === "fase") { sonar("derrota"); festejar(e.texto, e.sub, "fase"); vibrar([60, 40, 60]); }
   else if (e.tipo === "bloqueo") { sonar("bloqueo"); vibrar(20); }
   else if (e.tipo === "proyectil" || e.tipo === "tajo") sonar(e.forma === "flecha" ? "dado" : "magia");
@@ -1157,7 +1160,7 @@ function efectoLocal(e) {
   else if (e.tipo === "bloqueos") { const m = meta(); m.bloqueos = (m.bloqueos || 0) + e.n; guardarMeta(m); if (m.bloqueos >= 15) ganarLogro("muro"); }
   else if (e.tipo === "numero" && e.texto === "FALLO") sonar("fallo");
   if (e.tipo === "numero" && e.grande) temblar();
-  else if (e.tipo === "nivel") { sonar("nivel"); festejar(e.texto, e.sub, "nivel"); }
+  else if (e.tipo === "nivel") { sonar("subida"); festejar(e.texto, e.sub, "nivel"); }
   else if (e.tipo === "botin") { sonar("botin"); if (e.rz === "epico" || e.rz === "legendario") festejar(e.texto, e.sub, "r-" + e.rz); }
   else if (e.tipo === "derrota") sonar("derrota");
   else if (e.tipo === "descanso") { sonar("cura"); festejar(e.texto, e.sub, "descanso"); }
@@ -1903,7 +1906,7 @@ function comprar(id) {
   if (p.oro < pr) return;
   if (o.tipo !== "consumible" && o.tipo !== "servicio" && p.equipo[o.tipo] === id) return;
   p.oro -= pr;
-  sonar("moneda");
+  sonar("compra");
   let t = `${p.nombre} compra ${o.nombre} (${pr} po)`;
   if (o.tipo === "consumible") S.zurron[id]++;
   else if (o.tipo === "servicio") S.players.forEach((x, i) => { x.alma = maxAlma(x); fx({ tipo: "cura", objetivo: "h" + i }); });
@@ -4202,4 +4205,6 @@ conectar();
   window.addEventListener("pageshow", recolocar);
   recolocar();
 })();
+/* Desbloqueo de audio en el primer toque (iOS necesita touchend/click). */
+if (typeof SONIDO_MED !== "undefined" && SONIDO_MED.autoDesbloqueo) SONIDO_MED.autoDesbloqueo(() => { const a = audio(); if (a && !MUSICA.m && MUSICA.on) musica(pistaActual()); return a; });
 })();

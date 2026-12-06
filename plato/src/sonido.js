@@ -956,7 +956,7 @@
       this.out.connect(salida && salida !== ctx.destination ? salida : M.musica);
       this.outEnv.connect(M.envio);
       M.musicas.add(this);
-      this.trk = null; this.jin = null; this.nombre = null; this.viejas = []; this.voces = []; this._T = null; this._ks = { n: 3 };
+      this.trk = null; this.jin = null; this.nombre = null; this.viejas = []; this.voces = []; this._T = null; this._ks = { n: 3 }; this.jinFin = 0;
     }
     volumen(v) {
       this.vol = Math.max(0, Math.min(1.5, +v || 0));
@@ -1003,6 +1003,11 @@
       this._soltar(this.trk, ahora);
       this.trk = this._crear(k, ahora, this.nombre ? FUNDIDO_ENTRADA : 0.3);
       this.nombre = k;
+      if (this.jinFin > ahora + 0.5) this._bajoJingle(this.trk, ahora);   // la fanfarria sigue sonando: entra por debajo
+    }
+    _bajoJingle(T, ahora) {
+      const n = NIVEL_PISTA[T.k] || 1, fin = this.jinFin;
+      [T.sal.gain, T.env.gain].forEach(p => { rampa(p, ahora, 0.15 * n, 0.2); p.setValueAtTime(0.15 * n, Math.max(ahora + 0.2, fin - 1)); p.linearRampToValueAtTime(n, fin + 1); });
     }
     /* Fanfarria por encima de la pista actual (que se baja mientras suena y vuelve después). */
     jingle(nombre) {
@@ -1012,11 +1017,10 @@
       this._soltar(this.jin, ahora);
       this.jin = this._crear(k, ahora, 0.02);
       const P = PISTAS[k], dur = (15 / P.bpm) * P.compas * 2 * compilar(P)[P.orden[0]].nb;
-      if (this.trk) {
-        [this.trk.sal.gain, this.trk.env.gain].forEach(p => { rampa(p, ahora, 0.15 * (NIVEL_PISTA[this.trk.k] || 1), 0.2); p.setValueAtTime(0.15 * (NIVEL_PISTA[this.trk.k] || 1), ahora + dur - 1); p.linearRampToValueAtTime(NIVEL_PISTA[this.trk.k] || 1, ahora + dur + 1); });
-      }
+      this.jinFin = ahora + dur;
+      if (this.trk) this._bajoJingle(this.trk, ahora);
     }
-    parar() { const a = this.c.currentTime; this._soltar(this.trk, a); this._soltar(this.jin, a); this.trk = null; this.jin = null; this.nombre = null; }
+    parar() { const a = this.c.currentTime; this._soltar(this.trk, a); this._soltar(this.jin, a); this.trk = null; this.jin = null; this.nombre = null; this.jinFin = 0; }
     tick() {
       const c = this.c;
       if (c.state === "closed") return;
