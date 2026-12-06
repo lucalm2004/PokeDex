@@ -307,6 +307,7 @@ const ESCENARIO = (() => {
         if (carrera) e = Object.assign({ t0: carrera.t0 + carrera.dur * 0.42 }, e);
       }
       efectos.push(Object.assign({ t0: performance.now(), dur: { numero: 1100, golpe: 320, ataque: 420, magia: 700, cura: 800, muerte: 950, proyectil: 300, tajo: 260, destello: 380, salto: 900, conjuro: 650, viaje: 1300, ir: 1600 }[e.tipo] || 500 }, e));
+      if (e.tipo === "encuentro") { zum = { t0: t, dur: e.dur || 1300, id: e.actor || "h0", encuentro: true }; return; }
       if (e.tipo === "golpe" && !e.fuerte && !reducido) zum = { t0: e.t0 || t, dur: 260, id: e.objetivo, f: 0.025 };
       if (e.tipo === "golpe" && e.fuerte) {
         const t0 = e.t0 || t;
@@ -700,10 +701,10 @@ const ESCENARIO = (() => {
           if (r.tipo === "enemigo" && r.max) {
             const ancho = (v.h * v.k) > 60 ? 46 : 32;
             const by = Math.max(4, cima - 7);
-            barra(a.fx - ancho / 2, by, ancho, r.hp, r.max, R.sangre[4]);
+            if (!vista.sinBarras) barra(a.fx - ancho / 2, by, ancho, r.hp, r.max, R.sangre[4]);
             if (r.aturdido) zz(a.fx - ancho / 2 - 9, by - 2, ahora);
             puntos(a.fx, by - 8, r.estados);
-            if (vista.objetivo === a.k && (vista.rivales || []).length > 1 && !r.derrotado) flecha(a.fx, by - (r.estados && r.estados.length ? 17 : 10) + (reducido ? 0 : Math.floor(ahora / 260) % 2), R.sangre[4]);
+            if (vista.objetivo === a.k && ((vista.rivales || []).length > 1 || vista.sinBarras) && !r.derrotado) flecha(a.fx, by - (r.estados && r.estados.length ? 17 : 10) + (reducido ? 0 : Math.floor(ahora / 260) % 2), R.sangre[4]);
           }
         }
       }
@@ -817,13 +818,20 @@ const ESCENARIO = (() => {
         const p = (ahora - zum.t0) / zum.dur;
         if (p > 1) zum = null;
         else {
-          const f = 1 + (zum.f || 0.07) * Math.sin(Math.max(0, Math.min(1, p)) * Math.PI), [cx, cy] = posicion(zum.id);
+          const q = Math.max(0, Math.min(1, p));
+          const f = zum.encuentro ? 1 + 2.4 * Math.pow(1 - Math.max(0, q - 0.25) / 0.75, 3) : 1 + (zum.f || 0.07) * Math.sin(q * Math.PI), [cx, cy] = posicion(zum.id);
           const bw = W - 2 * offX;
           zw = bw / f; zh = BH / f;
           zx = Math.max(offX, Math.min(offX + bw - zw, cx - zw / 2)); zy = Math.max(0, Math.min(BH - zh, cy + ext.arriba - alto(zum.id) / 2 - zh / 2));
         }
       }
       ctx.drawImage(buf, Math.round(zx * SS), Math.round(zy * SS), Math.round(zw * SS), Math.round(zh * SS), 0, 0, lienzo.width, lienzo.height);
+      if (zum && zum.encuentro) {
+        /* Destellos al empezar y franjas negras que se abren, como al entrar en batalla. */
+        const p = (ahora - zum.t0) / zum.dur;
+        if (p < 0.3 && Math.floor(p * 14) % 2 === 0) { ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillRect(0, 0, lienzo.width, lienzo.height); }
+        if (p < 0.6) { const a = lienzo.height * 0.5 * Math.max(0, 1 - p / 0.6); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, lienzo.width, a * 0.55); ctx.fillRect(0, lienzo.height - a * 0.55, lienzo.width, a * 0.55); }
+      }
     }
     /* Mapa del mundo: trayecto recorrido hasta el acto actual y marcador del grupo. */
     function pintarRuta(ahora) {
@@ -921,7 +929,14 @@ const ESCENARIO = (() => {
       let mejor = null, d = 1e9;
       for (const [id, m] of Object.entries(marcas)) {
         if (!m || m.x0 === undefined) continue;
-        if (ax >= m.x0 - 4 && ax <= m.x1 + 4 && ay >= m.y0 - 6 && ay <= m.y1 + 2) { const dd = Math.abs(ax - m.cx); if (dd < d) { d = dd; mejor = id; } }
+        if (ax >= m.x0 - 8 && ax <= m.x1 + 8 && ay >= m.y0 - 14 && ay <= m.y1 + 8) { const dd = Math.abs(ax - m.cx); if (dd < d) { d = dd; mejor = id; } }
+      }
+      if (mejor) return mejor;
+      /* Sin acierto exacto: el personaje más cercano al dedo, si está razonablemente cerca. */
+      for (const [id, m] of Object.entries(marcas)) {
+        if (!m || m.x0 === undefined) continue;
+        const dd = Math.hypot(ax - m.cx, ay - (m.y0 + m.y1) / 2);
+        if (dd < 34 && dd < d) { d = dd; mejor = id; }
       }
       return mejor;
     }

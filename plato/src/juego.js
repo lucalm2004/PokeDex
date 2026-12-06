@@ -1100,7 +1100,7 @@ function festejar(titulo, sub, clase = "") {
   clearTimeout(festejar.t);
   festejar.t = setTimeout(() => { el.hidden = true; }, 1900);
 }
-const EFECTOS_ESCENA = new Set(["ir", "viaje", "conjuro", "numero", "golpe", "ataque", "magia", "cura", "muerte", "proyectil", "tajo", "destello"]);
+const EFECTOS_ESCENA = new Set(["encuentro", "ir", "viaje", "conjuro", "numero", "golpe", "ataque", "magia", "cura", "muerte", "proyectil", "tajo", "destello"]);
 /* Un efecto se ve en el escenario y además suena y, si toca, se celebra (también en los móviles de los demás). */
 /* Rótulo sobre el escenario con el nombre del ataque y quién lo hace. */
 function anunciar(e) {
@@ -2654,6 +2654,8 @@ function accion(tipo, arg) {
           const antes = rr.hp;
           for (let g = 0; g < (h.golpes || 1) && rr.hp > 0; g++)
           {
+            /* Cada golpe extra se ve: otra flecha, otro tajo u otro orbe. */
+            if (g > 0) setTimeout(() => fx({ tipo: forma === "tajo" ? "tajo" : "proyectil", actor: yo, objetivo: "e" + k, forma, rampa, elem }), g * 170);
             const tv = tirarVer(h.dado[0] * (crit ? 2 : 1), h.dado[1], m + (h.bono || 0) + extraArma);
             const herido = h.ejecuta && rr.hp <= rr.hpMax * h.ejecuta;
             const luzExtra = arma.especial === "amanecer" && h.tipo === "fisica" ? d(6) * (rr.nomuerto ? 2 : 1) : 0;
@@ -3438,8 +3440,20 @@ function renderJuego() {
   const u = S.log[S.log.length - 1];
   if (u && !$("#dado-info").textContent.trim()) $("#dado-info").textContent = u.t;
   /* En combate el escenario ocupa toda la pantalla y la interfaz flota encima: se mide dónde empieza el HUD. */
-  if (enCombateLleno) { const g = $("#grupo").getBoundingClientRect(); escJuego.completa(Math.round(g.top - 4)); }
-  else escJuego.completa(null);
+  /* El escenario ocupa siempre toda la pantalla; el suelo queda justo encima de la interfaz. */
+  const tope = (enMapa && verGrafo) ? window.innerHeight * 0.6 : Math.min(...["#grupo", "#panel"].map(q => $(q).getBoundingClientRect().top).filter(y => y > 40));
+  escJuego.completa(Math.round(Math.max(window.innerHeight * 0.36, Math.min(window.innerHeight * 0.72, tope - 4))));
+  /* Entrada en combate a lo Pokémon: destellos y la cámara se aleja del héroe; la interfaz aparece después. */
+  if (enCombateLleno && !renderJuego.enCombate && !RAPIDO) {
+    escJuego.efecto({ tipo: "encuentro", actor: "h" + Math.max(0, heroeVista()), dur: 1300 });
+    sonar("encuentro");
+    const pj = $("#p-juego"); pj.classList.add("encuentro"); clearTimeout(renderJuego.tEnc); renderJuego.tEnc = setTimeout(() => pj.classList.remove("encuentro"), 1050);
+  }
+  renderJuego.enCombate = enCombateLleno;
+  /* Escena nueva fuera de combate: el grupo llega andando. */
+  const claveEsc = !S.combate && !enMapa && S.esc ? S.esc.titulo + "|" + S.acto : "";
+  if (claveEsc && claveEsc !== renderJuego.claveEsc && !RAPIDO) escJuego.efecto({ tipo: "viaje", dur: 1400 });
+  renderJuego.claveEsc = claveEsc;
   renderHudObjetivo();
 }
 /* Ficha flotante del enemigo al que apuntas: nombre, vida, rasgos y qué hará; sigue al enemigo en pantalla. */
@@ -3463,25 +3477,31 @@ function renderHudTurnos() {
 }
 function renderHudObjetivo() {
   renderHudTurnos();
-  let el = $("#hud-obj");
+  const viejo = $("#hud-obj"); if (viejo) viejo.hidden = true;
+  let el = $("#hud-rivales");
   const c = S && S.combate;
   if (!c || !$("#p-juego").classList.contains("modo-combate")) { if (el) el.hidden = true; return; }
-  if (!el) { el = document.createElement("div"); el.id = "hud-obj"; el.className = "hud-obj"; $("#caja-juego").appendChild(el); }
-  const t = miObjetivo(), r = c.rivales[t];
-  if (!r || r.hp <= 0) { el.hidden = true; return; }
-  const e = ENEMIGOS[r.clave], varios = c.rivales.filter(x => x.hp > 0).length > 1;
-  const rasgos = [r.mod ? r.mod.nombre : c.elite && !r.esbirro ? "élite" : "", r.debil ? `débil: ${TIPOS_DANO[r.debil]}` : "", r.resiste ? `resiste ${TIPOS_DANO[r.resiste]}` : "", r.jefe && r.fase === 2 ? "fase 2" : ""].filter(Boolean);
-  const ests = Object.keys(r.est || {}).filter(k => ESTADOS[k]).map(k => `<i style="--c:${ESTADOS[k].color}">${ESTADOS[k].nombre}</i>`).join("");
-  const html = `<p class="ho-cab"><b>${esc(r.nombre)}</b><span>CA ${caRival(r)}</span><button type="button" class="ho-info" data-ui="bestia" data-k="${r.clave}" aria-label="Bestiario">?</button></p>
-    <span class="ho-vida"><i style="width:${Math.round((100 * r.hp) / r.hpMax)}%"></i><em>${r.hp}/${r.hpMax}</em></span>
-    ${rasgos.length || ests ? `<p class="ho-rasgos">${rasgos.map(x => `<span>${esc(x)}</span>`).join("")}${ests}</p>` : ""}
-    ${c.fase === "plan" ? `<p class="ho-int">${intencion(c, t)}</p>` : ""}${varios && c.fase === "plan" ? `<p class="ho-ayuda">Toca otro enemigo para cambiar</p>` : ""}`;
+  if (!el) { el = document.createElement("div"); el.id = "hud-rivales"; el.className = "hud-rivales"; $("#caja-juego").appendChild(el); }
+  /* Fichas de enemigo al estilo de las batallas de Pokémon: nombre, CA, vida y estados. Tocar una = apuntarle. */
+  const t = miObjetivo(), varios = c.rivales.filter(x => x.hp > 0).length > 1, plan = c.fase === "plan";
+  const html = c.rivales.map((r, k) => {
+    const pct = Math.max(0, Math.round((100 * r.hp) / r.hpMax)), muerto = r.hp <= 0;
+    const rasgos = [r.mod ? r.mod.nombre : c.elite && !r.esbirro ? "élite" : "", r.jefe ? (r.fase === 2 ? "jefe · fase 2" : "jefe") : "", r.debil ? `débil a ${TIPOS_DANO[r.debil].toLowerCase()}` : "", r.resiste ? `resiste ${TIPOS_DANO[r.resiste].toLowerCase()}` : ""].filter(Boolean);
+    const ests = Object.keys(r.est || {}).filter(k2 => ESTADOS[k2]).map(k2 => `<i style="--c:${ESTADOS[k2].color}">${ESTADOS[k2].nombre}</i>`).join("");
+    const sel = k === t && !muerto;
+    return `<button type="button" class="fr${sel ? " sel" : ""}${muerto ? " muerto" : ""}${k === c.actua ? " actua" : ""}${pct <= 25 ? " bajo" : pct <= 55 ? " medio" : ""}" ${muerto ? "disabled" : varios ? `data-ui="objetivo" data-k="${k}"` : `data-ui="bestia" data-k="${r.clave}"`}>
+      <span class="fr-cab"><b>${esc(r.nombre)}</b><em>CA ${caRival(r)}</em></span>
+      <span class="fr-vida"><small>PV</small><span class="fr-barra"><i style="width:${pct}%"></i></span><span class="fr-num">${Math.max(0, r.hp)}/${r.hpMax}</span></span>
+      ${(sel || !varios) && (rasgos.length || ests) ? `<span class="fr-est">${rasgos.map(x => `<u>${esc(x)}</u>`).join("")}${ests}</span>` : ""}
+      ${sel && plan ? `<span class="fr-int">${intencion(c, k)}</span>` : ""}</button>`;
+  }).join("");
   if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
-  if (el.dataset.t !== String(t)) { el.dataset.t = String(t); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
   el.hidden = false;
-  posicionarHud();
+  const lt = $("#hud-turnos");
+  el.style.top = Math.round((lt && !lt.hidden ? lt.getBoundingClientRect().bottom : $(".barra").getBoundingClientRect().bottom) + 6) + "px";
 }
 function posicionarHud() {
+  return;
   const el = $("#hud-obj");
   if (!el || el.hidden || !S || !S.combate || !escJuego) return;
   const pos = escJuego.pantalla("e" + miObjetivo());
@@ -3548,7 +3568,7 @@ function sincronizarEscenario() {
   const nodoClima = S.modo === "mapa" && S.mapa ? (S.mapa.filas[S.mapa.fila + 1] || [])[caminoMirado()] : nodoActual();
   const clima = (nodoClima && nodoClima.clima) || null, hora = S.mapa ? Math.min(1, (S.mapa.fila + (S.modo === "mapa" ? 0.5 : 0)) / 7) : 0;
   escJuego.mostrar({
-    fondo, rivales, niebla: Math.max(niebla, clima === "niebla" ? 0.55 : 0), marcha, clima, hora,
+    sinBarras: !!S.combate, fondo, rivales, niebla: Math.max(niebla, clima === "niebla" ? 0.55 : 0), marcha, clima, hora,
     ruta: Math.max(0, S.acto), cenital,
     companero: S.companero && COMPANEROS[S.companero.clave] ? { clave: COMPANEROS[S.companero.clave].sprite } : null, mascota: S.mascota ? S.mascota.clave : null, objetivo: S.combate ? miObjetivo() : -1, activo: S.final || S.derrota ? -1 : S.combate ? heroeVista() : S.turno, esperaRival: !!(S.combate && S.combate.enemigoActua),
     heroes: S.players.map((p, i) => ({ fila: filaDe(i), look: lookConGesto(i), caido: p.alma <= 0, aturdido: !!(p.est && (p.est.paralisis || p.est.congelado)), estados: S.combate ? colores(p) : [] }))
@@ -3562,7 +3582,7 @@ function renderGrupo() {
     const max = maxAlma(p), pct = Math.round((100 * p.alma) / max);
     const conectado = !S.online || p.uid === miId || red.peers.some(x => x.presence && x.presence.id === p.uid);
     const g = GESTOS[i] && GESTOS[i].hasta > performance.now() ? " " + GESTOS[i].clase : "";
-    return `<button type="button" class="heroe${g}${activo ? " activo" : ""}${p.alma <= 0 ? " caido" : ""}${pct <= 30 && p.alma > 0 ? " grave" : ""}${conectado ? "" : " fuera"}" data-ui="ficha" data-i="${i}" aria-label="Ficha de ${esc(p.nombre)}">
+    return `<button type="button" class="heroe${g}${activo ? " activo" : ""}${p.alma <= 0 ? " caido" : ""}${pct <= 30 && p.alma > 0 ? " grave" : pct <= 55 && p.alma > 0 ? " medio" : ""}${conectado ? "" : " fuera"}" data-ui="ficha" data-i="${i}" aria-label="Ficha de ${esc(p.nombre)}">
       <canvas class="retrato" data-tam="28" data-look='${esc(JSON.stringify(lookConGesto(i)))}'></canvas>
       ${planeado ? '<i class="planeado" title="Acción elegida">✓</i>' : ""}${cb && cb.racha && cb.racha[i] >= 2 ? `<i class="racha" title="Racha: +${Math.min(3, cb.racha[i])} al daño">×${cb.racha[i]}</i>` : ""}<span class="heroe-datos"><strong>${esc(p.nombre)}${S.online && p.uid === miId ? " (tú)" : ""}</strong>
       <span class="barra-alma"><i style="width:${pct}%"></i></span><span class="cifras"><span>${p.alma}/${max}</span><span class="nv">Nv ${p.nivel}</span></span>
@@ -3869,7 +3889,7 @@ function renderCombate(el, sc, p0, mio0) {
       : `<p class="quien espera">Ronda ${c.ronda} · se resuelve por orden de iniciativa…</p>`;
   }
   else if (submenu === "objetos" && mio) menu = `<div class="menu dos">${consumibles.map(k => { const libres = S.zurron[k] - Object.values(c.planes || {}).filter(x => x.tipo === "objeto" && String(x.arg).split(":")[0] === k).length; return boton(`data-juego="objeto" data-v="${k}"`, OBJETOS[k].nombre, `×${libres}`, "", libres <= 0); }).join("")}${boton('data-ui="volver-menu"', "Volver", "", "", false)}</div>`;
-  else menu = `${linea}${cabPlan}${planesAliados ? `<p class="planes-aliados">${planesAliados}</p>` : ""}${botonYa}${(() => {
+  else menu = `${mio ? `<p class="que-hara">¿Qué hará <b>${esc(p.nombre)}</b>?</p>` : ""}${linea}${cabPlan}${planesAliados ? `<p class="planes-aliados">${planesAliados}</p>` : ""}${botonYa}${(() => {
       const A = ataqueEquipo(p);
       if (!A || (c.equipo || 0) < 100 || Object.values(c.planes || {}).some(x => x.tipo === "equipo")) return "";
       return `<button type="button" class="equipo-btn" data-juego="equipo" data-v="1" ${mio ? "" : "disabled"}><b>⚡ ${A.nombre}</b><small>Con ${esc(A.con.nombre)} · ${A.area ? "a todos · " : ""}${A.aplica ? ESTADOS[A.aplica[0]].verbo : A.cura ? "cura al grupo" : ""}${A.sello.nota ? ` · ${A.sello.nota}` : ""}</small></button>`;
@@ -4113,7 +4133,7 @@ document.addEventListener("click", ev => {
     case "ver-camino": caminoMirado(); caminoVisto = +ds.v; verGrafo = false; sonar("clic"); return render();
     case "grafo": verGrafo = !verGrafo; return render();
     case "objetos": submenu = "objetos"; return renderEscena();
-    case "objetivo": objetivoLocal = +ds.k; if (S && S.combate && !S.online) S.combate.objetivo = +ds.k; renderEscena(); return sincronizarEscenario();
+    case "objetivo": objetivoLocal = +ds.k; if (S && S.combate && !S.online) S.combate.objetivo = +ds.k; sonar("seleccion"); renderEscena(); renderHudObjetivo(); return sincronizarEscenario();
     case "resolver-ya": if (S && S.combate && S.combate.fase === "plan" && (!S.online || esHost())) resolverRonda(); return;
     case "altar": return abrirModal({ tipo: "altar" });
     case "aspecto": return abrirModal({ tipo: "aspecto" });
