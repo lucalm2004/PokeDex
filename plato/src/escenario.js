@@ -591,9 +591,81 @@ const ESCENARIO = (() => {
       });
       return true;
     }
+    /* Lugares en vista cenital (taberna, aldea, cripta...): el mapa a pantalla completa y el grupo entrando andando. */
+    const cacheLug = new Map();
+    let lug0 = 0, lugClave = "";
+    function escenaLugar(v) {
+      const k = `${v.tipo}|${v.semilla}|${v.acto}|${v.lugar || ""}`;
+      if (!cacheLug.has(k)) { try { const e = tabla("MAPAS").escena(v.tipo, v.semilla, { acto: v.acto, lugar: v.lugar }); cacheLug.set(k, { cv: lienzoDe(e.g), e, k }); } catch (er) { console.error("mapa", er); cacheLug.set(k, null); } }
+      return cacheLug.get(k);
+    }
+    function pintarLugar(ahora, v) {
+      const L = escenaLugar(v);
+      if (!L) return false;
+      if (L.k !== lugClave) { lugClave = L.k; lug0 = ahora; }
+      const { e, cv } = L, MH = cv.height, total = H + ext.arriba + ext.abajo;
+      /* El punto de reunión queda justo encima de la interfaz (que tapa la parte de abajo). */
+      const fin = ext.arriba + H;
+      const y0 = Math.round(Math.max(-(MH - 60), Math.min(fin - 44 - e.reunion[1], total - MH > 0 ? (total - MH) / 2 : 0)));
+      /* Fuera del mapa: se repite en espejo, oscurecido, para que no quede nada vacío. */
+      for (let k = 1; y0 - (k - 1) * MH > 0; k++) { const yy = y0 - k * MH; b.save(); if (k % 2) { b.translate(0, yy + MH); b.scale(1, -1); } else b.translate(0, yy); b.drawImage(cv, 0, 0); b.restore(); }
+      for (let k = 1; y0 + k * MH < total; k++) { const yy = y0 + k * MH; b.save(); if (k % 2) { b.translate(0, yy + MH); b.scale(1, -1); } else b.translate(0, yy); b.drawImage(cv, 0, 0); b.restore(); }
+      if (y0 > 0) { b.fillStyle = "rgba(6,7,14,0.55)"; b.fillRect(0, 0, W, y0); }
+      if (y0 + MH < total) { b.fillStyle = "rgba(6,7,14,0.55)"; b.fillRect(0, y0 + MH, W, total - y0 - MH); }
+      b.save(); b.translate(0, y0);
+      b.drawImage(cv, 0, 0);
+      try { tabla("MAPAS").anim(b, ahora, e); } catch (er) { /* sin animación */ }
+      /* Personajes: el PNJ en su sitio y el grupo recorriendo la ruta hasta sus puestos. */
+      const cosas = [];
+      if (v.pnj && e.pnj) {
+        try { const sv = spriteRival(v.pnj.tipo, v.pnj.clave); cosas.push({ y: e.pnj[1], pinta: () => {
+          const k = Math.min(1, 34 / Math.max(1, (sv.pie - sv.cima) * sv.k)) * sv.k, w = sv.w * k, h = sv.h * k;
+          const espejo = e.pnjDir === "izquierda";
+          b.fillStyle = "rgba(0,0,0,0.3)"; b.fillRect(Math.round(e.pnj[0] - 7), Math.round(e.pnj[1] - 1), 14, 2);
+          const x = Math.round(e.pnj[0] - w / 2), y = Math.round(e.pnj[1] - sv.pie * k) + (reducido ? 0 : Math.floor((ahora / 600) % 2));
+          if (espejo) { b.save(); b.translate(x * 2 + w, 0); b.scale(-1, 1); }
+          b.drawImage(sv.normal, x, y, w, h);
+          if (espejo) b.restore();
+        } }); } catch (er) { /* sin PNJ */ }
+      }
+      const hs = vista.heroes || [], vel = 0.05, ruta = e.ruta && e.ruta.length > 1 ? e.ruta : [e.entrada, e.reunion];
+      let lRuta = 0; for (let k = 0; k < ruta.length - 1; k++) lRuta += Math.hypot(ruta[k + 1][0] - ruta[k][0], ruta[k + 1][1] - ruta[k][1]);
+      hs.forEach((h, i) => {
+        const P = e.puestos[i % e.puestos.length] || e.reunion, camino = ruta.concat([P]);
+        const lTot = lRuta + Math.hypot(P[0] - e.reunion[0], P[1] - e.reunion[1]);
+        /* Solo se anima el último tramo (lo que se ve por encima de la interfaz). */
+        const d = reducido ? lTot : Math.max(0, lTot - 110) + (ahora - lug0) * vel - 14 * i;
+        let pos = sobreCamino(camino, Math.min(Math.max(0, d), lTot)), mueve = d > 0 && d < lTot;
+        if (d <= 0) { const sale = e.entrada[1] < 20 ? -1 : 1; pos = { x: e.entrada[0], y: e.entrada[1] + sale * 24, dx: 0, dy: -sale }; }
+        else if (!mueve) {
+          const mira = v.pnj && e.pnj ? e.pnj : null, ciclo = Math.floor(ahora / 1400 + i * 1.7) % 5;
+          if (mira && (i === 0 || ciclo < 3)) { pos.dx = mira[0] - pos.x; pos.dy = mira[1] - pos.y; } else { pos.dx = ciclo === 3 ? -1 : ciclo === 4 ? 1 : 0; pos.dy = ciclo >= 3 ? 0 : -1; }
+        }
+        cosas.push({ y: pos.y, pinta: () => {
+          const dir = dirDe(pos.dx, pos.dy), paso = mueve ? 1 + (Math.floor(ahora / 140 + i) % 2) : 0;
+          const spr = spriteCen(h.look, dir, paso), bob = !mueve ? Math.floor((ahora / 500 + i * 0.4) % 2) : 0;
+          if (mueve && !reducido) { const f = Math.floor(ahora / 140 + i) % 3; b.fillStyle = "rgba(220,200,160,0.5)"; b.fillRect(Math.round(pos.x - 4 - f), Math.round(pos.y + 1 + f), 2, 1); b.fillRect(Math.round(pos.x + 3 + f), Math.round(pos.y + f), 1, 1); }
+          b.fillStyle = "rgba(0,0,0,0.3)"; b.fillRect(Math.round(pos.x - 6), Math.round(pos.y - 1), 12, 2);
+          b.drawImage(h.caido ? spr.normal : spr.normal, Math.round(pos.x - spr.w / 2), Math.round(pos.y - 30 - bob));
+        } });
+      });
+      cosas.sort((a, c) => a.y - c.y).forEach(c => c.pinta());
+      if (e.oscuro) { const g = b.createRadialGradient(W / 2, e.reunion[1], 30, W / 2, e.reunion[1], 220); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.45)"); b.fillStyle = g; b.fillRect(0, -y0, W, total); }
+      b.restore();
+      return true;
+    }
     function pintar(ahora) {
       b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, buf.width, buf.height);
       b.setTransform(SS, 0, 0, SS, 0, 0); b.imageSmoothingEnabled = false;
+      if (vista.lugarMapa && tabla("MAPAS") && tabla("CENITAL")) {
+        if (pintarLugar(ahora, vista.lugarMapa)) {
+          if (!reducido) { b.save(); b.translate(0, ext.arriba); pintarParticulas(ahora); b.restore(); }
+          for (let k = efectos.length - 1; k >= 0; k--) if ((ahora - efectos[k].t0) / efectos[k].dur > 1) efectos.splice(k, 1);
+          if (transicion) pintarTransicion(ahora);
+          ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, Math.round(offX * SS), 0, Math.round((W - 2 * offX) * SS), buf.height, 0, 0, lienzo.width, lienzo.height);
+          return;
+        }
+      }
       if (vista.cenital && tabla("CENITAL")) {
         /* A pantalla completa, el cruce se prolonga arriba y abajo en espejo, oscurecido. */
         const Ec = (ext.arriba || ext.abajo) && escenaCen(vista.cenital);

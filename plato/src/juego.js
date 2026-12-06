@@ -3963,8 +3963,16 @@ function sincronizarEscenario() {
   }
   const nodoClima = S.modo === "mapa" && S.mapa ? (S.mapa.filas[S.mapa.fila + 1] || [])[caminoMirado()] : nodoActual();
   const clima = (nodoClima && nodoClima.clima) || null, hora = S.mapa ? Math.min(1, (S.mapa.fila + (S.modo === "mapa" ? 0.5 : 0)) / 7) : 0;
+  /* Escenas fuera de combate: el lugar en vista cenital (taberna, aldea, cripta...). */
+  let lugarMapa = null;
+  if (typeof MAPAS !== "undefined" && sc && !S.combate && S.modo !== "mapa" && !S.final && !S.derrota && !(S.resultado && S.resultado.tipo === "victoria") && !S.ofertaP && sc.fondo && sc.fondo !== "mundo" && sc.tipo !== "relato") {
+    const nd = nodoActual(), lg = nd && typeof lugarDe === "function" ? lugarDe(nd) : null;
+    const tipo = sc.tipo === "tienda" ? "mercado" : sc.fondo;
+    lugarMapa = { tipo, semilla: S.acto * 101 + (S.mapa ? S.mapa.fila * 7 + S.mapa.col : 0) + 1, acto: Math.max(0, S.acto), lugar: lg ? lg.id : "",
+      pnj: rivales[0] && !rivales[0].derrotado && rivales[0].tipo !== "enemigo" ? { tipo: rivales[0].tipo, clave: rivales[0].clave } : null };
+  }
   escJuego.mostrar({
-    sinBarras: !!S.combate, fondo, rivales, niebla: Math.max(niebla, clima === "niebla" ? 0.55 : 0), marcha, clima, hora,
+    lugarMapa, sinBarras: !!S.combate, fondo, rivales, niebla: Math.max(niebla, clima === "niebla" ? 0.55 : 0), marcha, clima, hora,
     ruta: Math.max(0, S.acto), cenital,
     companero: S.companero && COMPANEROS[S.companero.clave] ? { clave: COMPANEROS[S.companero.clave].sprite } : null, mascota: S.mascota ? S.mascota.clave : null, objetivo: S.combate ? miObjetivo() : -1, activo: S.final || S.derrota ? -1 : S.combate ? heroeVista() : S.turno, esperaRival: !!(S.combate && S.combate.enemigoActua), actua: actorQueActua(),
     heroes: S.players.map((p, i) => ({ nombre: p.nombre, fila: filaDe(i), look: lookConGesto(i), caido: p.alma <= 0, aturdido: !!(p.est && (p.est.paralisis || p.est.congelado)), estados: S.combate ? colores(p) : [] }))
