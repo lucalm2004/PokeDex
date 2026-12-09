@@ -1651,7 +1651,6 @@ li.vinculo.v1 { border-left-color: #7fb4ff; } li.vinculo.v2 { border-left-color:
 .reto-podio .pos { flex: none; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 3px; background: #ffd36a; color: #1a1208; font-size: 10px; font-weight: 700; }
 .reto-podio .quien { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .reto-podio b { color: #ffd36a; font-size: 11.5px; }
-=======
 /* ---------- Villabruma: pueblo entre partidas, misiones personales y legado ---------- */
 .inicio .pueblo-boton { color: var(--muted) !important; }
 .inicio .pueblo-boton .pb-casa { width: 14px; height: 12px; flex: none; position: relative; background: linear-gradient(#ffd36a, #ffd36a) 3px 5px / 8px 7px no-repeat; }
@@ -1702,3 +1701,7 @@ ul.leyendas small { font-size: 11.5px; color: var(--muted); }
 .mh-pasos i { width: 16px; height: 16px; display: grid; place-items: center; font-style: normal; font-size: 10px; color: #8f887a; background: #2a2640; border-radius: 3px; }
 .mh-pasos i.ok { background: #ffd36a; color: #2a1606; font-weight: 700; }
 .pueblo-edif .edif:last-child:nth-child(odd) { grid-column: 1 / -1; }
+=======
+/* Crónica de la partida (campañas): decisiones clave al final */
+ol.cronica { margin: 4px 0 10px; padding-left: 20px; display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+ol.cronica b { color: var(--gold); font-family: var(--f-px); font-weight: normal; margin-right: 4px; }

@@ -1268,6 +1268,7 @@ const CAMPANAS = (() => {
     if (!S.campana) S.campana = { clave: "ignarax", flags: {}, semillas: {}, elegida: true, vistos: [] };
     const c = S.campana;
     c.flags = c.flags || {}; c.semillas = c.semillas || {}; c.vistos = c.vistos || [];
+    c.trama = c.trama || []; c.orden = c.orden || []; c.saltos = c.saltos || [];
     return c;
   }
   const tiene = (S, k) => (k.startsWith("m:") ? !!(S.memoria && S.memoria[k.slice(2)]) : !!(S.campana && S.campana.flags && S.campana.flags[k]));
@@ -1279,7 +1280,8 @@ const CAMPANAS = (() => {
   function marcar(S, k, on) {
     const c = estado(S), m = `${c.clave}.${k}`;
     S.memoria = S.memoria || {};
-    if (on) { c.flags[k] = true; S.memoria[m] = true; } else { delete c.flags[k]; delete S.memoria[m]; }
+    if (on) { c.flags[k] = true; S.memoria[m] = true; if (!c.orden.some(x => x[0] === k)) c.orden.push([k, Math.max(0, S.acto || 0)]); }
+    else { delete c.flags[k]; delete S.memoria[m]; }
   }
 
   function pistaSiguiente(S, C) {
@@ -1347,6 +1349,17 @@ const CAMPANAS = (() => {
     return { tipo: "prueba", historia: true, eleccionTrama: true, fondo: "taberna", pnj: "tabernero", titulo: "¿Qué os trae al camino?",
       texto: "En el Grifo Tuerto todo el mundo tiene una historia, y casi todas empiezan con una mala idea. La vuestra fue…", opciones };
   }
+  /* Si legado.js recuerda una partida anterior, el acto I la menciona (una línea, sin azar). */
+  function lineaLegado(C) {
+    try {
+      if (typeof LEGADO === "undefined" || !LEGADO) return "";
+      const L = typeof LEGADO.ultimo === "function" ? LEGADO.ultimo() : LEGADO.ultimo || (typeof LEGADO.leyendas === "function" ? LEGADO.leyendas()[0] : null);
+      if (!L || !L.grupo || !L.grupo.length) return "";
+      const h = L.grupo[0].n, jefe = L.jefe || "el dragón", otra = L.campana === C.clave;
+      if (L.fin === "derrota") return `En el Grifo Tuerto aún se brinda por ${h}, que cayó camino de ${jefe}.${otra ? " Empezó igual que vosotros." : ""}`;
+      return `Aún se habla de ${h}${L.grupo.length > 1 ? " y los suyos" : ""}, que acabaron con ${jefe}.${otra ? " Esta historia ya la contaron otros: ojalá la terminéis mejor." : " Vosotros aún no sois nadie."}`;
+    } catch (e) { return ""; }
+  }
   function relatoActo(S) {
     const C = campDe(S), A = C.actos && C.actos[S.acto], base = D.ACTOS[S.acto];
     let texto = rellenar(S, C, A ? A.relato : base.intro);
@@ -1354,6 +1367,8 @@ const CAMPANAS = (() => {
       texto = `<b>${C.titulo}.</b> ${texto}`;
       const P = presagioDe(S);
       if (P) texto += ` <b>Presagio · ${P.nombre}:</b> ${P.texto}`;
+      const L = lineaLegado(C);
+      if (L) texto += ` ${L}`;
     }
     return { tipo: "relato", trama: C.titulo, fondo: typeof MUNDO !== "undefined" ? "mundo" : base.fondos[0], titulo: `Acto ${D.ROMANOS[S.acto]}: ${A ? A.nombre : base.nombre}`, texto, boton: "Continuar" };
   }
@@ -1362,6 +1377,9 @@ const CAMPANAS = (() => {
     const C = campDe(S), H = D.HISTORIA && D.HISTORIA[S.acto], cola = [];
     if (S.acto === 0) { if (C.origen) cola.push({ campana: "origen" }); if (C.clave === "ignarax" && H && H.intro) cola.push({ historia: "intro" }); }
     else if (H && H.intro) cola.push({ historia: "intro" });
+    const R = C.rumbos && C.rumbos[S.acto];
+    if (R && !(R.marcas || []).some(k => tiene(S, k))) cola.unshift({ campana: "rumbo" });
+    if (tramaDe(C, S.acto).length) cola.push({ campana: "slot:intro" });
     if (C.sospechosos && S.acto === (C.acusarEn === undefined ? 3 : C.acusarEn) && !tiene(S, "acusado")) cola.push({ campana: "acusacion" });
     return cola;
   }
@@ -1394,17 +1412,37 @@ const CAMPANAS = (() => {
     if (tipo === "relato") return relatoActo(S);
     if (tipo === "origen") return construir(S, C, C.origen, { origen: true });
     if (tipo === "acusacion") return C.sospechosos && C.acusacion ? escenaAcusacion(S) : null;
+    if (tipo === "rumbo") { const R = C.rumbos && C.rumbos[S.acto]; return R ? construir(S, C, R, { rumbo: true }) : null; }
+    if (tipo === "slot:intro") { encolar(S, "intro"); return null; }
+    if (tipo === "saltos") return escenaSaltos(S);
+    if (typeof tipo === "string" && tipo.startsWith("t:")) return escenaTrama(S, tipo.slice(2));
     return null;
   }
   function escenaHistoria(S, parte) {
-    const C = campDe(S);
+    const C = campDe(S), c = estado(S);
+    /* Antes del jefe: primero lo que quedó pendiente de la trama del acto (y lo que costó saltárselo). */
+    if (parte === "antesJefe" && C.trama && c.colaJefe !== S.acto) {
+      c.colaJefe = S.acto;
+      const lista = encolar(S, "jefe");
+      if (lista.length || c.saltos.length) {
+        S.siguiente = lista.map(b => ({ campana: "t:" + b.id })).concat([{ historia: "antesJefe" }], S.siguiente || []);
+        if (c.saltos.length) return escenaSaltos(S);
+        while (S.siguiente.length && S.siguiente[0].campana) { const e = escenaTrama(S, S.siguiente.shift().campana.slice(2)); if (e) return e; }
+        if (S.siguiente[0] && S.siguiente[0].historia === "antesJefe") S.siguiente.shift();
+      }
+    }
+    if (parte === "medio") encolar(S, "medio");
     if (C.clave === "ignarax" && !(C.actos && C.actos[S.acto])) return null;
     const A = C.actos && C.actos[S.acto], base = (A && A.escenas && A.escenas[parte]) || GENERICAS[parte];
     return construir(S, C, base);
   }
   /* Sucesos de campaña (y pistas) mezclados con los de siempre en el camino y en las casillas de suceso. */
   function escenaSuelta(S, prob, extra) {
-    if (!S || S.acto < 0 || Math.random() >= prob) return null;
+    if (!S || S.acto < 0) return null;
+    const fila = (S.mapa && S.mapa.fila) || 0, pos = colocados(S);
+    const camino = S.campana ? pendientes(S).find(b => b.en === "camino" && !pos.has(b.id) && (b.fila || 2) <= fila) : null;
+    if (camino) { const e = escenaTrama(S, camino.id); if (e) return Object.assign(e, extra.viaje ? { viaje: true } : {}); }
+    if (Math.random() >= prob) return null;
     const C = campDe(S), c = estado(S);
     const propios = (C.eventos || []).filter(e => (!e.actos || e.actos.includes(S.acto)) && cumple(S, e.si) && !c.vistos.includes(e.id));
     const pistas = C.sospechosos && S.acto <= 2 && (c.semillas.pistas || 0) < 3 ? PISTAS_EV.filter(e => !c.vistos.includes(e.id)) : [];
@@ -1413,6 +1451,121 @@ const CAMPANAS = (() => {
     const ev = azar(pool);
     c.vistos.push(ev.id);
     return construir(S, C, ev, Object.assign({ historia: false }, extra));
+  }
+
+
+  /* =====================================================================================
+     Trama por pasos: escenas principales y misiones secundarias repartidas por el acto.
+     C.trama[acto] = [{ id, en, fila, sec, obligatorio, si, titulo, pista, texto, opciones, variantes, salta }]
+     · en: "intro" (tras el relato del acto), "medio" (con la escena de mitad de acto), "camino" (por el camino,
+       en cuanto se llegue a la fila indicada) o "jefe" (justo antes del jefe).
+     · sec: clave de la misión secundaria (si no, es trama principal). salta: { texto, cmarca } si se deja atrás.
+     Con el mapa nuevo (nodosTrama / escenaTrama) los pasos «medio» y «camino» se ofrecen como casillas;
+     si el mapa no los coloca, llegan igual por los ganchos de siempre (medio, viaje/suceso o antes del jefe).
+     ===================================================================================== */
+  const tramaDe = (C, acto) => (C && C.trama && C.trama[acto]) || [];
+  const hecho = (S, id) => !!(S.campana && S.campana.trama && S.campana.trama.includes(id));
+  const pendientes = (S, acto = S.acto) => tramaDe(campDe(S), acto).filter(b => !hecho(S, b.id) && cumple(S, b.si));
+  const deMapa = b => b.en === "camino" || b.en === "medio";
+  const buscarPaso = (C, id) => { for (const a of Object.keys(C.trama || {})) { const b = C.trama[a].find(x => x.id === id); if (b) return b; } return null; };
+  /* Pasos de trama que el mapa ya ha colocado en alguna casilla (nodo.trama = id). */
+  function colocados(S) {
+    const out = new Set();
+    ((S && S.mapa && S.mapa.filas) || []).forEach(f => (f || []).forEach(n => { if (n && n.trama) out.add(n.trama); }));
+    return out;
+  }
+  /* Mete en S.siguiente los pasos pendientes de un hueco. Para «jefe» devuelve la lista sin meterla. */
+  function encolar(S, hueco) {
+    const C = campDe(S), pos = colocados(S);
+    estado(S);
+    if (!C.trama) return [];
+    const pend = pendientes(S);
+    if (hueco === "jefe") {
+      const lista = [];
+      pend.filter(b => b.en !== "jefe").forEach(b => {
+        if (pos.has(b.id) && (b.sec || b.salta)) saltar(S, C, b);
+        else lista.push(b);
+      });
+      return lista.concat(pend.filter(b => b.en === "jefe"));
+    }
+    const lista = hueco === "intro" ? pend.filter(b => b.en === "intro")
+      : pend.filter(b => !pos.has(b.id) && (b.en === "medio" || (b.en === "camino" && (b.fila || 2) <= 3)));
+    if (lista.length) S.siguiente = lista.map(b => ({ campana: "t:" + b.id })).concat(S.siguiente || []);
+    return lista;
+  }
+  function saltar(S, C, b) {
+    const c = estado(S);
+    if (!c.trama.includes(b.id)) c.trama.push(b.id);
+    const sl = b.salta || {};
+    if (sl.cmarca) [].concat(sl.cmarca).forEach(k => marcar(S, k, true));
+    if (sl.texto) c.saltos.push(rellenar(S, C, sl.texto));
+  }
+  function escenaSaltos(S) {
+    const C = campDe(S), c = estado(S);
+    if (!c.saltos.length) return null;
+    const texto = c.saltos.join(" ");
+    c.saltos = [];
+    return { tipo: "prueba", historia: true, trama: C.titulo, titulo: "Lo que dejasteis atrás", texto, opciones: [o("Seguir adelante", "Lo hecho, hecho está. Y lo no hecho, también.", {})] };
+  }
+  /* Contrato con el mapa: pasos de trama que se pueden ofrecer como casillas en el acto (no toca S). */
+  function nodosTrama(S, acto) {
+    if (!S || !S.campana) return [];
+    const a = acto === undefined || acto === null ? S.acto : acto, C = campDe(S);
+    return pendientes(S, a).filter(deMapa).map(b => ({
+      id: b.id, titulo: rellenar(S, C, b.titulo), pista: rellenar(S, C, b.pista || b.titulo),
+      ruta: b.sec || "trama", fila: Math.max(1, Math.min(6, b.fila || (b.en === "medio" ? 3 : 2))),
+      obligatorio: !b.sec && b.obligatorio !== false }));
+  }
+  /* La escena de un paso de trama (nodo = { trama | id } o el id). Lo marca como hecho. null si ya pasó o no toca. */
+  function escenaTrama(S, nodo) {
+    if (!S || !nodo) return null;
+    const id = typeof nodo === "string" ? nodo : nodo.trama || nodo.id, C = campDe(S), b = buscarPaso(C, id);
+    if (!b || hecho(S, id) || !cumple(S, b.si)) return null;
+    estado(S).trama.push(id);
+    return construir(S, C, b, { pasoTrama: id, secundaria: b.sec || null });
+  }
+
+  /* ---------- Crónica: las decisiones que marcaron la partida, por actos ---------- */
+  function cronicaLista(S) {
+    if (!S || !S.campana) return [];
+    const C = campDe(S), c = estado(S), T = C.cronica || {}, out = [];
+    const orden = c.orden.length ? c.orden : Object.keys(c.flags).map(k => [k, null]);
+    orden.forEach(([k, a]) => {
+      if (!c.flags[k] || !T[k]) return;
+      const e = [].concat(T[k]).map(x => (typeof x === "string" ? { t: x } : x)).find(x => cumple(S, x.si));
+      if (e) out.push({ acto: a, marca: k, texto: rellenar(S, C, e.t) });
+    });
+    const sos = C.sospechosos && C.sospechosos[c.semillas.traidor];
+    if (sos) out.push({ acto: null, marca: "traidor", texto: tiene(S, "acierto") ? `Desenmascarasteis a ${sos.nombre}, ${sos.desc}.`
+      : `El traidor era ${sos.nombre}, ${sos.desc}. ${tiene(S, "error") ? "Señalasteis a otra persona en su lugar." : "Nunca lo supisteis del todo."}` });
+    return out;
+  }
+  function cronica(S) {
+    const l = cronicaLista(S);
+    if (!l.length) return "";
+    return `<h3>Crónica de la partida</h3><ol class="cronica">${l.map(x => `<li>${x.acto !== null && x.acto !== undefined ? `<b>Acto ${D.ROMANOS[x.acto]}</b> ` : ""}${x.texto}</li>`).join("")}</ol>`;
+  }
+  /* Para el diario: pistas, decisiones (con su consecuencia) y personajes que recuerdan al grupo. */
+  function diario(S) {
+    const out = { pistas: [], decisiones: [], personajes: [] };
+    if (!S || !S.campana) return out;
+    const C = campDe(S), c = estado(S), T = C.cronica || {};
+    out.pistas = (c.semillas.vistas || []).slice();
+    c.orden.forEach(([k, a]) => {
+      if (!c.flags[k] || !T[k]) return;
+      const e = [].concat(T[k]).map(x => (typeof x === "string" ? { t: x } : x)).find(x => cumple(S, x.si));
+      if (e) out.decisiones.push({ txt: rellenar(S, C, e.t), consecuencia: e.c ? rellenar(S, C, e.c) : "", acto: a });
+    });
+    (C.personajes || []).forEach(p => { if (cumple(S, p.si)) out.personajes.push({ nombre: rellenar(S, C, p.nombre), nota: rellenar(S, C, p.nota) }); });
+    const N = C.nemesis, n = c.nemesis;
+    if (N && n) out.personajes.push({ nombre: N.nombre[0].toUpperCase() + N.nombre.slice(1), nota: (N.notas || {})[n.estado] || N.desc || "" });
+    if (S.companero && S.companero.clave && COMPANEROS[S.companero.clave]) out.personajes.push({ nombre: COMPANEROS[S.companero.clave].nombre, nota: "Viaja con vosotros." });
+    return out;
+  }
+  /* Precios de las tiendas según lo que hicisteis (C.precios = [{ si, mult }]). */
+  function multPrecio(S) {
+    if (!S || !S.campana) return 1;
+    return (campDe(S).precios || []).filter(p => cumple(S, p.si)).reduce((m, p) => m * p.mult, 1);
   }
 
   /* ---------- Ganchos que llama juego.js ---------- */
@@ -1432,6 +1585,10 @@ const CAMPANAS = (() => {
       if (P && P.fx && typeof aplicarFx === "function") out.push(...aplicarFx(P.fx, actor));
       S.siguiente = [{ campana: "relato" }].concat(colaActo(S), S.siguiente || []);
     }
+    if (f.cnemesis) { estado(S).nemesis = { estado: f.cnemesis, acto: Math.max(0, S.acto || 0) }; marcar(S, `nem_${f.cnemesis}`, true); }
+    if (f.companero && COMPANEROS[f.companero] && typeof COMPANEROS_X !== "undefined" && COMPANEROS_X && typeof COMPANEROS_X.reclutar === "function") {
+      try { COMPANEROS_X.reclutar(S, f.companero, COMPANEROS[f.companero]); } catch (e) {}
+    }
     if (f.cmarca) [].concat(f.cmarca).forEach(k => marcar(S, k, true));
     if (f.cquita) [].concat(f.cquita).forEach(k => marcar(S, k, false));
     if (f.cpista) {
@@ -1449,10 +1606,22 @@ const CAMPANAS = (() => {
       S.companero = null;
     }
   }
+  /* La némesis de la campaña vuelve en el acto C.nemesis.vuelve: { N, n, frase } o null. */
+  function nemesisVuelve(S) {
+    const C = campDe(S), N = C.nemesis, n = S && S.campana && S.campana.nemesis;
+    if (!N || !n || n.estado === "muerto" || S.acto !== (N.vuelve === undefined ? 3 : N.vuelve)) return null;
+    return { N, n, frase: rellenar(S, C, (N.frases || {})[n.estado] || "") };
+  }
   function ajustarJefe(S, esc) {
-    const C = campDe(S), A = C.actos && C.actos[S.acto], J = A && A.jefe;
+    const r = ajustarJefeBase(S, esc), V = r && nemesisVuelve(S);
+    if (V && V.frase) r.texto = `${r.texto || ""} <b>${V.N.nombre[0].toUpperCase() + V.N.nombre.slice(1)}</b> está a su lado: «${V.frase}»`.trim();
+    return r;
+  }
+  function ajustarJefeBase(S, esc) {
+    const C = campDe(S), A = C.actos && C.actos[S.acto], J = (A && A.jefe) || (C.jefesExtra && C.jefesExtra[S.acto]);
     if (!J || !esc) return esc;
     const v = (J.variantes || []).find(x => cumple(S, x.si)), j = Object.assign({}, J, v || {});
+    if (!j.nombre) return esc;
     if (j.clave && D.ENEMIGOS[j.clave]) esc.enemigo = j.clave;
     esc.titulo = rellenar(S, C, j.nombre);
     if (j.texto) esc.texto = rellenar(S, C, j.texto);
@@ -1463,9 +1632,9 @@ const CAMPANAS = (() => {
   }
   /* Solo lectura, para la interfaz (mapa, barra de título): qué jefe y qué nombre de acto tocan según la trama. */
   function jefeDelActo(S, i = S && S.acto) {
-    const C = campDe(S), A = C.actos && C.actos[i], J = A && A.jefe, base = D.ACTOS[Math.max(0, i || 0)];
-    if (!J) return { nombre: D.ENEMIGOS[base.jefe].nombre, clave: base.jefe };
-    const v = (J.variantes || []).find(x => cumple(S, x.si)), j = Object.assign({}, J, v || {});
+    const C = campDe(S), A = C.actos && C.actos[i], J = (A && A.jefe) || (C.jefesExtra && C.jefesExtra[i]), base = D.ACTOS[Math.max(0, i || 0)];
+    const v = J && (J.variantes || []).find(x => cumple(S, x.si)), j = J && Object.assign({}, J, v || {});
+    if (!j || !j.nombre) return { nombre: D.ENEMIGOS[base.jefe].nombre, clave: base.jefe };
     return { nombre: rellenar(S, C, j.nombre), clave: j.clave && D.ENEMIGOS[j.clave] ? j.clave : base.jefe };
   }
   const nombreActo = (S, i = S && S.acto) => { const C = campDe(S), A = C.actos && C.actos[i]; return A ? A.nombre : D.ACTOS[Math.max(0, i || 0)].nombre; };
@@ -1477,6 +1646,11 @@ const CAMPANAS = (() => {
     const P = presagioDe(S);
     if (P && P.ayuda && P.ayuda.acto === S.acto) lista.push(P.ayuda);
     const acusarEn = C.acusarEn === undefined ? 3 : C.acusarEn;
+    const V = nemesisVuelve(S);
+    if (V) {
+      const ef = (V.N.efectos || {})[V.n.estado] || { efecto: "fuerte", valor: 2, texto: `${V.N.nombre} vuelve con ganas de revancha` };
+      lista.push(tiene(S, "nm_preparados") ? { efecto: "debilita", valor: 2, texto: V.N.preparados || `Os esperabais a ${V.N.nombre}: su trampa se vuelve contra el enemigo` } : ef);
+    }
     if (C.acusacion && S.acto === acusarEn && tiene(S, "acusado"))
       lista.push(tiene(S, "acierto") ? { efecto: "debilita", valor: 3, texto: C.acusacion.ayudaOk } : { efecto: "fuerte", valor: 2, texto: C.acusacion.ayudaKo });
     lista.forEach(A => {
@@ -1502,10 +1676,9 @@ const CAMPANAS = (() => {
   }
 
   /* ---------- Registro: finales y codas de cada campaña en DATOS ---------- */
-  ORDEN.forEach(k => {
-    const C = LISTA[k];
-    Object.keys(C.finales || {}).forEach(f => { D.FINALES[f] = C.finales[f]; });
-    const codas = (C.codas || []).map(cd => {
+  function registrarFin(k, finales, listaCodas) {
+    Object.keys(finales || {}).forEach(f => { D.FINALES[f] = finales[f]; });
+    const codas = (listaCodas || []).map(cd => {
       const conds = cd.si ? [].concat(cd.si) : [];
       const req = [`camp:${k}`], falta = [];
       conds.forEach(x => { if (x[0] === "!") falta.push(`${k}.${x.slice(1)}`); else if (!x.includes("|")) req.push(`${k}.${x}`); });
@@ -1518,13 +1691,45 @@ const CAMPANAS = (() => {
     });
     /* Primero las de campaña: solo casan en su propia trama, y así no las corta el límite de seis. */
     if (Array.isArray(D.CODAS)) D.CODAS.unshift(...[].concat(...codas));
-  });
+  }
+  ORDEN.forEach(k => registrarFin(k, LISTA[k].finales, LISTA[k].codas));
+
+  /* Amplía una campaña con más trama (campanas_2.js…): pasos, rumbos, ayudas, sucesos, finales, codas, crónica. */
+  function ampliar(clave, X) {
+    const C = LISTA[clave];
+    if (!C || !X) return;
+    C.trama = C.trama || {};
+    Object.keys(X.trama || {}).forEach(a => { C.trama[a] = (C.trama[a] || []).concat(X.trama[a]); });
+    C.rumbos = Object.assign(C.rumbos || {}, X.rumbos || {});
+    C.ayudas = (C.ayudas || []).concat(X.ayudas || []);
+    C.eventos = (C.eventos || []).concat(X.eventos || []);
+    C.precios = (C.precios || []).concat(X.precios || []);
+    C.cronica = Object.assign(C.cronica || {}, X.cronica || {});
+    if (X.finalOpciones && C.final) C.final.opciones = X.finalOpciones.concat(C.final.opciones);
+    if (X.finalTexto && C.final) C.final.texto = X.finalTexto;
+    Object.keys(X.jefes || {}).forEach(a => {
+      const A = C.actos && C.actos[a];
+      if (A && A.jefe) A.jefe.variantes = X.jefes[a].concat(A.jefe.variantes || []);
+      else { C.jefesExtra = C.jefesExtra || {}; C.jefesExtra[a] = { variantes: X.jefes[a].concat((C.jefesExtra[a] || {}).variantes || []) }; }
+    });
+    Object.keys(X.escenas || {}).forEach(a => {
+      const A = C.actos && C.actos[a];
+      if (!A || !A.escenas) return;
+      Object.keys(X.escenas[a]).forEach(p => { const e = A.escenas[p]; if (e) e.variantes = X.escenas[a][p].concat(e.variantes || []); });
+    });
+    Object.assign(COMPANEROS, X.companeros || {});
+    if (X.nemesis) C.nemesis = X.nemesis;
+    C.personajes = (C.personajes || []).concat(X.personajes || []);
+    registrarFin(clave, X.finales, X.codas);
+  }
 
   return {
     CAMPANAS: LISTA, ORDEN, COMPANEROS, PRESAGIOS,
     elegirCampana, campana: campDe, cumple, escena, escenaHistoria, alEmpezarActo, escenaFinal,
     escenaViaje: S => escenaSuelta(S, 0.5, { viaje: true }),
     escenaEvento: S => escenaSuelta(S, 0.35, {}),
-    aplicarFx: aplicarFxCampana, ajustarJefe, nombreJefe, alEmpezarJefe, jefeDelActo, nombreActo
+    aplicarFx: aplicarFxCampana, ajustarJefe, nombreJefe, alEmpezarJefe, jefeDelActo, nombreActo,
+    nodosTrama, escenaTrama, cronica, cronicaLista, multPrecio, ampliar, diario,
+    ayudantes: { o, t, vigilia, INT, FUE, CAR, SAB }
   };
 })();

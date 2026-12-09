@@ -2675,7 +2675,7 @@ function precio(p, id) {
   const desc = (p.clase === "picaro" ? 0.75 : 1) * (reliquia("tasador") ? 0.9 : 1) * (augurio("mercaderes") ? 0.8 : 1) * (S.regateo ? 0.9 : 1) * (art && art.oferta ? 0.6 : 1);
   /* Cuanto más lejos de casa, más caro: el oro vale menos en cada acto (salvo los básicos). */
   const lejos = art && art.fijo ? 1 : 1 + 0.15 * Math.max(0, S.acto);
-  return Math.ceil(base * amigos * desc * lejos * (MEC ? MEC.multPrecio() : 1) * multPrecioMundo() * (VB ? VB.multPrecio(S) : 1)); /* [MECÁNICAS] leyenda · rutas: reputación y aliados */
+  return Math.ceil(base * amigos * desc * lejos * (MEC ? MEC.multPrecio() : 1) * multPrecioMundo() * (VB ? VB.multPrecio(S) : 1) * (typeof CAMPANAS !== "undefined" && CAMPANAS.multPrecio ? CAMPANAS.multPrecio(S) : 1)); /* [MECÁNICAS] leyenda · rutas: reputación y aliados */
 }
 const precioVenta = id => Math.max(1, Math.floor(OBJETOS[id].precio * (OBJETOS[id].tipo === "consumible" ? 0.4 : 0.5)));
 const costeRenovar = () => 8 + 4 * Math.max(0, S.acto) + 6 * ((S.tienda && S.tienda.renovado) || 0);
@@ -4900,6 +4900,7 @@ function renderEscena() {
         if (elegidas.length < 3) elegidas = elegidas.concat(todas.filter(c => c.generica).slice(0, 3 - elegidas.length));
         return elegidas.length ? `<h3>Lo que fue de los demás</h3>${elegidas.map(c => parrafo(c.texto)).join("")}` : "";
       })()}
+      ${typeof CAMPANAS !== "undefined" && CAMPANAS.cronica ? CAMPANAS.cronica(S) : ""}
       ${htmlPuntos()}
       ${htmlResumen()}
       ${!S.abismo ? `<p class="proxima">Bajo el tesoro algo se mueve… El Acto V, el Abismo, queda desbloqueado.</p>` : ""}
