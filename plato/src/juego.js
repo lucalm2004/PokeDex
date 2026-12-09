@@ -290,7 +290,33 @@ function nuevoHeroe(def) {
     equipo: { arma: null, armadura: null, talisman: null }, habs: APRENDE[clase][1].slice(), usosH: {}, est: {}, fl: {}
   };
 }
-const lookDe = p => Object.assign({ raza: p.raza, clase: p.clase }, p.look);
+/* Equipo visible en los sprites (PJ_CEN y HEROES_CHIBI): forma del arma equipada, su calidad (1-4) y su elemento,
+   y la calidad de la armadura (pone yelmo, hombreras, escudo y metal mejor). Si falta algo, el sprite es el de siempre. */
+const FORMA_ARMA = { espada: "espada", vorpal: "espada", flamigera: "espada", colmillo: "espada", estelar: "espada", amanecer: "espada", hacha: "hacha", llama: "hacha", arco: "arco", varita: "varita", laud: "laud", baculo: "baston", baculo_mana: "baston", tormentas: "baston", cetro: "baston_sol", daga: "dagas", ponzona: "dagas", sangrante: "dagas", martillo: "martillo", helado: "martillo", trueno: "martillo", grimorio: "libro" };
+const ELEM_ARMA = { flamigera: "fuego", llama: "fuego", helado: "hielo", trueno: "rayo", tormentas: "rayo", colmillo: "sombra", grimorio: "sombra", amanecer: "luz", estelar: "luz", cetro: "luz", ponzona: "veneno", sangrante: "sangre", baculo_mana: "magia" };
+const ESTILO_ARMADURA = { escamas: "dragon", egida: "oro", astral: "astral", elfica: "elfico", espinas: "espinas" };
+function equipoVisible(p) {
+  const v = {};
+  try {
+    const nivel = o => (o.rareza === "legendario" ? 4 : o.precio >= 80 ? 3 : o.precio >= 40 ? 2 : 1);
+    const a = p.equipo && OBJETOS[p.equipo.arma], ar = p.equipo && OBJETOS[p.equipo.armadura];
+    if (a) {
+      const id = p.equipo.arma, n = String(a.nombre || "").toLowerCase();
+      const forma = FORMA_ARMA[id] || (/espada|hoja/.test(n) ? "espada" : /hacha/.test(n) ? "hacha" : /martillo/.test(n) ? "martillo" : /daga/.test(n) ? "dagas" : /arco/.test(n) ? "arco" : /b[aá]culo|bast[oó]n/.test(n) ? "baston" : /cetro/.test(n) ? "baston_sol" : /varita/.test(n) ? "varita" : /la[uú]d/.test(n) ? "laud" : /grimorio|libro/.test(n) ? "libro" : null);
+      if (forma) v.eqArma = forma;
+      v.eqNivel = nivel(a);
+      const el = ELEM_ARMA[id] || ({ fuego: "fuego", hielo: "hielo", trueno: "rayo", veneno: "veneno", sangre: "sangre", vampiro: "sombra", amanecer: "luz", tormentas: "rayo", mana: "magia" })[a.especial];
+      if (el) v.eqElem = el;
+    }
+    if (ar) {
+      v.eqArmadura = ar.rareza === "legendario" ? 4 : Math.max(1, Math.min(4, ar.ca || 1));
+      const es = ESTILO_ARMADURA[p.equipo.armadura] || ESTILO_ARMADURA[ar.especial];
+      if (es) v.eqEstilo = es;
+    }
+  } catch (e) { /* sin equipo visible */ }
+  return v;
+}
+const lookDe = p => Object.assign({ raza: p.raza, clase: p.clase }, p.look, equipoVisible(p));
 const obj = id => (id ? OBJETOS[id] : null);
 function stat(p, k) { const t = obj(p.equipo.talisman); return p.base[k] + (t && t.stat === k ? 1 : 0); }
 function maxAlma(p) { const a = obj(p.equipo.armadura); return p.almaBase + (a && a.alma ? a.alma : 0) + pasivas(p).alma; }

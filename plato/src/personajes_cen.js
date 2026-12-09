@@ -1,54 +1,71 @@
-/* Dados y Mazmorras · personajes que andan por los mapas en vista cenital 3/4, al estilo 16 bits moderno
-   (Chained Echoes, Sea of Stars): cabeza grande (unas 2,5 cabezas de alto), mata de pelo con banda de brillo,
-   contorno selectivo (tono más hondo del color vecino, no negro puro), sombreado de 4-5 tonos con la luz arriba
-   a la izquierda, brillos especulares en el metal y cara legible (ojos con brillo y rubor).
+/* Dados y Mazmorras · personajes que andan por los mapas en vista cenital, al estilo de los Dragon Quest de
+   Super Nintendo (diseños de Toriyama): píxel gordo, contorno negro grueso alrededor de toda la figura, cabeza
+   grande y redonda (casi la mitad del cuerpo), sombreado plano de 2-3 tonos (sombra a la derecha y abajo, brillo
+   arriba a la izquierda), colores primarios saturados y siluetas que se leen de un vistazo (pelo de pincho, capas,
+   yelmos redondos, sombreros de mago puntiagudos). Andan con el clásico «paso arrastrado» de dos cuadros.
    window.PJ_CEN = { W, H, ESCALA, PIE, heroe, pnj, tipoDe, TIPOS_PNJ, frames, sombra }
-   · Se dibuja a doble densidad: rejilla de W×H = 48×64 pintada a ESCALA 0,5, así que en el búfer del escenario
-     (SS = 2) cada píxel del sprite es exactamente un píxel físico y la huella en el mapa es de 24×32 (como el
-     héroe cenital antiguo). La suela está en la fila PIE (60): dibuja con y = pie − PIE·ESCALA.
-   · heroe(look, dir, frame, pose) → Rejilla 48×64. dir: "abajo" | "arriba" | "izquierda" | "derecha".
-       pose "andar" (por defecto): frame 0..3 (0 = quieto, 1 = paso izquierdo, 2 = cruce, 3 = paso derecho).
-       pose "quieto": frame 0..1 (respiración: el cuerpo baja medio píxel). Cualquier entero vale (módulo).
-       Acepta el mismo look que HEROES_CHIBI (raza, clase, piel, pelo, tela, ojos, peinado, barba, sombrero, capa,
-       accesorio, arma, cuerpo); lo que falte toma el valor de la raza o la clase con HEROES_CHIBI.normalizar.
-   · pnj(tipo, dir, frame, semilla, opts) → Rejilla 48×64 de un vecino del lugar (TIPOS_PNJ). semilla cambia sus
+   · Rejilla de W×H = 24×32 a ESCALA 1: cada píxel del sprite es un píxel lógico del escenario (en el búfer a
+     SS = 2, un bloque de 2×2 físicos), así que la huella en el mapa es la misma de 24×32 de siempre. La suela está
+     en la fila PIE (30): dibuja con y = pie − PIE·ESCALA.
+   · heroe(look, dir, frame, pose) → Rejilla 24×32. dir: "abajo" | "arriba" | "izquierda" | "derecha".
+       pose "andar" (por defecto): frame 0..3 (paso izquierdo, derecho, izquierdo, derecho).
+       pose "quieto": frame 0..1 (los personajes de Dragon Quest siguen arrastrando los pies aunque no anden).
+       Cualquier entero vale (módulo). Acepta el mismo look que HEROES_CHIBI (raza, clase, piel, pelo, tela, ojos,
+       peinado, barba, sombrero, capa, accesorio, arma, cuerpo) más el equipo visible (eqArma, eqNivel, eqElem,
+       eqArmadura, eqEstilo: ver lookDe en juego.js); lo que falte toma el valor de la raza o la clase con
+       HEROES_CHIBI.normalizar.
+   · pnj(tipo, dir, frame, semilla, opts) → Rejilla 24×32 de un vecino del lugar (TIPOS_PNJ). semilla cambia sus
        colores de forma determinista; opts.pose como en heroe; opts.espectral lo pinta translúcido (fantasmas).
    · tipoDe(clave, nombre) → tipo de TIPOS_PNJ para una clave de PNJ (tabernero, forastero, fantasma...) y, si se
        da, el nombre o título de la escena ("La tabernera", "El juglar sin laúd"...).
    · frames = { andar: 4, quieto: 2 }.
-   · sombra(ancho) → lienzo con la sombra elíptica suave (a doble densidad: dibújalo a ESCALA).
+   · sombra(ancho) → lienzo con la sombra elíptica (a ESCALA, como el sprite).
    Todo es determinista: nada de Math.random. */
 (() => {
   "use strict";
   const { Rejilla, Capa, RAMPAS: R0 } = PX;
-  const W = 48, H = 64, ESCALA = 0.5, PIE = 60;
+  const W = 24, H = 32, ESCALA = 1, PIE = 30;
   const frames = { andar: 4, quieto: 2 };
   const CHIBI = () => (typeof HEROES_CHIBI !== "undefined" && HEROES_CHIBI) || null;
   const RAMP = () => (CHIBI() && CHIBI().RAMPAS) || R0;
 
-  /* ================= Rampas propias ================= */
-  const OJOS = "#1b1018", BLANCO = "#fffaf0", OSC = "#120a12";
-  const ACERO = ["#1d2132", "#384058", "#626e8a", "#9eabc4", "#e2e9f4"];
-  const BRILLO = "#ffffff";
-  const CUERO = ["#2a1410", "#4a2618", "#743f24", "#a06036", "#cc8c56"];
-  const ORO = ["#4a2806", "#8a5810", "#c8901e", "#f2c63e", "#fff2a0"];
-  const CUERNO = ["#1a1014", "#33222c", "#584450", "#836c76", "#b09ca2"];
-  const HUESO = ["#5a4c40", "#8c7a66", "#c2ae94", "#e8dac2", "#fffaec"];
-  const LOBO = ["#25242a", "#45444c", "#717078", "#a4a2a8", "#dcdade"];
-  const PELLEJO = ["#241c18", "#463830", "#6e5c4e", "#9c8a76", "#d0c2ac"];
-  const NEGRO_R = ["#0c0a10", "#1a1620", "#2c2634", "#433a4c", "#5e5468"];
-  const BLANCO_R = ["#6a6058", "#a09484", "#d4c8b4", "#eee6d4", "#fffcf2"];
-  const PAJA = ["#5a3a10", "#8a6420", "#c09a40", "#e8c868", "#fff0a8"];
-  const HOJA = ["#0e2a12", "#1c4a1c", "#2e7a2a", "#56a83c", "#9ad860"];
-  const FLOR = ["#7a1030", "#b8264a", "#ee5a78", "#ff98b0", "#ffe0ea"];
-  const MAGIA = ["#2a0a3e", "#5a1a8a", "#9a3ad8", "#d08aff", "#fbeaff"];
+  /* ================= Rampas propias (saturadas, de 16 bits clásico) ================= */
+  const OUT = "#100810", OJOS = "#100810", BLANCO = "#fffaf0";
+  const ACERO = ["#1d2132", "#46506e", "#7a88aa", "#b4c2dc", "#f2f6ff"];
+  const MITHRIL = ["#10223e", "#2e5a8e", "#5c9ad6", "#a6dcff", "#ffffff"];
+  const ORO_ARM = ["#4a2004", "#9a5a08", "#dc9a14", "#ffd23e", "#fff6b4"];
+  const DRAGON = ["#30060e", "#741422", "#c42c2a", "#f86a3a", "#ffd08a"];
+  const ASTRAL = ["#120a3a", "#2c1e7a", "#5040c0", "#8a7cf0", "#e0d8ff"];
+  const ELFICA = ["#0a2a1e", "#1e5a3a", "#3a9a5a", "#86d68a", "#eaffd8"];
+  const ESPINO = ["#120e16", "#2e2834", "#58505e", "#8a8090", "#c8bece"];
+  const CUERO = ["#2a1410", "#5a2e18", "#8e4e26", "#c27a3a", "#eeac6a"];
+  const ORO = ["#4a2806", "#9a6010", "#d89a1e", "#ffd040", "#fff4a8"];
+  const CUERNO = ["#1a1014", "#3a2630", "#644c58", "#927a84", "#c4b0b6"];
+  const HUESO = ["#5a4c40", "#9a866e", "#d2bc9a", "#f2e4c8", "#fffcf0"];
+  const LOBO = ["#25242a", "#4e4c56", "#7c7a86", "#b4b2bc", "#eeecf2"];
+  const NEGRO_R = ["#0c0a10", "#1e1a26", "#342c40", "#4e4460", "#70668a"];
+  const BLANCO_R = ["#6a6058", "#a89a88", "#dccfb8", "#f6eedc", "#ffffff"];
+  const PAJA = ["#5a3a10", "#9a7020", "#d0a840", "#f4d468", "#fff4b0"];
+  const HOJA = ["#0e2a12", "#1c5a1c", "#2e8a2a", "#5cbc3c", "#a8ec68"];
+  const FLOR = ["#7a1030", "#c0204a", "#f45a7a", "#ff9cb4", "#ffe4ec"];
+  const MAGIA = ["#2a0a3e", "#6018a0", "#a040e8", "#d890ff", "#fbeaff"];
   const LUZAZUL = ["#0e2a5a", "#2a5cb0", "#4e9aee", "#9ad4ff", "#f0fbff"];
   const ESPECTRO = ["#1c2c50", "#3a5a8e", "#6a9acc", "#a8d6f4", "#eafcff"];
+  /* Filos según el elemento del arma equipada (fuego, hielo...). */
+  const ELEM = {
+    fuego: ["#5a1004", "#b02a08", "#f0641a", "#ffb040", "#fff0a0"],
+    hielo: ["#0e3a5a", "#2a7ab0", "#62c0ee", "#b8ecff", "#ffffff"],
+    rayo: ["#5a4a00", "#a88a08", "#f0d020", "#fff27a", "#ffffff"],
+    sombra: ["#1a0a2a", "#3e1a5e", "#7034a8", "#b070e8", "#eed0ff"],
+    luz: ["#6a4a08", "#c09018", "#f6d040", "#fff6b0", "#ffffff"],
+    veneno: ["#0e2a0e", "#2a6a1a", "#4ea82e", "#9ae060", "#eaffc0"],
+    sangre: ["#3a0408", "#7a0c14", "#c01e26", "#f05a5a", "#ffd0d0"],
+    magia: ["#0e1a5a", "#2a3cb0", "#4e7aee", "#9ab4ff", "#f0f4ff"]
+  };
 
   /* ================= Utilidades ================= */
   const K = () => new Capa(W, H);
   const lim = (v, a, b) => Math.max(a, Math.min(b, v));
-  const pon = (g, ram, i, x, y) => g.set(x, y, ram[lim(Math.round(i), 0, ram.length - 1)], ram);
   function hash(x, y, s = 0) {
     let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1442695041);
     h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -56,88 +73,973 @@
     return (h >>> 0) / 4294967296;
   }
   const hex = c => { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-  const aHex = (r, g, b) => "#" + ((1 << 24) | (lim(Math.round(r), 0, 255) << 16) | (lim(Math.round(g), 0, 255) << 8) | lim(Math.round(b), 0, 255)).toString(16).slice(1);
-  const cacheMez = new Map();
-  function mezcla(a, b, t) {
-    const k = a + b + t;
-    if (cacheMez.has(k)) return cacheMez.get(k);
-    if (!a || a[0] !== "#" || !b || b[0] !== "#") return a || b;
-    const p = hex(a), q = hex(b), r = aHex(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t);
-    cacheMez.set(k, r);
-    return r;
-  }
-  /* Rampa más oscura o más clara (para la pierna lejana, el interior de una capucha...). */
-  const desplazar = (ram, d) => ram.map((_, i) => ram[lim(i + d, 0, ram.length - 1)]);
-  const rubor = piel => mezcla(piel[3], "#ff4a5a", 0.42);
 
-  /* Sombreado de una máscara como si fuera un volumen redondeado (elipsoide de su caja o el que se pida),
-     con la luz arriba a la izquierda. o: { cx, cy, rx, ry, sesgo, hl (permite el tono 4), min, max, plano,
-     borde (línea oscura donde toca lo ya pintado: true → tono 0, número → ese tono), rim (oscurece el canto
-     en sombra; true por defecto) }. */
-  function som(g, c, ram, o = {}) {
-    let x0 = W, x1 = -1, y0 = H, y1 = -1;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c.m[y * W + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    if (x1 < 0) return;
-    const cx = o.cx !== undefined ? o.cx : (x0 + x1 + 1) / 2, cy = o.cy !== undefined ? o.cy : (y0 + y1 + 1) / 2;
-    const rx = o.rx || Math.max(1, (x1 - x0 + 1) / 2), ry = o.ry || Math.max(1, (y1 - y0 + 1) / 2);
-    const s = o.sesgo || 0, tope = o.hl ? 4 : 3, out = [];
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      if (!c.m[y * W + x]) continue;
-      let t;
-      if (o.plano !== undefined) t = o.plano;
-      else {
-        let nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry;
-        const d = nx * nx + ny * ny;
-        if (d > 1) { const k = 1 / Math.sqrt(d); nx *= k; ny *= k; }
-        const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
-        const l = -0.52 * nx - 0.5 * ny + 0.69 * nz + s;
-        t = l > 0.9 ? 4 : l > 0.55 ? 3 : l > 0.2 ? 2 : l > -0.22 ? 1 : 0;
-        t = Math.min(t, tope);
-        if (o.rim !== false && t > 1 && (!c.tiene(x + 1, y) || !c.tiene(x, y + 1)) && nx + ny > 0.25) t--;
-      }
-      if (o.min !== undefined) t = Math.max(t, o.min);
-      if (o.max !== undefined) t = Math.min(t, o.max);
-      if (o.borde !== undefined && o.borde !== false) {
-        const b = o.borde === true ? 0 : o.borde;
-        if ((!c.tiene(x + 1, y) && g.get(x + 1, y)) || (!c.tiene(x - 1, y) && g.get(x - 1, y)) || (!c.tiene(x, y + 1) && g.get(x, y + 1)) || (!c.tiene(x, y - 1) && g.get(x, y - 1))) t = Math.min(t, b);
-      }
-      out.push(x, y, t);
+  /* ================= Dibujo al estilo Dragon Quest ================= */
+  /* Medidas por complexión: fila de arriba de la cabeza (hy), media anchura del torso (tw) y filas del torso.
+     La cabeza mide siempre 14×12; el torso empieza justo debajo (by = hy + 12); las piernas llegan a la fila 28 y
+     las botas ocupan la 29 y la 30 (PIE). */
+  const CUERPOS = {
+    normal: { hy: 6, tw: 5, torso: 6 },
+    esbelto: { hy: 6, tw: 4, torso: 6 },
+    fornido: { hy: 6, tw: 6, torso: 6 },
+    bajo: { hy: 9, tw: 5, torso: 5 },
+    ancho: { hy: 9, tw: 6, torso: 5 },
+    nino: { hy: 11, tw: 4, torso: 4 }
+  };
+  const HX = 5; /* columna izquierda de la cabeza (14 de ancho: 5..18, centro entre la 11 y la 12) */
+
+  const ponC = (g, ram, t, x, y) => { if (typeof ram === "string") g.set(x, y, ram, null); else if (ram) g.set(x, y, ram[lim(t, 0, ram.length - 1)], ram); };
+  /* Pinta una máscara con sombreado plano de Dragon Quest: tono base, una fila/columna de sombra en el borde de
+     la derecha y de abajo, y (si se pide) brillo en la esquina de arriba a la izquierda. */
+  function parte(g, c, ram, o = {}) {
+    const b = o.b !== undefined ? o.b : 3, s = o.s !== undefined ? o.s : 2, l = o.l !== undefined ? o.l : 4;
+    const pts = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!c.tiene(x, y)) continue;
+      let t = b;
+      const der = !c.tiene(x + 1, y), aba = !c.tiene(x, y + 1), izq = !c.tiene(x - 1, y), arr = !c.tiene(x, y - 1);
+      if ((o.der !== false && der) || (o.abajo !== false && aba)) t = s;
+      else if (o.luz && izq && arr) t = l;
+      else if (o.luzIzq && izq) t = l;
+      pts.push(x, y, t);
     }
-    for (let i = 0; i < out.length; i += 3) pon(g, ram, out[i + 2], out[i], out[i + 1]);
+    if (o.sep) separar(g, c);
+    for (let i = 0; i < pts.length; i += 3) ponC(g, ram, pts[i + 2], pts[i], pts[i + 1]);
   }
-  /* Contorno exterior de 1 px: el tono más hondo del color vecino, oscurecido; más oscuro abajo y a la derecha. */
-  function contornear(g) {
+  /* Línea interior: lo ya pintado que toca la máscara por fuera se oscurece a su tono más hondo, como las líneas
+     negras que separan brazos, cabeza y escudo del cuerpo en los sprites de Dragon Quest. */
+  function separar(g, c) {
+    const pts = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (c.tiene(x, y) || !g.get(x, y)) continue;
+      if (c.tiene(x + 1, y) || c.tiene(x - 1, y) || c.tiene(x, y + 1) || c.tiene(x, y - 1)) pts.push(x, y);
+    }
+    for (let i = 0; i < pts.length; i += 2) {
+      const r = g.rampa(pts[i], pts[i + 1]);
+      g.set(pts[i], pts[i + 1], r && r[0] && r[0][0] === "#" ? mezclaOsc(r[0]) : OUT, r);
+    }
+  }
+  const cacheOsc = new Map();
+  function mezclaOsc(c) {
+    let o = cacheOsc.get(c);
+    if (!o) { const a = hex(c), b = hex(OUT); o = "#" + a.map((v, i) => Math.round(v + (b[i] - v) * 0.45).toString(16).padStart(2, "0")).join(""); cacheOsc.set(c, o); }
+    return o;
+  }
+  /* Dibujo a mano con letras: ley = { letra: [rampa, tono] | "#color" | null (borra) }. */
+  function ascii(g, as, ox, oy, ley, espejo = false) {
+    if (!as) return;
+    if (Array.isArray(as) && as.length && typeof as[0] !== "string") { for (const a of as) ascii(g, a, ox, oy, ley, espejo); return; }
+    const { dx = 0, dy = 0, f } = Array.isArray(as) ? { f: as } : as;
+    f.forEach((fila, j) => {
+      for (let i = 0; i < fila.length; i++) {
+        const ch = fila[i];
+        if (ch === "." || ch === " ") continue;
+        const v = ley[ch];
+        if (v === undefined) continue;
+        const x = espejo ? ox + 13 - dx - i : ox + dx + i, y = oy + dy + j;
+        if (v === null) g.quitar(x, y);
+        else if (typeof v === "string") g.set(x, y, v, null);
+        else ponC(g, v[0], v[1], x, y);
+      }
+    });
+  }
+  /* Igual, pero antes marca una línea honda alrededor sobre lo que ya hay debajo. */
+  function asciiSep(g, as, ox, oy, l, espejo = false) {
+    const tmp = new Rejilla(W, H);
+    ascii(tmp, as, ox, oy, l, espejo);
+    const c = K();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tmp.get(x, y)) c.on(x, y);
+    separar(g, c);
+    ascii(g, as, ox, oy, l, espejo);
+  }
+  /* Espejo respecto al eje de la cabeza (columna 6,5 de la cabeza): x' = 13 − x. */
+  const A = (dx, dy, f) => ({ dx, dy, f });
+  const mascara = (as, ox, oy) => { const c = K(); (as.f || as).forEach((fila, j) => { for (let i = 0; i < fila.length; i++) if (fila[i] !== "." && fila[i] !== " ") c.on(ox + (as.dx || 0) + i, oy + (as.dy || 0) + j); }); return c; };
+
+  /* ---------- Cabeza ---------- */
+  const CABEZA = A(0, 0, [
+    "....XXXXXX....",
+    "..XXXXXXXXXX..",
+    ".XXXXXXXXXXXX.",
+    ".XXXXXXXXXXXX.",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXX",
+    ".XXXXXXXXXXXX.",
+    ".XXXXXXXXXXXX.",
+    "..XXXXXXXXXX.."
+  ]);
+
+  /* ---------- Peinados: F (de frente), B (de espaldas), S (de lado, mirando a la derecha) ----------
+     H pelo, h sombra, L brillo, d hondo, B cinta. Coordenadas desde la esquina de la cabeza. */
+  const CORTO = {
+    F: A(0, 0, [
+      "....HHHHHH....",
+      "..HHLLHHHHHH..",
+      ".HHLLHHHHHHHh.",
+      ".HLHHHHHHHHHh.",
+      "HHHHHHHHHHHHhh",
+      "HHHHHHHHHHHHhh",
+      "HHh.HHh.hHh.hh",
+      "Hh..........hh",
+      "h............h"]),
+    B: A(0, 0, [
+      "....HHHHHH....",
+      "..HHLLHHHHHH..",
+      ".HHLLHHHHHHHh.",
+      ".HLHHHHHHHHHh.",
+      "HHHHHHHHHHHHhh",
+      "HHHHHHHHHHHHhh",
+      "HHHHHHHHHHHHhh",
+      "HHHHHHHHHHHhhh",
+      "hHHHHHHHHHHhhh",
+      ".hHHHHHHHHhhh.",
+      ".hh.hhh.hhh.h."]),
+    S: A(0, 0, [
+      "....HHHHHH....",
+      "..HLLHHHHHHH..",
+      ".HLLHHHHHHHHh.",
+      ".HHHHHHHHHHHHh",
+      "HHHHHHHHHHHHhh",
+      "HHHHHHHHHHh.h.",
+      "HHHHHHHh......",
+      "HHHHH.........",
+      "HHHHh.........",
+      "hHHh..........",
+      ".hh..........."])
+  };
+  const RAPADO = {
+    F: A(0, 0, ["....hhhhhh....", "..hhHHhhhhhh..", ".hHHhhhhhhhhh.", ".hhhhhhhhhhhh.", "hh..........hh", "h............h"]),
+    B: A(0, 0, ["....hhhhhh....", "..hhHHhhhhhh..", ".hHHhhhhhhhhh.", ".hhhhhhhhhhhh.", "hhhhhhhhhhhhhh", "hhhhhhhhhhhhhh", "hhhhhhhhhhhhhh", "hhhhhhhhhhhhhh", ".hhhhhhhhhhhh.", "..h.h.h.h.h.."]),
+    S: A(0, 0, ["....hhhhhh....", "..hHHhhhhhhh..", ".hHhhhhhhhhhh.", ".hhhhhhhhhhh..", "hhhhhhhh......", "hhhhh.........", "hhhh..........", "hhhh..........", ".hh..........."])
+  };
+  const PICOS = {
+    F: [A(0, -3, ["...H....H...H.", "..HH...HH..HH.", ".HHHH.HHHHHHh."]), A(-1, 4, ["H..............H", "HH............hh", ".H............h."])],
+    B: [A(0, -3, ["...H....H...H.", "..HH...HH..HH.", ".HHHH.HHHHHHh."]), A(-1, 4, ["H..............H", "HH............hh", ".H............h."])],
+    S: [A(0, -3, ["..H...H.......", ".HH..HH..H....", ".HHHHHHHHHh..."]), A(-2, 3, ["HH....", ".HH...", "HH....", "..H..."])]
+  };
+  const CRESTA = {
+    F: A(0, -4, ["......HH......", ".....HHHh.....", ".....HLHh.....", ".....HHHh.....", "......Hh......"]),
+    B: A(0, -4, ["......HH......", ".....HHHh.....", ".....HLHh.....", ".....HHHh.....", "......Hh......"]),
+    S: A(0, -3, ["....HH.HH.....", "...HLHHHHHh...", "..HHHHHHHHh...", "...hhhhhhh...."])
+  };
+  const RIZOS = {
+    F: A(-1, -1, ["....H.H..H.H....", "................", "................", "H..............H", "HH............hh", "H..............h", "HH............hh", "H..............h", "HH............hh", ".H............h."]),
+    B: A(-1, -1, ["....H.H..H.H....", "................", "................", "H..............H", "HH............hh", "H..............h", "HH............hh", "H..............h", "HH............hh", ".H............h.", ".hHh.hH..Hh.hHh."]),
+    S: A(-1, -1, ["...H.H..H.H.....", "................", "................", "H...............", "HH..............", "H...............", "HH..............", "H...............", "HH..............", ".H.............."])
+  };
+  const MECHONES = {
+    F: A(-1, 7, ["HH............hh", "HH............hh", "HH............hh", "HH............hh", "HH............hh", "Hh............hh", "hh............hh", ".h............h."]),
+    B: A(0, 9, ["HHHHHHHHHHHHhh", "HHHHHHHHHHHHhh", "HHHHHHHHHHHhhh", "hHHHHHHHHHHhh.", ".HHHHHHHHHHhh.", ".hHHHHHHHHhh..", "..h.hhh.hh.h.."]),
+    S: A(-1, 8, ["HHHHH.", "HHHHh.", "HHHHh.", "HHHh..", "HHHh..", "hHh...", "hh....", ".h...."])
+  };
+  const MONO = {
+    F: A(0, -3, [".....HHHH.....", "....HLHHHh....", ".....hhhh....."]),
+    B: A(0, -3, [".....HHHH.....", "....HLHHHh....", ".....hhhh....."]),
+    S: A(-1, 0, [".HH.", "HLHh", "HHHh", ".hh."])
+  };
+  const COLETA = {
+    F: null,
+    B: A(4, 9, ["..BB..", ".HHHh.", ".HHHh.", "..HHh.", "..Hh..", "..hh.."]),
+    S: A(-3, 3, ["..BB", "HHHh", "HHh.", "HHh.", "Hh..", "hh.."])
+  };
+  const TRENZAS = {
+    F: A(0, 8, ["HH..........HH", "Hh..........hH", "hH..........Hh", "Hh..........hH", "hH..........Hh", "Hh..........hH", "BB..........BB"]),
+    B: A(0, 9, [".HH........HH.", ".Hh........hH.", ".hH........Hh.", ".Hh........hH.", ".hH........Hh.", ".BB........BB."]),
+    S: A(1, 9, ["HH", "Hh", "hH", "Hh", "hH", "BB"])
+  };
+  const PEINADOS = {
+    corto: CORTO,
+    largo: { F: [CORTO.F, MECHONES.F], B: [CORTO.B, MECHONES.B], S: [CORTO.S, MECHONES.S] },
+    melena: { F: [CORTO.F, RIZOS.F, MECHONES.F], B: [CORTO.B, RIZOS.B, MECHONES.B], S: [CORTO.S, RIZOS.S, MECHONES.S] },
+    recogido: { F: [CORTO.F, MONO.F], B: [CORTO.B, MONO.B], S: [CORTO.S, MONO.S] },
+    rizado: { F: [CORTO.F, RIZOS.F], B: [CORTO.B, RIZOS.B], S: [CORTO.S, RIZOS.S] },
+    rapado: RAPADO,
+    coleta: { F: CORTO.F, B: [CORTO.B, COLETA.B], S: [CORTO.S, COLETA.S] },
+    trenzas: { F: [CORTO.F, TRENZAS.F], B: [CORTO.B, TRENZAS.B], S: [CORTO.S, TRENZAS.S] },
+    cresta: { F: [RAPADO.F, CRESTA.F], B: [RAPADO.B, CRESTA.B], S: [RAPADO.S, CRESTA.S] },
+    puntas: { F: [CORTO.F, PICOS.F], B: [CORTO.B, PICOS.B], S: [CORTO.S, PICOS.S] },
+    calvo: { F: null, B: null, S: null }
+  };
+
+  /* ---------- Barbas (de frente y de lado) ---------- */
+  const BARBAS = {
+    corta: { F: A(0, 8, ["H............H", "HH..........HH", ".HHH.hhhh.HHH.", "..HHHHHHHHHh..", "....hHHHHh...."]), S: A(4, 8, ["H.......", "HH...hhh", "HHHHHHHh", ".HHHHHh."]) },
+    larga: {
+      F: A(0, 8, ["H............H", "HH..........HH", ".HHH.hhhh.HHH.", ".HHHHHHHHHHHh.", "..HHHHHHHHHh..", "..HHLHHHHHhh..", "...HHHHHHhh...", "....HHHHhh....", ".....hHHh.....", "......hh......"]),
+      S: A(4, 8, ["H.......", "HH...hhh", "HHHHHHHh", ".HHHHHHh", "..HHHHH.", "..HHHHh.", "...HHh..", "....h..."])
+    },
+    bigote: { F: A(0, 9, ["....hHHHHh....", "....h....h...."]), S: A(10, 9, ["HHh", "H.."]) },
+    perilla: { F: A(0, 10, ["......HH......", "......Hh......"]), S: A(11, 10, ["Hh", "h."]) }
+  };
+
+  /* ---------- Tocados ----------
+     A tela/metal del tocado, a sombra, l brillo, d hondo, B cinta, b su sombra, G oro, g su sombra, W blanco, K negro,
+     F pluma o flor, f su sombra, V hoja, X gema. */
+  const YELMO_F = A(0, -1, [
+    "....AAAAAA....",
+    "..AAllAAAAAA..",
+    ".AAllAAAAAAAa.",
+    ".AAlAAAAAAAAa.",
+    "AAAAAAAAAAAAaa",
+    "AAAAAAAAAAAAaa",
+    "dddddddddddddd",
+    "Aa..........aA",
+    "Aa..........aA",
+    "Aa..........aA",
+    ".a..........a."]);
+  const YELMO_B = A(0, -1, [
+    "....AAAAAA....",
+    "..AAllAAAAAA..",
+    ".AAllAAAAAAAa.",
+    ".AAlAAAAAAAAa.",
+    "AAAAAAAAAAAAaa",
+    "AAAAAAAAAAAAaa",
+    "dddddddddddddd",
+    "AAAAAAAAAAAAaa",
+    "AAAAAAAAAAAAaa",
+    "AAAAAAAAAAAaaa",
+    ".aaaaaaaaaaaa.",
+    ".aaaaaaaaaaaa.",
+    "..aaaaaaaaaa.."]);
+  const YELMO_S = A(0, -1, [
+    "...AAAAAA.....",
+    ".AAllAAAAAA...",
+    ".AlAAAAAAAAA..",
+    "AAAAAAAAAAAAA.",
+    "AAAAAAAAAAAAAa",
+    "AAAAAAAAAAAAaa",
+    "ddddddddddddd.",
+    "AAAAa.........",
+    "AAAAa.........",
+    "AAAa..........",
+    "aaa..........."]);
+  const PENACHO = { F: A(0, -5, ["......FF......", ".....FFFf.....", ".....FFFf.....", "......Ff......"]), S: A(0, -5, [".....FF.......", "...FFFFf......", "..FFFFf.......", "...ff........."]) };
+  const PICO_YELMO = { F: A(0, -3, ["......GG......", "......Gg......"]), S: A(0, -3, [".....GG.......", ".....Gg......."]) };
+  const CUERNOS_F = [A(-3, -3, ["W..", "Wa.", ".WW", "..W"]), A(14, -3, ["..a", ".aW", "aa.", "a.."])];
+  const CUERNOS_S = A(-2, -3, ["W...", "Wa..", ".WW.", "..W."]);
+  const CAPUCHA_F = A(-1, -1, [
+    ".....AAAAAA.....",
+    "...AAllAAAAAA...",
+    "..AAlAAAAAAAAa..",
+    ".AAlAAAAAAAAAAa.",
+    ".AAAAAAAAAAAAAa.",
+    ".AAAAddddddAAAa.",
+    ".AAAd......dAAa.",
+    ".AAd........dAa.",
+    ".AAd........dAa.",
+    ".AAd........dAa.",
+    ".AAd........dAa.",
+    ".AAAd......dAAa.",
+    "AAAAAd....dAAAAa",
+    "AAAAAAAAAAAAAAAa",
+    ".aaaaaaaaaaaaaa."]);
+  const CAPUCHA_B = A(-1, -1, [
+    ".....AAAAAA.....",
+    "...AAllAAAAAA...",
+    "..AAlAAAAAAAAa..",
+    ".AAlAAAAAAAAAAa.",
+    ".AAAAAAAAAAAAAa.",
+    ".AAAAAAAAAAAAAa.",
+    ".AAAAAAAAAAAAAa.",
+    ".AAAAAAAAAAAAaa.",
+    ".AAAAAAAAAAAAaa.",
+    ".AAAAAAAAAAAAaa.",
+    ".AAAAAAAAAAAaaa.",
+    ".AAAAAAAAAAAaaa.",
+    "AAAAAAAAAAAAaaaa",
+    "AAAAAAAAAAAAaaaa",
+    ".aaaaaaaaaaaaaa."]);
+  const CAPUCHA_S = A(-1, -1, [
+    "....AAAAAA......",
+    "..AAllAAAAAA....",
+    ".AAlAAAAAAAAA...",
+    ".AlAAAAAAAAAAA..",
+    "AAAAAAAAAAAAAAa.",
+    "AAAAAAAAAAddddd.",
+    "AAAAAAAAAd......",
+    "AAAAAAAAd.......",
+    "AAAAAAAAd.......",
+    "AAAAAAAAd.......",
+    "AAAAAAAAd.......",
+    "AAAAAAAAAd......",
+    "AAAAAAAAAAd.....",
+    ".AAAAAAAAAAAa...",
+    "..aaaaaaaaaa...."]);
+  const LOBO_F = A(-1, -3, [
+    "..AA........AA..",
+    "..AlA......AAa..",
+    "..AAAAAAAAAAAa..",
+    ".AAlAAAAAAAAAAa.",
+    ".AAAAAAAAAAAAAa.",
+    ".AAKAAAAAAAAKAa.",
+    ".AAAAAWWWWAAAAa.",
+    ".aAAAWWWWWWAAAa.",
+    ".aAa..WKKW..aAa.",
+    ".aA..........Aa.",
+    ".aA..........Aa.",
+    ".aA..........Aa.",
+    ".aA..........Aa.",
+    ".aAa........aAa.",
+    "aAAAa......aAAAa",
+    "aAAAAa....aAAAAa"]);
+  const LOBO_B = A(-1, -3, [
+    "..AA........AA..",
+    "..AlA......AAa..",
+    "..AAAAAAAAAAAa..",
+    ".AAlAAAAAAAAAAa.",
+    ".AAAAAAAAAAAAAa.",
+    ".AAAAAAAAAAAAAa.",
+    ".AAAAAAAAAAAAAa.",
+    ".AAAAAAAAAAAAaa.",
+    ".AAAAAAAAAAAAaa.",
+    ".AAAAAAAAAAAAaa.",
+    ".AAAAAAAAAAAaaa.",
+    ".AAAAAAAAAAAaaa.",
+    ".aAAAAAAAAAAaaa.",
+    ".aAAAAAAAAAaaaa.",
+    "aAAAAAAAAAAAaaaa",
+    "aAAAAAAAAAAAaaaa"]);
+  const LOBO_S = A(-1, -3, [
+    "...AA..AA.......",
+    "...AlA.AAa......",
+    "..AAAAAAAAAA....",
+    ".AAlAAAAAAAAAa..",
+    "AAAAAAAAAAAKAAA.",
+    "AAAAAAAAAAAAAWWW",
+    "AAAAAAAAAAAWWWWK",
+    "AAAAAAAAAa.aaaa.",
+    "AAAAAAAAa.......",
+    "AAAAAAAAa.......",
+    "AAAAAAAa........",
+    "AAAAAAAa........",
+    "AAAAAAAa........",
+    "AAAAAAaa........",
+    ".aaaaaa........."]);
+  const SOMBRERO_ALA = A(-2, -3, [
+    "......AAAAAA......",
+    ".....AllAAAAa.....",
+    ".....AlAAAAAa.....",
+    ".....BBBBBBBb.....",
+    "..aAAAAAAAAAAAAa..",
+    "aAAAAAAAAAAAAAAAAa",
+    ".aaaaaaaaaaaaaaaa."]);
+  const PUNTIAGUDO = A(-2, -7, [
+    "............ll....",
+    "...........AAa....",
+    ".........AAAa.....",
+    "........AAAAa.....",
+    ".......lAAAAa.....",
+    ".......lAAAAa.....",
+    "......lAAAAAAa....",
+    "......AAAAAAAa....",
+    ".....GGGGGGGGg....",
+    ".AlAAAAAAAAAAAAAa.",
+    "..aaaaaaaaaaaaaa.."]);
+  const EMPLUMADO = A(-1, -5, [
+    "...............F",
+    "..............Ff",
+    ".............Ff.",
+    "....AAAAAA..Ff..",
+    "..AAllAAAAAAF...",
+    ".AAlAAAAAAAAAa..",
+    ".AAAAAAAAAAAAAa.",
+    "..BBBBBBBBBBBb.."]);
+  const PANUELO_F = A(-1, 0, [
+    ".....AAAAAA.....",
+    "...AAllAAAAAA...",
+    "..AAlAAAAAAAAa..",
+    "..AAAAAAAAAAAa..",
+    ".AaaaaaaaaaaaaAA",
+    "..............aA",
+    "...............a"]);
+  const PANUELO_B = A(-1, 0, [
+    ".....AAAAAA.....",
+    "...AAllAAAAAA...",
+    "..AAlAAAAAAAAa..",
+    "..AAAAAAAAAAAa..",
+    ".AAAAAAAAAAAAaAA",
+    "..aAAAAAAAAAaaaA",
+    "....aaaaaaaa...a"]);
+  const PANUELO_S = A(-1, 0, [
+    ".....AAAAAA.....",
+    "...AAllAAAAAA...",
+    "..AAlAAAAAAAAa..",
+    ".AAAAAAAAAAAAa..",
+    "AAaAAAAAaaaaa...",
+    "Aa..............",
+    "a..............."]);
+  const CORONA = A(2, -3, ["G..G..G..G", "GG.GG.GG.G", "GGGGGGGGGg", "gXgggggXgg"]);
+  const CORONA_FLORES = A(0, 2, ["..F.V.F.V.F...", ".FfVFfVFfVFfV."]);
+  const DIADEMA = A(1, 4, ["GGGGGXGGGGgg"]);
+
+  /* ---------- Rasgos de raza ---------- */
+  const OREJAS = {
+    elfo: { F: A(-3, 4, ["S..", "sS.", ".SS", "..s"]), S: A(2, 5, ["S...", "sSS.", ".sSS"]) },
+    gnomo: { F: A(-2, 5, [".S", "SS", "Ss", ".s"]), S: A(4, 6, ["SS.", "SSs", ".ss"]) },
+    orco: { F: A(-2, 5, ["S.", "sS", ".s"]), S: A(3, 6, ["S..", "sSS", ".ss"]) },
+    satiro: { F: A(-3, 6, ["sSS", "..s"]), S: A(3, 6, ["sSS.", "..ss"]) }
+  };
+  const CUERNOS_RAZA = {
+    tiefling: { F: [A(1, -3, ["a..", "Aa.", ".AA", ".AA"]), A(10, -3, ["..a", ".aA", "AA.", "AA."])], S: A(5, -3, ["a...", "Aa..", ".AA.", ".AA."]) },
+    satiro: { F: [A(1, -2, ["AA", "A."]), A(11, -2, ["AA", ".A"])], S: A(6, -2, ["AA", "A."]) },
+    draco: { F: [A(-1, 0, ["A..", "Aa.", ".Aa"]), A(12, 0, ["..A", ".aA", "aA."])], S: A(0, 0, ["AA..", ".AAa", "..Aa"]) }
+  };
+
+  /* ---------- Armas en la mano (de frente; de lado y de espaldas se reutilizan) ----------
+     Origen: la columna exterior de la mano y su fila de arriba. M filo, m sombra, N brillo, G guarda, g su sombra,
+     w mango, X gema o brillo mágico, x su sombra, P cuerda o adorno. */
+  const ARMAS = {
+    espada: A(-1, -9, ["..N.", ".Nm.", ".Nm.", ".Nm.", ".Nm.", ".Nm.", ".Nm.", ".Nm.", "GGGg", ".ww.", ".ww.", ".Gg."]),
+    mandoble: A(-2, -12, ["...N..", "..NMm.", "..NMm.", "..NMm.", "..NMm.", "..NMm.", "..NMm.", "..NMm.", "..NMm.", "..NMm.", "GGGGGg", "...w..", "...w..", "..Gg.."]),
+    estoque: A(-1, -10, [".N..", ".N..", ".N..", ".N..", ".N..", ".N..", ".N..", ".Nm.", ".GG.", "GgXG", ".w..", ".w..", ".G.."]),
+    cimitarra: A(-1, -9, ["...N", "..Nm", "..Nm", ".NMm", ".NM.", ".NM.", ".NM.", ".Nm.", "GGGg", ".ww.", ".ww.", ".Gg."]),
+    dagas: A(-1, -4, [".N..", ".Nm.", ".Nm.", "GGGg", ".ww.", ".ww."]),
+    hacha: A(-3, -9, ["...w.", "NMMwM", "NMMwm", "NMMw.", ".Mmw.", "...w.", "...w.", "...w.", "...w.", "...w.", "...w.", "...w."]),
+    martillo: A(-2, -9, [".NMMm", "NMMMm", "NMMMm", ".mmm.", "..w..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w.."]),
+    maza: A(-2, -9, ["..N..", ".NMm.", "NMMMm", ".MMm.", "..m..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w.."]),
+    garrote: A(-1, -9, [".ww.", "wwwW", "wwww", "wwww", ".www", ".ww.", ".w..", ".w..", ".w..", ".w..", ".w..", ".w.."]),
+    lanza: A(-1, -16, [".N.", "NMm", "NMm", ".M.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w."]),
+    hoz: A(-4, -14, ["NMMm.", "....w", "....w", "....w", "....w", "....w", "....w", "....w", "....w", "....w", "....w", "....w", "....w", "....w", "....w", "....w", "....w", "....w", "....w", "....w"].map((r, i) => i === 1 ? "N...w" : r)),
+    baston: A(-1, -15, [".X.", "XXx", ".x.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w."]),
+    baston_sol: A(-2, -15, ["G.G.G", ".GXG.", "GXXXg", ".GXg.", "g.w.g", "..w..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w..", "..w.."]),
+    varita: A(0, -5, ["X.", "Xx", "w.", "w.", "w.", "w."]),
+    orbe: A(-1, -3, [".XX.", "XXXx", ".xx."]),
+    libro: A(-1, -1, ["GMMm", "GMMm", "Gmmm"]),
+    arco: A(-1, -9, [".w..", "w.P.", "w.P.", "w..P", "w..P", "w..P", "w..P", "w..P", "w..P", "w..P", "w..P", "w.P.", "w.P.", ".w.."]),
+    ballesta: A(-2, -2, ["wwwwww", "..w...", "..w..."]),
+    laud: null, flauta: null, ninguna: null
+  };
+
+  /* ---------- Escudos (de frente) ---------- */
+  const ESCUDO = A(0, 0, [".RRRR.", "RCCCCr", "RCEECr", "RCEECr", ".rCCr.", "..rr.."]);
+  const ESCUDO_DORSO = A(0, 0, [".RRRR.", "RwwwwR", "RwRRwR", "RwwwwR", ".rwwr.", "..rr.."]);
+
+  /* ---------- Objetos de los vecinos ---------- */
+  const OBJETOS_PNJ = {
+    jarra: A(-1, -1, ["WWWW", "MMMm", "MMMm", "mmm."]),
+    bolsa: A(-1, 0, [".P.", "MMM", "MMm", "mmm"]),
+    cesta: A(-2, 0, [".PPPP.", "MmMmMm", "mMmMmM", ".mmmm."]),
+    pico: A(-3, -6, ["MMMMm..", "M..w..m", "...w...", "...w...", "...w...", "...w...", "...w...", "...w..."].map(r => r.slice(0, 5))),
+    baston_viejo: A(-2, -3, ["ww..", "..w.", "..w.", "..w.", "..w.", "..w.", "..w.", "..w."]),
+    escoba: A(-1, -10, [".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", ".w.", "PPP", "PPp", "PpP"]),
+    flor: A(-1, -3, ["FfF", ".V.", ".V.", "..."])
+  };
+
+  /* ================= Fases del paso «arrastrado» ================= */
+  /* Dos cuadros: pierna izquierda levantada (A) o derecha (B). Andando: A B A B; quieto: A B (más lento). */
+  function fase(pose, frame) {
+    const n = pose === "quieto" ? 2 : 4;
+    const f = ((frame | 0) % n + n) % n;
+    return { f, paso: f % 2 === 0 ? 1 : -1 };
+  }
+
+  function dibujar(D, dir, pose, frame) {
+    const F = fase(pose, frame);
+    const C0 = CUERPOS[D.cuerpo] || CUERPOS.normal;
+    const t = Object.assign({}, C0, { by: C0.hy + 12 });
+    t.L = 12 - t.tw; t.R = 11 + t.tw; /* columnas del torso */
+    const g = new Rejilla(W, H);
+    const C = { D, t, F, g, dir };
+    if (dir === "izquierda" || dir === "derecha") lado(C);
+    else frente(C, dir === "arriba");
+    contornear(g, D.espectral);
+    if (D.espectral) espectral(g);
+    return dir === "izquierda" ? g.espejo() : g;
+  }
+
+  /* Contorno negro de 1 píxel alrededor de toda la figura (como en los Dragon Quest). */
+  function contornear(g, suave) {
     const nuevos = [];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       if (g.get(x, y)) continue;
-      const ar = g.get(x, y - 1), iz = g.get(x - 1, y), ab = g.get(x, y + 1), de = g.get(x + 1, y);
-      if (!(ar || iz || ab || de)) continue;
-      const sombra = !!(ar || iz);
-      const [sx, sy] = ar ? [x, y - 1] : iz ? [x - 1, y] : ab ? [x, y + 1] : [x + 1, y];
-      const ram = g.rampa(sx, sy), base = ram && ram[0] && ram[0][0] === "#" ? ram[0] : "#2a1a20";
-      nuevos.push([x, y, mezcla(base, OSC, sombra ? 0.6 : 0.3)]);
+      if (g.get(x, y - 1) || g.get(x - 1, y) || g.get(x, y + 1) || g.get(x + 1, y)) nuevos.push([x, y]);
     }
-    for (const [x, y, c] of nuevos) g.set(x, y, c, null);
+    for (const [x, y] of nuevos) g.set(x, y, suave ? "#1c2c50" : OUT, null);
   }
 
-  /* ================= Medidas del cuerpo ================= */
-  const MEDIDAS = {
-    normal: { hy: 18, rx: 11.5, ry: 10.5, top: 29, cint: 41, cad: 44, m: 6.5, pw: 5, aw: 4 },
-    esbelto: { hy: 18, rx: 11, ry: 10.5, top: 29, cint: 41, cad: 44, m: 5.5, pw: 4, aw: 3 },
-    fornido: { hy: 17, rx: 12, ry: 10.5, top: 28, cint: 41, cad: 44, m: 8.5, pw: 6, aw: 5 },
-    bajo: { hy: 24, rx: 11.5, ry: 10, top: 34, cint: 45, cad: 48, m: 6.5, pw: 5, aw: 4 },
-    ancho: { hy: 24, rx: 12, ry: 10, top: 34, cint: 45, cad: 48, m: 8.5, pw: 6, aw: 5 },
-    nino: { hy: 29, rx: 11, ry: 9.5, top: 38, cint: 47, cad: 50, m: 5.5, pw: 4, aw: 3 }
-  };
-  function medidas(cuerpo, oy) {
-    const M = MEDIDAS[cuerpo] || MEDIDAS.normal;
-    const t = Object.assign({ cuerpo, cx: 23.5, pie: PIE }, M);
-    t.hy += oy; t.top += oy; t.cint += oy; t.cad += oy;
-    t.L = 24 - Math.round(M.m + 0.5); t.R = 47 - t.L;
-    t.ey = Math.round(t.hy + 3.6); /* fila de arriba de los ojos */
-    t.flequillo = t.ey - 3; /* hasta dónde baja el flequillo en el centro (con los picos, hasta ey − 1) */
-    return t;
+  /* ---------- Colores de cada parte ---------- */
+  function leyPelo(D) { const p = D.pelo; return { H: [p, 3], h: [p, 2], L: [p, 4], d: [p, 1], B: [D.tela, 3] }; }
+  function leyTocado(D, tipo) {
+    const metal = D.metalYelmo || ACERO;
+    const tela = D.tela || R0.tela.azul;
+    const base = {
+      yelmo: metal, cuernos: metal, cofia: metal,
+      capucha: D.capuchaRam || D.capa || tela,
+      lobo: LOBO,
+      sombrero: D.sombreroRam || CUERO,
+      puntiagudo: D.sombreroRam || tela,
+      emplumado: D.sombreroRam || (D.clase === "bardo" && D.ropa && D.ropa.manga ? D.ropa.manga : tela),
+      panuelo: D.panueloRam || tela,
+      corona: ORO, diadema: ORO, corona_flores: HOJA
+    }[tipo] || tela;
+    const cinta = D.cintaRam || (tipo === "emplumado" ? ORO : tipo === "sombrero" ? tela : ORO);
+    const k = tipo === "lobo" ? -1 : 0;
+    return {
+      A: [base, 3 + k], a: [base, 2 + k], l: [base, 4 + k], d: [base, 1], B: [cinta, 3], b: [cinta, 2], G: [ORO, 3], g: [ORO, 2],
+      W: [tipo === "lobo" ? BLANCO_R : HUESO, 3], K: OUT, F: [D.plumaRam || (tipo === "corona_flores" ? FLOR : tipo === "yelmo" ? D.penachoRam || R0.tela.granate || FLOR : FLOR), 3],
+      f: [D.plumaRam || (tipo === "yelmo" ? D.penachoRam || FLOR : FLOR), 2], V: [HOJA, 3], X: [D.gema || LUZAZUL, 3]
+    };
   }
+
+  /* ---------- Vista de frente y de espaldas ---------- */
+  function frente(C, espalda) {
+    const { D, t, F, g } = C;
+    const ro = D.ropa;
+    const mira = espalda ? "B" : "F";
+    const conArma = !!ARMAS[D.arma] && !["laud", "flauta", "ninguna"].includes(D.arma);
+    const objeto = D.objeto && OBJETOS_PNJ[D.objeto] ? D.objeto : null;
+    /* Mano que lleva el arma: la derecha del personaje (a la izquierda de la pantalla de frente). */
+    const manoArmaIzq = !espalda;
+    /* 1) Capa por detrás (de frente asoma por los lados y entre las piernas). */
+    if (D.capa && !espalda) capaDetras(C);
+    if (espalda) { colaRaza(C, true); }
+    /* Pelo largo, coleta... que caen por detrás: de espaldas van encima; de frente ya los pinta la cabeza. */
+    /* 2) Arma (detrás del brazo). */
+    const manoY = t.by + t.torso - 1;
+    const xArmaIzq = t.L - 3, xArmaDer = t.R + 2;
+    if (conArma || objeto) {
+      const gx = manoArmaIzq ? xArmaIzq : xArmaDer;
+      const dy = (F.paso === (manoArmaIzq ? 1 : -1)) ? -1 : 0;
+      if (espalda) dibujarArma(C, gx + 1, manoY + dy, true);
+    }
+    /* 3) Piernas y botas. */
+    piernas(C);
+    /* 4) Torso. */
+    torso(C, espalda);
+    if (D.capa && espalda) capaEspalda(C);
+    /* 5) Brazos. */
+    brazos(C, espalda, conArma || !!objeto);
+    if (D.escudo && !espalda) escudo(C, t.R + 1, t.by + 1, false);
+    if (D.escudo && espalda) escudo(C, t.L - 4, t.by + 1, true);
+    if ((conArma || objeto) && !espalda) {
+      const dy = F.paso === 1 ? -1 : 0;
+      dibujarArma(C, xArmaIzq, manoY + dy, false);
+      mano(C, xArmaIzq, manoY + dy);
+    }
+    if (D.arma === "laud" && !espalda) laudFrente(C);
+    if (D.arma === "laud" && espalda) laudEspalda(C);
+    /* 6) Cabeza. */
+    cabeza(C, mira);
+    if (!espalda) colaRaza(C, false);
+    /* Hombreras del equipo (armaduras de mallas o mejores en clases sin placas), por encima de capuchas y pieles. */
+    if (D.hombreras) for (const x0 of [t.L - 3, t.R]) parte(g, K().rect(x0, t.by + 1, 4, 2), D.hombreras, { luz: true, sep: true });
+  }
+
+  function capaDetras(C) {
+    const { D, t, g } = C;
+    const c = K().rect(t.L - 3, t.by + 1, (t.R + 3) - (t.L - 3) + 1, Math.min(28, t.by + t.torso + 3) - (t.by + 1) + 1);
+    parte(g, c, D.capa, { b: 2, s: 1 });
+  }
+  function capaEspalda(C) {
+    const { D, t, g, F } = C;
+    const y1 = Math.min(28, t.by + t.torso + 3);
+    const c = K().rect(t.L - 1, t.by - 1, t.R - t.L + 3, y1 - t.by + 2);
+    /* Bajo ondulado que cambia con el paso. */
+    for (let x = t.L - 1; x <= t.R + 1; x++) if ((x + (F.paso > 0 ? 0 : 1)) % 3 === 0) c.on(x, y1 + 1);
+    parte(g, c, D.capa, { luzIzq: true });
+    for (let y = t.by + 1; y < y1; y++) ponC(g, D.capa, 2, 11 + (y % 2), y); /* pliegue */
+  }
+
+  function piernas(C) {
+    const { D, t, F, g, dir } = C;
+    const ro = D.ropa;
+    const lw = Math.max(2, t.tw - 2);
+    const x0 = 11 - lw, x1 = 12 + 1; /* pierna izquierda x0..10, derecha 13..13+lw-1 */
+    const yTop = t.by + t.torso;
+    const sube = [F.paso === 1 ? 1 : 0, F.paso === -1 ? 1 : 0];
+    const pie = ro.bota || D.piel;
+    const pierna = ro.pierna || (ro.tunica || ro.falda ? null : D.piel);
+    [[x0, 0], [x1, 1]].forEach(([px, k]) => {
+      const s = sube[k];
+      const yb = 29 - s; /* fila de arriba de la bota */
+      if (pierna && !D.rz.pezunas) parte(g, K().rect(px, yTop, lw, yb - yTop), pierna, { abajo: false });
+      if (D.rz.pezunas) {
+        parte(g, K().rect(px, yTop, lw, yb - yTop), D.pelo, { abajo: false });
+        parte(g, K().rect(px, yb, lw, 2), CUERNO, { b: 2, s: 1 });
+      } else {
+        const bx = k === 0 ? px - 1 : px; /* la bota sobresale un píxel hacia fuera */
+        const bc = K().rect(bx, yb, lw + 1, 2);
+        parte(g, bc, pie, { luz: true });
+      }
+    });
+  }
+
+  function torso(C, espalda) {
+    const { D, t, F, g } = C;
+    const ro = D.ropa;
+    const { L, R, by } = t;
+    const y1 = by + t.torso - 1; /* última fila del torso */
+    const tun = ro.tunica || ro.falda;
+    const c = K().rect(L, by, R - L + 1, t.torso);
+    if (tun) {
+      /* Túnica o falda: baja hasta la fila 28 ensanchándose; asoman los pies. */
+      const fin = ro.falda ? 27 : 28;
+      for (let y = y1 + 1; y <= fin; y++) { const e = Math.min(2, Math.floor((y - y1) / 2)); c.rect(L - e, y, R - L + 1 + 2 * e, 1); }
+      /* Bajo con el paso: el lado del pie levantado sube un poco. */
+      if (F.paso === 1) c.off(L - 2, fin); else c.off(R + 2, fin);
+    }
+    const ram = ro.torso;
+    parte(g, c, ram, { luzIzq: !espalda });
+    const xc = 11;
+    if (tun && ro.ribete) {
+      const fin = ro.falda ? 27 : 28;
+      for (let x = 0; x < W; x++) if (c.tiene(x, fin)) ponC(g, ro.ribete, 3, x, fin);
+      if (!espalda) for (let y = by + 1; y <= fin; y++) ponC(g, ro.ribete, y === fin ? 3 : 2, xc, y), ponC(g, ro.ribete, 3, xc + 1, y);
+    }
+    if (ro.runa && !espalda) { ponC(g, MAGIA, 4, xc - 2, y1 + 3); ponC(g, MAGIA, 4, xc + 3, y1 + 4); }
+    /* Armadura: peto de placas, cota de malla o correas de piel. */
+    if (ro.armadura === "placa" || ro.armadura === "malla") {
+      if (!espalda) {
+        ponC(g, ram, 4, L + 1, by + 1); ponC(g, ram, 4, L + 2, by + 1);
+        for (let x = L + 1; x <= R - 1; x++) ponC(g, ram, 2, x, by + 3);
+      }
+    }
+    if (ro.tabardo && !espalda) {
+      const tc = K().rect(xc - 1, by + 1, 4, t.torso + (ro.armadura === "placa" ? 2 : 1));
+      parte(g, tc, ro.tabardo, { luzIzq: true });
+      if (ro.sol) { ponC(g, ORO, 3, xc, by + 2); ponC(g, ORO, 3, xc + 1, by + 2); ponC(g, ORO, 4, xc, by + 3); ponC(g, ORO, 3, xc + 1, by + 3); }
+      else { ponC(g, ORO, 3, xc, by + 2); ponC(g, ORO, 2, xc + 1, by + 2); }
+    }
+    if (ro.armadura === "piel") {
+      /* Bárbaro: correa de piel cruzada y taparrabos. */
+      for (let k = 0; k < t.torso - 1; k++) ponC(g, CUERO, k % 2 ? 2 : 3, (espalda ? R - 1 - k : L + 1 + k), by + k);
+      if (ro.taparrabos) parte(g, K().rect(xc - 1, y1 + 1, 4, 3), ro.taparrabos, {});
+    }
+    if (ro.delantal && !espalda) {
+      const fin = ro.falda ? 26 : y1 + 2;
+      parte(g, K().rect(xc - 2, by + 2, 6, fin - (by + 2) + 1), ro.delantal, { luzIzq: true });
+    }
+    if (ro.bandolera && !espalda) for (let k = 0; k < t.torso; k++) ponC(g, CUERO, 2, L + k + 1, by + k);
+    if (ro.bandolera && espalda) for (let k = 0; k < t.torso; k++) ponC(g, CUERO, 2, R - k - 1, by + k);
+    if (ro.cinturon && !tun) {
+      for (let x = L; x <= R; x++) ponC(g, ro.cinturon, x === R ? 1 : 2, x, y1);
+      if (!espalda) { ponC(g, ORO, 3, xc, y1); ponC(g, ORO, 4, xc + 1, y1); }
+    } else if (ro.cinturon && tun) {
+      for (let x = L; x <= R; x++) ponC(g, ro.cinturon, x === R ? 2 : 3, x, y1);
+    }
+    if (ro.botones && !espalda) for (let y = by + 1; y < y1; y += 2) ponC(g, ORO, 4, xc + 1, y);
+    if (ro.bufanda) { for (let x = L + 1; x <= R - 1; x++) ponC(g, ro.bufanda, x > R - 3 ? 2 : 3, x, by); if (!espalda) { ponC(g, ro.bufanda, 3, R - 2, by + 1); ponC(g, ro.bufanda, 2, R - 2, by + 2); } }
+    if (D.accesorio === "bufanda") { const b = R0.tela.granate; for (let x = L; x <= R; x++) ponC(g, b, x > R - 2 ? 2 : 3, x, by); ponC(g, b, 3, L + 1, by + 1); ponC(g, b, 2, L + 1, by + 2); }
+  }
+
+  function brazos(C, espalda, llevaAlgo) {
+    const { D, t, F, g } = C;
+    const ro = D.ropa;
+    const manga = ro.manga || D.piel;
+    const mano = ro.guante || D.piel;
+    const { L, R, by } = t;
+    const ancha = ro.mangaAncha || ro.abullonada;
+    const yMano = by + t.torso - 1;
+    /* Brazo izquierdo de pantalla y derecho; el que lleva el arma se abre hacia fuera. */
+    [[L - 2, -1, 1], [R + 1, 1, -1]].forEach(([x0, lado, pasoSube]) => {
+      const sube = F.paso === pasoSube ? -1 : 0;
+      if (llevaAlgo && lado === -1 && !espalda) {
+        /* Brazo abierto: hombro, antebrazo hacia fuera y la mano la pinta quien dibuja el arma. */
+        const c = K().rect(x0, by, 2, 3).rect(x0 - 1, by + 3, 2, Math.max(1, t.torso - 4 + sube));
+        parte(g, c, manga, { luz: true, sep: true });
+        if (ancha) ponC(g, manga, 3, x0 - 1, by + 1);
+        return;
+      }
+      const c = K().rect(x0, by, 2, t.torso - 1 + sube);
+      if (ancha) c.rect(lado < 0 ? x0 - 1 : x0 + 1, by + t.torso - 3 + sube, 2, 2);
+      parte(g, c, manga, { luz: lado < 0, sep: true });
+      const mx = ancha ? (lado < 0 ? x0 : x0) : x0;
+      parte(g, K().rect(mx, yMano + sube, 2, 2), mano, { b: 3, s: 2 });
+    });
+  }
+  function mano(C, x, y) {
+    const { D, g } = C;
+    parte(g, K().rect(x, y, 2, 2), D.ropa.guante || D.piel, {});
+  }
+
+  function rampaFilo(D) {
+    const e = D.eq || {};
+    if (e.elem && ELEM[e.elem]) return ELEM[e.elem];
+    return e.nivel >= 4 ? ORO_ARM : e.nivel === 3 ? MITHRIL : ACERO;
+  }
+  function dibujarArma(C, gx, gy, espejo) {
+    const { D, g } = C;
+    const e = D.eq || {};
+    const filo = rampaFilo(D);
+    const guarda = e.nivel >= 2 || !e.nivel ? ORO : CUERO;
+    const madera = D.arma === "baston" && e.nivel >= 3 ? ORO_ARM : CUERO;
+    const magia = e.elem && ELEM[e.elem] ? ELEM[e.elem] : D.arma === "orbe" || D.arma === "libro" ? MAGIA : LUZAZUL;
+    const lib = D.arma === "libro" ? (e.elem === "sombra" ? NEGRO_R : R0.tela.granate || CUERO) : filo;
+    const lw = {
+      M: [D.arma === "libro" ? lib : filo, 3], m: [D.arma === "libro" ? lib : filo, 2], N: [filo, 4], G: [guarda, 3], g: [guarda, 2],
+      w: [madera, 2], W: [madera, 3], X: [magia, 3], x: [magia, 2], P: [BLANCO_R, 3]
+    };
+    const ob = D.objeto && OBJETOS_PNJ[D.objeto];
+    if (ob) {
+      const lo = { M: [D.objeto === "jarra" ? CUERO : D.objeto === "cesta" || D.objeto === "bolsa" ? PAJA : ACERO, 3], m: [D.objeto === "jarra" ? CUERO : D.objeto === "cesta" || D.objeto === "bolsa" ? PAJA : ACERO, 2], W: [BLANCO_R, 4], w: [CUERO, 2], P: [D.objeto === "escoba" ? PAJA : CUERO, 3], p: [PAJA, 2], F: [FLOR, 3], f: [FLOR, 4], V: [HOJA, 3] };
+      ascii(g, espejo ? espejar(ob) : ob, gx, gy, lo);
+      return;
+    }
+    const as = ARMAS[D.arma];
+    if (!as) return;
+    asciiSep(g, espejo ? espejar(as) : as, gx, gy, lw);
+    /* Destello en la punta de las armas de calidad. */
+    if (e.nivel >= 3 && !espejo && ["espada", "mandoble", "estoque", "lanza", "cimitarra"].includes(D.arma)) {
+      const ty = gy + (as.dy || 0) - 1, tx = gx + (as.dx || 0) + as.f[0].search(/[NM]/);
+      if (ty >= 0) g.set(tx, ty, "#ffffff", null);
+    }
+  }
+  /* Espejo de algo que se lleva en la mano, respecto al centro de la mano (2 px de ancho). */
+  function espejar(as) {
+    const w = Math.max(...as.f.map(r => r.length));
+    return { dx: 1 - (as.dx || 0) - (w - 1), dy: as.dy || 0, f: as.f.map(r => r.padEnd(w, ".").split("").reverse().join("")) };
+  }
+  function escudo(C, x, y, dorso) {
+    const { D, g } = C;
+    const n = (D.eq && D.eq.armadura) || 0;
+    const borde = n >= 3 ? ORO : n >= 2 ? ACERO : D.clase === "guerrero" ? ORO : ACERO;
+    const cara = n >= 4 ? (D.eq.estilo === "dragon" ? DRAGON : LUZAZUL) : n >= 3 ? MITHRIL : n >= 2 ? (D.tela || ACERO) : D.clase === "guerrero" ? (D.tela || DRAGON) : CUERO;
+    const emb = n >= 4 ? (D.eq.estilo === "dragon" ? ORO : DRAGON) : n >= 3 ? BLANCO_R : ORO;
+    const l = { R: [borde, 3], r: [borde, 2], C: [cara, 3], E: [emb, 3], w: [CUERO, 2] };
+    asciiSep(g, dorso ? ESCUDO_DORSO : ESCUDO, x, y, l);
+  }
+  function laudFrente(C) {
+    const { t, g } = C;
+    const x = 12, y = t.by + t.torso - 3;
+    ascii(g, A(0, 0, ["...ww", "..w..", "PPPw.", "PPPP.", ".pp.."]), x - 1, y - 2, { P: [PAJA, 3], p: [PAJA, 2], w: [CUERO, 2] });
+  }
+  function laudEspalda(C) {
+    const { t, g } = C;
+    ascii(g, A(0, 0, ["w....", ".w...", "..PPP", "..PPp", "...pp"]), t.L, t.by, { P: [PAJA, 3], p: [PAJA, 2], w: [CUERO, 2] });
+  }
+  function colaRaza(C, espalda) {
+    const { D, t, F, g } = C;
+    if (!D.rz.cola) return;
+    const x = espalda ? 12 : t.R + 2, y = t.by + t.torso;
+    const s = F.paso > 0 ? 0 : 1;
+    if (espalda) ascii(g, A(0, 0, ["S.", "S.", ".S", ".S", "SS"]), x - s, y, { S: [D.piel, 3] });
+    else ascii(g, A(0, 0, [".S", "S.", "SS"]), x, y - 1 + s, { S: [D.piel, 3] });
+  }
+
+  /* ---------- Cabeza de frente o de espaldas ---------- */
+  function tapaPelo(D) { return ["capucha", "yelmo", "cuernos", "lobo", "cofia"].includes(D.sombrero); }
+  function cabeza(C, mira) {
+    const { D, t, g } = C;
+    const ox = HX, oy = t.hy;
+    const piel = D.piel;
+    /* Pelo largo por detrás de la cabeza (de frente) va antes. */
+    parte(g, mascara(CABEZA, ox, oy), piel, { luz: false, sep: true });
+    if (mira === "F") cara(C, ox, oy);
+    else if (D.peinado === "calvo" || !D.pelo) { ponC(g, piel, 4, ox + 4, oy + 1); ponC(g, piel, 4, ox + 5, oy + 1); }
+    const lp = leyPelo(D);
+    const P = PEINADOS[D.peinado] || CORTO;
+    const tapa = tapaPelo(D);
+    if (!tapa && P[mira]) ascii(g, P[mira], ox, oy, lp);
+    else if (tapa && mira === "F" && D.sombrero !== "lobo" && P.F) {
+      /* Bajo capuchas y yelmos solo asoma el flequillo y lo que cae por los lados. */
+      ascii(g, A(0, 5, CORTO.F.f.slice(5)), ox, oy, lp);
+    }
+    if (mira === "F" && BARBAS[D.barba]) ascii(g, BARBAS[D.barba].F, ox, oy, lp);
+    if (mira === "F" && D.rz.hocico) hocico(C, ox, oy, "F");
+    tocado(C, mira, ox, oy);
+    rasgosCabeza(C, mira, ox, oy);
+  }
+  function cara(C, ox, oy) {
+    const { D, g } = C;
+    const piel = D.piel;
+    const oscura = D.encapuchado || (D.sombrero === "capucha" && D.brilloOjos);
+    if (oscura) {
+      for (let y = 5; y <= 11; y++) for (let x = 2; x <= 11; x++) if (g.get(ox + x, oy + y)) ponC(g, NEGRO_R, y > 9 ? 2 : 1, ox + x, oy + y);
+    }
+    const ojos = D.brilloOjos || null;
+    const ey = oy + 7;
+    for (const ex of [ox + 4, ox + 9]) {
+      if (ojos) { ponC(g, ojos, 4, ex, ey); ponC(g, ojos, 3, ex, ey + 1); }
+      else { g.set(ex, ey, OJOS, null); g.set(ex, ey + 1, OJOS, null); }
+    }
+    if (oscura) return;
+    /* Boca pequeña; labios de color si el personaje los lleva. */
+    const boca = D.boca || null;
+    if (boca) { ponC(g, boca, 2, ox + 6, oy + 10); ponC(g, boca, 2, ox + 7, oy + 10); }
+    else ponC(g, piel, 1, ox + 6, oy + 10), ponC(g, piel, 1, ox + 7, oy + 10);
+    if (D.arrugas) { ponC(g, piel, 2, ox + 2, oy + 9); ponC(g, piel, 2, ox + 11, oy + 9); }
+    if (D.rz.narizota) { ponC(g, piel, 4, ox + 6, oy + 8); ponC(g, piel, 3, ox + 7, oy + 8); ponC(g, piel, 2, ox + 6, oy + 9); ponC(g, piel, 2, ox + 7, oy + 9); }
+    if (D.rz.colmillos) { g.set(ox + 5, oy + 10, BLANCO, null); g.set(ox + 8, oy + 10, BLANCO, null); }
+    const a = D.accesorio;
+    if (a === "gafas") { for (const x of [3, 5, 8, 10]) ponC(g, ORO, 3, ox + x, oy + 7); ponC(g, ORO, 2, ox + 6, oy + 7); ponC(g, ORO, 2, ox + 7, oy + 7); }
+    if (a === "parche") { for (let x = 1; x <= 12; x++) if (x !== 4) ponC(g, NEGRO_R, 2, ox + x, oy + 6); g.set(ox + 4, oy + 7, OUT, null); g.set(ox + 4, oy + 8, OUT, null); g.set(ox + 3, oy + 7, OUT, null); g.set(ox + 5, oy + 7, OUT, null); }
+    if (a === "cicatriz") { ponC(g, R0.sangre || FLOR, 3, ox + 10, oy + 6); ponC(g, R0.sangre || FLOR, 3, ox + 10, oy + 9); }
+    if (a === "pendiente") { ponC(g, ORO, 4, ox, oy + 10); ponC(g, ORO, 4, ox + 13, oy + 10); }
+    if (a === "pecas") for (const x of [3, 5, 8, 10]) ponC(g, piel, 2, ox + x, oy + 9);
+    if (a === "pintura") for (const x of [3, 4, 9, 10]) ponC(g, FLOR, 1, ox + x, oy + 9);
+  }
+  function hocico(C, ox, oy, mira) {
+    const { D, g } = C;
+    const p = D.piel;
+    if (mira === "F") ascii(g, A(4, 9, [".LLLL.", "LdLLdL", ".llll."]), ox, oy, { L: [p, 4], l: [p, 3], d: [p, 1] });
+    else ascii(g, A(11, 8, ["LLLL", "LLLd", "lll."]), ox, oy, { L: [p, 4], l: [p, 3], d: [p, 1] });
+  }
+  function tocado(C, mira, ox, oy) {
+    const { D, g } = C;
+    const tipo = D.sombrero;
+    if (!tipo || tipo === "ninguno") return;
+    const l = leyTocado(D, tipo);
+    const esp = mira === "B";
+    switch (tipo) {
+      case "yelmo":
+      case "cuernos":
+        ascii(g, mira === "F" ? YELMO_F : mira === "B" ? YELMO_B : YELMO_S, ox, oy, l);
+        if (tipo === "cuernos") { if (mira === "S") ascii(g, CUERNOS_S, ox, oy, l); else ascii(g, CUERNOS_F, ox, oy, l); }
+        else if (D.penacho) ascii(g, mira === "S" ? PENACHO.S : PENACHO.F, ox, oy, l);
+        else ascii(g, mira === "S" ? PICO_YELMO.S : PICO_YELMO.F, ox, oy, l);
+        break;
+      case "cofia":
+      case "capucha": {
+        const as = mira === "F" ? CAPUCHA_F : mira === "B" ? CAPUCHA_B : CAPUCHA_S;
+        /* La cofia de malla lleva anillas: filas alternas más oscuras. */
+        ascii(g, tipo === "cofia" ? Object.assign({}, as, { f: as.f.map((r, j) => j > 1 && j % 2 === 0 ? r.replace(/A/g, "a") : r) }) : as, ox, oy, l);
+        break;
+      }
+      case "lobo":
+        ascii(g, mira === "F" ? LOBO_F : mira === "B" ? LOBO_B : LOBO_S, ox, oy, l);
+        break;
+      case "sombrero":
+        ascii(g, SOMBRERO_ALA, ox, oy, l);
+        break;
+      case "puntiagudo":
+        ascii(g, PUNTIAGUDO, ox, oy, l, mira === "S");
+        break;
+      case "emplumado":
+        ascii(g, EMPLUMADO, ox, oy, l, mira === "S" || esp);
+        break;
+      case "panuelo":
+        ascii(g, mira === "F" ? PANUELO_F : mira === "B" ? PANUELO_B : PANUELO_S, ox, oy, l);
+        break;
+      case "corona":
+        ascii(g, CORONA, ox, oy, l);
+        break;
+      case "corona_flores":
+        ascii(g, CORONA_FLORES, ox, oy, l);
+        break;
+      case "diadema":
+        if (mira !== "S") ascii(g, DIADEMA, ox, oy, l); else ascii(g, A(5, 4, ["GGGGGGGX"]), ox, oy, l);
+        break;
+    }
+  }
+  function rasgosCabeza(C, mira, ox, oy) {
+    const { D, g } = C;
+    const rz = D.rz;
+    const ls = { S: [D.piel, 3], s: [D.piel, 2] };
+    const tapaOrejas = ["capucha", "cofia", "lobo"].includes(D.sombrero);
+    if (rz.orejas && OREJAS[rz.orejas] && !tapaOrejas) {
+      const o = OREJAS[rz.orejas];
+      if (mira === "S") ascii(g, o.S, ox, oy, ls);
+      else { ascii(g, o.F, ox, oy, ls); ascii(g, o.F, ox, oy, ls, true); }
+    }
+    const tipo = rz.cuernos;
+    if (tipo && CUERNOS_RAZA[tipo] && !(tipo !== "draco" && ["yelmo", "cuernos", "lobo"].includes(D.sombrero))) {
+      const lc = { A: [tipo === "draco" ? HUESO : CUERNO, 3], a: [tipo === "draco" ? HUESO : CUERNO, 2] };
+      ascii(g, mira === "S" ? CUERNOS_RAZA[tipo].S : CUERNOS_RAZA[tipo].F, ox, oy, lc);
+    }
+  }
+
+  /* ---------- Vista de lado (mirando a la derecha; la izquierda es su espejo) ---------- */
+  function lado(C) {
+    const { D, t, F, g } = C;
+    const ro = D.ropa;
+    const ox = HX, oy = t.hy;
+    const sw = Math.max(3, t.tw - 1);
+    const L = 12 - sw, R = 11 + sw - 1; /* torso algo más estrecho de lado */
+    const by = t.by, y1 = by + t.torso - 1;
+    const abierto = F.paso === 1; /* cuadro A: piernas abiertas; B: juntas */
+    const conArma = !!ARMAS[D.arma] && !["laud", "flauta", "ninguna"].includes(D.arma);
+    const objeto = D.objeto && OBJETOS_PNJ[D.objeto] ? D.objeto : null;
+    /* 1) Capa ondeando por detrás. */
+    if (D.capa) {
+      const c = K();
+      const y2 = Math.min(28, y1 + 4);
+      for (let y = by; y <= y2; y++) { const e = Math.floor((y - by) / 3) + (abierto ? 1 : 0); c.rect(L - 1 - e, y, 3 + e, 1); }
+      parte(g, c, D.capa, { luzIzq: true });
+    }
+    if (D.rz.cola) ascii(g, A(0, 0, ["S..", ".S.", "..S"].reverse()), L - 3, y1 - 1 + (abierto ? 0 : 1), { S: [D.piel, 3] });
+    if (D.arma === "laud") ascii(g, A(0, 0, ["w....", ".w...", ".PPP.", "PPPp.", ".pp.."]), L - 3, by - 1, { P: [PAJA, 3], p: [PAJA, 2], w: [CUERO, 2] });
+    if (D.clase === "explorador" || D.arma === "arco") ascii(g, A(0, 0, ["P..", "MM.", "MMm", "MMm", ".mm"]), L - 2, by - 1, { P: [BLANCO_R, 3], M: [CUERO, 3], m: [CUERO, 2] });
+    /* 2) Piernas: abiertas (una delante y otra detrás) o juntas. */
+    const pierna = ro.pierna || (ro.tunica || ro.falda ? null : D.piel);
+    const bota = ro.bota || D.piel;
+    const yTop = by + t.torso;
+    const pies = abierto ? [[L, true], [R - 1, false]] : [[L + 1, true], [L + 3, false]];
+    for (const [px, lejos] of pies) {
+      const pr = D.rz.pezunas ? D.pelo : pierna;
+      if (pr) parte(g, K().rect(px, yTop, 2 + (abierto ? 0 : 1), 29 - yTop), lejos ? desplazar(pr, -1) : pr, { abajo: false });
+      if (D.rz.pezunas) parte(g, K().rect(px, 29, 2, 2), CUERNO, { b: 2, s: 1 });
+      else parte(g, K().rect(px, 29, 3, 2), lejos ? desplazar(bota, -1) : bota, { luz: true });
+    }
+    /* 3) Torso. */
+    const c = K().rect(L, by, R - L + 1, t.torso);
+    const tun = ro.tunica || ro.falda;
+    if (tun) { const fin = ro.falda ? 27 : 28; for (let y = y1 + 1; y <= fin; y++) { const e = Math.min(2, Math.floor((y - y1) / 2)); c.rect(L - e + (abierto ? 0 : 1), y, R - L + 1 + e + (abierto ? 1 : 0), 1); } }
+    parte(g, c, ro.torso, { luzIzq: true });
+    if (tun && ro.ribete) { const fin = ro.falda ? 27 : 28; for (let x = 0; x < W; x++) if (c.tiene(x, fin)) ponC(g, ro.ribete, 3, x, fin); }
+    if (ro.tabardo) parte(g, K().rect(R - 2, by + 1, 3, t.torso + 1), ro.tabardo, {});
+    if (ro.delantal) parte(g, K().rect(R - 1, by + 2, 2, (ro.falda ? 26 : y1 + 2) - by - 1), ro.delantal, {});
+    if (ro.armadura === "piel" && ro.taparrabos) parte(g, K().rect(L + 1, y1 + 1, R - L, 3), ro.taparrabos, {});
+    if (ro.armadura === "piel") for (let k = 0; k < t.torso - 1; k++) ponC(g, CUERO, 2, L + 1 + Math.floor(k / 2), by + k);
+    if (ro.cinturon) for (let x = L; x <= R; x++) ponC(g, ro.cinturon, tun ? 3 : 2, x, y1);
+    if (ro.bufanda || D.accesorio === "bufanda") { const b = ro.bufanda || R0.tela.granate; for (let x = L; x <= R; x++) ponC(g, b, 3, x, by); ponC(g, b, 2, L - 1, by + 1); ponC(g, b, 2, L - 2, by + 2); }
+    if (D.hombreras) parte(g, K().rect(L + 2, by, 3, 2), D.hombreras, { luz: true });
+    /* 4) Brazo cercano que se balancea (con el arma o el objeto en la mano). */
+    const manga = ro.manga || D.piel, mn = ro.guante || D.piel;
+    const ax = L + 2 + (abierto ? 1 : -1);
+    const brazo = K().rect(L + 2, by, 2, 2).rect(ax, by + 2, 2, t.torso - 3);
+    const hx = ax + (abierto ? 1 : 0), hy = by + t.torso - 1;
+    if (conArma || objeto) dibujarArma(C, hx, hy, false);
+    parte(g, brazo, manga, { luzIzq: true, sep: true });
+    parte(g, K().rect(hx, hy, 2, 2), mn, {});
+    /* 5) Cabeza de perfil. */
+    const piel = D.piel;
+    parte(g, mascara(CABEZA, ox, oy), piel, { sep: true });
+    const lp = leyPelo(D);
+    const tapa = tapaPelo(D);
+    const P = PEINADOS[D.peinado] || CORTO;
+    if (!tapa && P.S) ascii(g, P.S, ox, oy, lp);
+    else if (!tapa && (D.peinado === "calvo" || !D.pelo)) { ponC(g, piel, 4, ox + 4, oy + 1); ponC(g, piel, 4, ox + 5, oy + 1); }
+    /* Oreja, ojo y boca. */
+    if (!tapa && !D.rz.orejas) { ponC(g, piel, 3, ox + 5, oy + 7); ponC(g, piel, 2, ox + 5, oy + 8); ponC(g, piel, 2, ox + 6, oy + 8); }
+    const oscura = D.encapuchado || (D.sombrero === "capucha" && D.brilloOjos);
+    if (oscura) for (let y = 5; y <= 11; y++) for (let x = 8; x <= 13; x++) if (g.get(ox + x, oy + y)) ponC(g, NEGRO_R, 1, ox + x, oy + y);
+    if (D.brilloOjos) { ponC(g, D.brilloOjos, 4, ox + 10, oy + 7); ponC(g, D.brilloOjos, 3, ox + 10, oy + 8); }
+    else { g.set(ox + 10, oy + 7, OJOS, null); g.set(ox + 10, oy + 8, OJOS, null); }
+    if (!oscura) {
+      ponC(g, D.boca || piel, D.boca ? 2 : 1, ox + 12, oy + 10);
+      if (D.rz.narizota) { ponC(g, piel, 4, ox + 13, oy + 8); ponC(g, piel, 3, ox + 14, oy + 8); ponC(g, piel, 2, ox + 14, oy + 9); }
+      if (D.rz.colmillos) g.set(ox + 12, oy + 9, BLANCO, null);
+      if (D.accesorio === "gafas") { ponC(g, ORO, 3, ox + 9, oy + 7); ponC(g, ORO, 3, ox + 11, oy + 7); ponC(g, ORO, 2, ox + 12, oy + 7); }
+      if (D.accesorio === "parche") { g.set(ox + 10, oy + 7, OUT, null); for (let x = 3; x <= 11; x++) if (x !== 10) ponC(g, NEGRO_R, 2, ox + x, oy + 6); }
+      if (D.accesorio === "pecas") { ponC(g, piel, 2, ox + 9, oy + 9); ponC(g, piel, 2, ox + 11, oy + 9); }
+      if (D.accesorio === "pintura") { ponC(g, FLOR, 1, ox + 9, oy + 9); ponC(g, FLOR, 1, ox + 10, oy + 9); }
+      if (D.arrugas) ponC(g, piel, 2, ox + 9, oy + 10);
+    }
+    if (BARBAS[D.barba]) ascii(g, BARBAS[D.barba].S, ox, oy, lp);
+    if (D.rz.hocico) hocico(C, ox, oy, "S");
+    tocado(C, "S", ox, oy);
+    rasgosCabeza(C, "S", ox, oy);
+  }
+  const desplazar = (ram, d) => ram.map((_, i) => ram[lim(i + d, 0, ram.length - 1)]);
+
+  /* Translúcido azulado para los fantasmas (se desvanece hacia los pies). */
+  function espectral(g) {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const c = g.get(x, y);
+      if (!c) continue;
+      const r = g.rampa(x, y);
+      let i = r ? r.indexOf(c) : -1;
+      if (i < 0) i = c === OUT || c === "#1c2c50" ? 0 : 3;
+      if (y > 25 && (y + x) % 2 === 0) { g.quitar(x, y); continue; }
+      if (y > 28) { g.quitar(x, y); continue; }
+      const [a, b, d] = hex(ESPECTRO[i]);
+      g.set(x, y, `rgba(${a},${b},${d},${y > 23 ? 0.55 : 0.8})`, ESPECTRO);
+    }
+  }
+
 
   /* ================= Descripción del personaje ================= */
   /* Ropa por clase (como en HEROES_CHIBI y CENITAL, para que el look se reconozca en las dos vistas). */
@@ -174,1112 +1076,50 @@
     const tela = R.tela[look.tela] || R.tela[TC[clase]];
     let sombrero = look.sombrero && look.sombrero !== "clase" ? look.sombrero : SC[clase] || "ninguno";
     let arma = look.arma && look.arma !== "clase" ? look.arma : AC[clase];
+    if (typeof look.eqArma === "string" && look.eqArma) arma = look.eqArma;
     const capa = look.capa && look.capa !== "clase" ? R.tela[look.capa] || null : ["guerrero", "picaro", "explorador", "brujo"].includes(clase) ? tela : null;
     const barba = typeof look.barba === "string" ? look.barba : raza === "enano" ? "larga" : "ninguna";
     return { raza, clase, cuerpo: d[0], piel: R.piel[look.piel] || R.piel[d[1]], pelo: R.pelo[look.pelo] || R.pelo[d[2]], tela, peinado: raza === "draconido" ? "calvo" : look.peinado || "corto", barba, ojos: (R.ojos || {})[look.ojos] || null, sombrero, capa, arma, accesorio: look.accesorio || "ninguno" };
   }
+  /* Equipo visible (lo pone lookDe en juego.js a partir de lo que lleva equipado el héroe). */
+  function equipoDe(look) {
+    const n = v => (Number.isFinite(+v) ? lim(Math.round(+v), 0, 4) : 0);
+    return { arma: typeof look.eqArma === "string" ? look.eqArma : null, nivel: n(look.eqNivel), elem: ELEM[look.eqElem] ? look.eqElem : null, armadura: n(look.eqArmadura), estilo: typeof look.eqEstilo === "string" ? look.eqEstilo : null };
+  }
+  const MARCIALES = ["guerrero", "barbaro", "clerigo"];
   function descripcionHeroe(look = {}) {
     const R = RAMP();
     const N = CHIBI() && CHIBI().normalizar ? CHIBI().normalizar(look) : normalizarReserva(look);
-    const cuerpo = MEDIDAS[look.cuerpo] ? look.cuerpo : N.cuerpo || "normal";
+    const cuerpo = CUERPOS[look.cuerpo] ? look.cuerpo : N.cuerpo || "normal";
     const ropa = ropaClase(N.clase, N.tela, N.piel, R);
     const rz = rasgosRaza(N.raza);
     if (rz.pezunas) { ropa.pierna = N.pelo; ropa.bota = CUERNO; ropa.tunica = false; }
     if (rz.descalzo && !["guerrero", "clerigo"].includes(N.clase)) ropa.bota = N.piel;
     if (N.raza === "draconido" && ropa.tunica) ropa.bota = N.piel;
+    const eq = equipoDe(look);
+    /* Metal de la armadura según su calidad: acero, mithril (azulado) y, las legendarias, oro, escamas de dragón
+       o el manto astral. */
+    const metal = eq.armadura >= 4 ? (eq.estilo === "dragon" ? DRAGON : eq.estilo === "astral" ? ASTRAL : ORO_ARM)
+      : eq.armadura === 3 ? MITHRIL : eq.estilo === "elfico" ? ELFICA : eq.estilo === "espinas" ? ESPINO : ACERO;
+    for (const k of ["torso", "manga", "pierna", "guante"]) if (ropa[k] === ACERO) ropa[k] = metal;
+    let sombrero = N.sombrero || "ninguno";
+    const porDefecto = !look.sombrero || look.sombrero === "clase";
+    if (porDefecto && MARCIALES.includes(N.clase) && eq.armadura >= 3) sombrero = N.clase === "clerigo" ? "yelmo" : eq.armadura >= 4 || N.clase === "barbaro" ? "cuernos" : "yelmo";
+    const tunica = !!ropa.tunica;
+    if (tunica && eq.armadura >= 2) { ropa.ribete = eq.armadura >= 3 ? ORO : ACERO; if (eq.armadura >= 4 && eq.estilo === "astral") { ropa.torso = ASTRAL; ropa.manga = ASTRAL; } }
+    const hombreras = !tunica && !ropa.armadura && eq.armadura >= 2 ? metal : !tunica && ropa.armadura === "piel" && eq.armadura >= 2 ? metal : null;
     return {
       raza: N.raza, clase: N.clase, cuerpo, piel: N.piel, pelo: N.pelo, ojos: N.ojos || (R.ojos ? R.ojos.castano : ["#1b1210", "#3a2214", "#6b3e1e", "#a06a3a", "#d0a070"]),
-      peinado: N.peinado || "corto", barba: N.barba || "ninguna", sombrero: N.sombrero || "ninguno", capa: N.capa || null,
-      arma: N.arma || "ninguna", accesorio: N.accesorio || "ninguno", ropa, rz, tela: N.tela,
-      brilloOjos: N.clase === "brujo" && N.sombrero === "capucha" ? MAGIA : null
+      peinado: N.peinado || "corto", barba: N.barba || "ninguna", sombrero, capa: N.capa || null,
+      arma: N.arma || "ninguna", accesorio: N.accesorio || "ninguno", ropa, rz, tela: N.tela, eq,
+      metalYelmo: sombrero === "yelmo" || sombrero === "cuernos" ? metal : ACERO,
+      penacho: N.clase === "guerrero" && sombrero === "yelmo", penachoRam: N.tela,
+      escudo: N.clase === "guerrero" || (N.clase === "clerigo" && eq.armadura >= 2),
+      hombreras,
+      brilloOjos: N.clase === "brujo" && sombrero === "capucha" ? MAGIA : null
     };
   }
 
-  /* ================= Dibujo ================= */
-  /* Fases del paso: pie adelantado (+1 abajo) y pie levantado (−2), balanceo de brazos y bote del cuerpo. */
-  function fase(pose, frame) {
-    if (pose === "quieto") { const f = ((frame | 0) % 2 + 2) % 2; return { f, paso: 0, oy: f, brazo: f ? 1 : 0 }; }
-    const f = ((frame | 0) % 4 + 4) % 4;
-    return { f, paso: [0, 1, 0, -1][f], oy: [0, 1, 0, 1][f], brazo: 0 };
-  }
-
-  function dibujar(D, dir, pose, frame) {
-    const F = fase(pose, frame);
-    const t = medidas(D.cuerpo, F.oy);
-    const g = new Rejilla(W, H);
-    const C = { D, t, F, g, dir };
-    if (dir === "izquierda" || dir === "derecha") lado(C);
-    else frente(C, dir === "arriba");
-    contornear(g);
-    if (D.espectral) espectral(g);
-    return dir === "izquierda" ? g.espejo() : g;
-  }
-
-  /* ---------------- Vista de frente y de espaldas ---------------- */
-  function frente(C, espalda) {
-    const { D, t, F, g } = C;
-    const ro = D.ropa, cx = t.cx;
-    /* Pies: el adelantado baja 1 px; el levantado sube 2. En espaldas, el adelantado es el que se aleja. */
-    const sI = espalda ? -F.paso : F.paso;
-    const pieI = PIE + (sI > 0 ? 1 : sI < 0 ? -2 : 0), pieD = PIE + (sI < 0 ? 1 : sI > 0 ? -2 : 0);
-    /* Manos: la del lado del pie adelantado va atrás (sube), la otra adelante (baja). */
-    const manoY = t.cint - 2 + F.brazo;
-    const mI = manoY + (sI > 0 ? -1 : sI < 0 ? 1 : 0), mD = manoY + (sI < 0 ? -1 : sI > 0 ? 1 : 0);
-    C.manos = { I: [t.L - t.aw, mI], D: [t.R + 1, mD] };
-    C.pies = { I: pieI, D: pieD };
-
-    /* 1) Detrás de todo. */
-    if (!espalda) {
-      if (D.capa) capaFrente(C);
-      if (D.rz.cola) colaFrente(C, false);
-      objetosEspalda(C, false);
-      peloTrasero(C, false);
-    }
-    armaFrente(C, espalda, "antes");
-    /* 2) Piernas y pies. */
-    if (ro.tunica || ro.falda) piesTunica(C);
-    else piernasFrente(C);
-    /* 3) Tronco. */
-    torsoFrente(C, espalda);
-    /* 4) Brazos. */
-    brazosFrente(C, espalda);
-    /* 5) De espaldas: capa por encima del cuerpo, cola y pelo largo. */
-    if (espalda) {
-      if (D.rz.cola) colaFrente(C, true);
-      if (D.capa) capaEspalda(C);
-    }
-    /* 6) Cabeza. */
-    cabezaFrente(C, espalda);
-    if (espalda) { objetosEspalda(C, true); }
-    else if (D.peinado === "trenzas" && !tapaPelo(D)) trenza(C, "frente");
-    armaFrente(C, espalda, "despues");
-    if (D.objeto) objetoFrente(C, espalda);
-  }
-
-  function piernasFrente(C) {
-    const { D, t, g } = C, ro = D.ropa, pw = t.pw;
-    const xs = [24 - 1 - pw, 25];
-    [["I", xs[0]], ["D", xs[1]]].forEach(([k, x]) => {
-      const pie = C.pies[k];
-      const bota = D.rz.pezunas ? 3 : D.rz.descalzo ? 3 : 5;
-      const piern = K().rect(x, t.cad - 1, pw, Math.max(1, pie - bota - (t.cad - 1) + 1));
-      som(g, piern, ro.pierna || D.piel, { rx: pw / 2 + 0.5, sesgo: 0.05 });
-      if (D.rz.pezunas) {
-        const p = K().rect(x + (k === "I" ? 0 : 1), pie - 2, pw - 1, 3);
-        som(g, p, CUERNO, { borde: 1 });
-        pon(g, CUERNO, 0, x + Math.floor(pw / 2), pie);
-      } else if (D.rz.descalzo) {
-        const p = K().rect(x - (k === "I" ? 1 : 0), pie - 2, pw + 1, 3);
-        som(g, p, D.piel, { borde: 1, sesgo: 0.1 });
-        for (let i = 0; i < pw; i += 2) pon(g, D.piel, 1, x - (k === "I" ? 1 : 0) + i + 1, pie);
-      } else {
-        const bx = x - (k === "I" ? 1 : 0);
-        const b = K().rect(bx, pie - 4, pw + 1, 5).off(bx, pie - 4).off(bx + pw, pie - 4);
-        som(g, b, ro.bota, { borde: 1, sesgo: 0.05 });
-        for (let i = bx; i <= bx + pw; i++) pon(g, ro.bota, 0, i, pie);
-        pon(g, ro.bota, 4, bx + 1, pie - 3);
-      }
-    });
-  }
-  function piesTunica(C) {
-    const { D, t, g } = C, ro = D.ropa;
-    for (const [k, x] of [["I", 18], ["D", 25]]) {
-      const pie = C.pies[k];
-      if (pie < PIE - 1) continue; /* levantado: queda bajo la túnica */
-      const b = K().rect(x, pie - 3, 5, 4).off(x, pie - 3).off(x + 4, pie - 3);
-      som(g, b, ro.bota || CUERO, { sesgo: 0.05 });
-      for (let i = x; i < x + 5; i++) pon(g, ro.bota || CUERO, 0, i, pie);
-    }
-  }
-
-  function torsoFrente(C, espalda) {
-    const { D, t, F, g } = C, ro = D.ropa, cx = t.cx, L = t.L, R = t.R;
-    if (ro.tunica || ro.falda) {
-      const bajo = ro.falda ? 56 : 57;
-      const vuelo = F.paso ? 1 : 0;
-      const tu = K().poly([[L - 0.5, t.top + 1], [R + 1.5, t.top + 1], [R + 3.5 + vuelo, bajo + 1], [L - 2.5 - vuelo, bajo + 1]]).rect(L + 1, t.top, R - L - 1, 2);
-      som(g, tu, ro.torso, { cx: cx - 2, cy: t.top + 8, rx: (R - L) / 2 + 4, ry: 18, sesgo: 0.08 });
-      /* Pliegues verticales y bajo oscuro. */
-      for (let y = t.cint + 3; y <= bajo; y++) {
-        for (const px of [cx - 4.5, cx + 3.5]) if (tu.tiene(Math.round(px), y)) pon(g, ro.torso, 1, px, y);
-      }
-      for (let x = 0; x < W; x++) if (tu.tiene(x, bajo)) pon(g, ro.torso, ro.ribete ? 0 : 1, x, bajo);
-      if (ro.ribete) { for (let x = 0; x < W; x++) if (tu.tiene(x, bajo - 1)) pon(g, ro.ribete, 3 - (x % 3 === 0 ? 1 : 0), x, bajo - 1); if (!espalda) for (let y = t.top + 3; y < bajo - 1; y++) { pon(g, ro.ribete, 3, 23, y); pon(g, ro.ribete, 2, 24, y); } }
-      if (ro.delantal && !espalda) delantal(C, ro.delantal, bajo - 3);
-    } else {
-      const tor = K().rect(L, t.top, R - L + 1, t.cad - t.top + 1).off(L, t.top).off(R, t.top);
-      if (ro.armadura === "piel") {
-        som(g, tor, D.piel, { sesgo: 0.12, hl: true });
-        if (!espalda) {
-          /* Pectorales y abdomen marcados. */
-          for (let x = L + 2; x <= R - 2; x++) if (x !== 23 && x !== 24) pon(g, D.piel, 1, x, t.top + 6);
-          for (let y = t.top + 3; y < t.cint; y++) pon(g, D.piel, 1, 23 + (y > t.top + 6 ? 0 : 0), y);
-          for (const y of [t.top + 8, t.top + 10]) { pon(g, D.piel, 2, 21, y); pon(g, D.piel, 2, 26, y); }
-          /* Correa en bandolera. */
-          for (let k = 0; k <= R - L; k++) { pon(g, CUERO, 2, L + k, t.top + 1 + Math.round(k * 0.8)); pon(g, CUERO, 1, L + k, t.top + 2 + Math.round(k * 0.8)); }
-        } else for (let y = t.top + 2; y < t.cint; y++) pon(g, D.piel, 1, 23, y);
-      } else {
-        som(g, tor, ro.torso, { sesgo: ro.armadura === "placa" ? 0 : 0.06, hl: ro.armadura === "placa" });
-      }
-      if (ro.armadura === "placa") {
-        /* Peto: arista central brillante y brillos especulares. */
-        if (!espalda) {
-          for (let y = t.top + 2; y < t.cint; y++) { pon(g, ACERO, 4, 23, y); pon(g, ACERO, 2, 24, y); }
-          g.set(L + 2, t.top + 2, BRILLO, ACERO).set(L + 3, t.top + 2, BRILLO, ACERO).set(L + 2, t.top + 3, ACERO[4], ACERO);
-          for (let x = L + 1; x < R; x++) pon(g, ACERO, 1, x, t.top + 7);
-        } else for (let y = t.top + 2; y < t.cint; y++) pon(g, ACERO, 1, 23 + (y % 2), y);
-      } else if (ro.armadura === "malla") {
-        for (let y = t.top; y <= t.cad; y++) for (let x = L; x <= R; x++) if (tor.tiene(x, y) && (x + y) % 2 === 0) { const i = ACERO.indexOf(g.get(x, y)); if (i > 0) pon(g, ACERO, i - 1, x, y); }
-      }
-      /* Tabardo o túnica abierta por delante. */
-      if (ro.tabardo) {
-        const ancho = ro.armadura === "malla" ? R - L - 3 : 5;
-        const x0 = Math.round(cx - ancho / 2);
-        const tb = K().rect(x0, t.top + (ro.armadura === "malla" ? 2 : 3), ancho, t.cad - t.top + 2).off(x0, t.cad + 3).off(x0 + ancho - 1, t.cad + 3);
-        som(g, tb, ro.tabardo, { borde: 1, sesgo: 0.1 });
-        if (ro.sol && !espalda) {
-          const y = t.top + 6;
-          for (const [a, b, i] of [[0, 0, 4], [1, 0, 3], [0, 1, 3], [1, 1, 2], [-1, 0, 3], [2, 0, 2], [0, -1, 3], [1, -1, 3], [0, 2, 2], [1, 2, 2]]) pon(g, ORO, i, 23 + a, y + b);
-        }
-      }
-      /* Cuello en pico de la ropa de tela. */
-      if (!ro.armadura && !espalda && ro.torso !== D.piel) { pon(g, ro.torso, 0, 22, t.top); pon(g, ro.torso, 0, 25, t.top); pon(g, ro.torso, 1, 22, t.top + 1); pon(g, ro.torso, 1, 25, t.top + 1); pon(g, ro.torso, 1, 23, t.top + 2); pon(g, ro.torso, 1, 24, t.top + 2); pon(g, D.piel, 2, 23, t.top); pon(g, D.piel, 2, 24, t.top); pon(g, D.piel, 1, 23, t.top + 1); pon(g, D.piel, 1, 24, t.top + 1); }
-      if (ro.botones && !espalda) for (let y = t.top + 2; y < t.cint; y += 3) { pon(g, ORO, 4, 23, y); pon(g, ORO, 2, 24, y); }
-      if (ro.bandolera && !espalda) for (let k = 0; k <= R - L; k++) { pon(g, CUERO, 3, R - k, t.top + Math.round(k * 0.85)); pon(g, CUERO, 1, R - k, t.top + 1 + Math.round(k * 0.85)); }
-      if (ro.bandolera && espalda) for (let k = 0; k <= R - L; k++) { pon(g, CUERO, 2, L + k, t.top + Math.round(k * 0.85)); }
-      if (ro.runa && !espalda) { pon(g, MAGIA, 4, 23, t.top + 4); pon(g, MAGIA, 3, 24, t.top + 4); }
-      if (ro.delantal && !espalda) delantal(C, ro.delantal, t.cad + 6);
-    }
-    /* Cinturón. */
-    if (ro.cinturon) {
-      const c = K();
-      for (let x = 0; x < W; x++) for (const y of [t.cint, t.cint + 1]) if (g.get(x, y) && x >= L - (ro.tunica ? 1 : 0) && x <= R + (ro.tunica ? 1 : 0)) c.on(x, y);
-      som(g, c, ro.cinturon, { max: 2, min: 1 });
-      for (let x = L; x <= R; x++) pon(g, ro.cinturon, 3, x, t.cint);
-      if (!espalda) { pon(g, ORO, 4, 23, t.cint); pon(g, ORO, 3, 24, t.cint); pon(g, ORO, 2, 23, t.cint + 1); pon(g, ORO, 1, 24, t.cint + 1); }
-    }
-    if (ro.taparrabos) {
-      const tp = K().rect(20, t.cint + 2, 8, 7).off(20, t.cint + 8).off(27, t.cint + 8);
-      som(g, tp, ro.taparrabos, { borde: 1 });
-    }
-    /* Hombreras. */
-    if (ro.armadura === "placa") hombreras(C, ACERO, true);
-    else if (ro.armadura === "piel") hombreras(C, LOBO, false);
-    else if (ro.abullonada) hombreras(C, ro.manga, false, true);
-    if (ro.bufanda && !espalda) bufanda(C, ro.bufanda);
-  }
-  function hombreras(C, ram, metal, abullonada) {
-    const { t, g } = C;
-    for (const s of [-1, 1]) {
-      const x = s < 0 ? t.L - t.aw / 2 + 0.5 : t.R + t.aw / 2 + 0.5;
-      const rx = abullonada ? t.aw / 2 + 1.2 : t.aw / 2 + 2, ry = abullonada ? 2.6 : 3.4;
-      const h = K().ell(x - 0.5, t.top + 2, rx, ry);
-      som(g, h, ram, { hl: true, borde: 1, sesgo: metal ? 0.05 : 0.1 });
-      if (metal) {
-        /* Canto inferior y brillo especular arriba a la izquierda. */
-        const xl = Math.round(x - rx * 0.45 - 0.5), yl = Math.round(t.top + 2 - ry * 0.55);
-        g.set(xl, yl, BRILLO, ram).set(xl + 1, yl, BRILLO, ram).set(xl, yl + 1, ram[4], ram);
-        for (let i = Math.ceil(x - rx); i <= Math.floor(x + rx) - 1; i++) if (h.tiene(i, Math.round(t.top + 2 + ry) - 1)) pon(g, ram, 1, i, Math.round(t.top + 2 + ry) - 1);
-      } else if (!abullonada) {
-        for (let i = Math.ceil(x - rx); i <= x + rx; i += 2) if (h.tiene(i, Math.round(t.top + 2 + ry))) pon(g, ram, 1, i, Math.round(t.top + 2 + ry));
-      }
-    }
-  }
-  function delantal(C, ram, bajo) {
-    const { t, g } = C;
-    const d = K().rect(t.L + 2, t.top + 4, t.R - t.L - 3, bajo - (t.top + 4) + 1).off(t.L + 2, bajo).off(t.R - 2, bajo);
-    som(g, d, ram, { borde: 1, sesgo: 0.12 });
-    for (let x = t.L + 3; x < t.R - 2; x++) pon(g, ram, 1, x, t.cint + 1);
-    pon(g, ram, 1, 23, bajo - 2); pon(g, ram, 1, 23, bajo - 3);
-  }
-  function bufanda(C, ram) {
-    const { t, g } = C;
-    const b = K().rect(t.L + 1, t.top - 1, t.R - t.L - 1, 3).rect(t.R - 4, t.top + 1, 3, 6);
-    som(g, b, ram, { borde: 1, sesgo: 0.1 });
-  }
-
-  function brazosFrente(C, espalda) {
-    const { D, t, g } = C, ro = D.ropa;
-    for (const k of ["I", "D"]) {
-      const [x, my] = C.manos[k];
-      const aw = t.aw;
-      const ram = ro.manga || D.piel;
-      const largo = my - (t.top + 1);
-      const b = K().rect(x, t.top + 1, aw, largo + 1);
-      if (ro.mangaAncha) { b.rect(x - (k === "I" ? 1 : 0), my - 4, aw + 1, 5); }
-      som(g, b, ram, { borde: 1, sesgo: 0.05, rx: aw / 2 + 1 });
-      const mano = K().rect(x, my, aw, 3).on(x + 1, my + 3).on(x + aw - 2, my + 3);
-      som(g, mano, ro.guante || D.piel, { sesgo: 0.12, borde: ro.mangaAncha ? 1 : undefined, hl: !!ro.guante });
-      if (ro.guante) g.set(x + (k === "I" ? 0 : 0), my, BRILLO, ro.guante);
-    }
-  }
-
-  /* ---------------- Capa ---------------- */
-  function capaFrente(C) {
-    const { D, t, F, g } = C;
-    const v = F.paso ? 1 : 0;
-    const c = K().poly([[t.L - 2, t.top + 1], [t.R + 3, t.top + 1], [t.R + 4 + v, 55], [t.L - 3 - v, 55]]);
-    som(g, c, desplazar(D.capa, -1), { max: 2 });
-  }
-  function capaEspalda(C) {
-    const { D, t, F, g } = C;
-    const v = F.paso;
-    const fondo = 55;
-    const c = K().poly([[t.L - 0.5, t.top], [t.R + 1.5, t.top], [t.R + 3 + Math.max(0, v), fondo], [t.L - 2 + Math.min(0, v), fondo]]);
-    for (let x = 0; x < W; x++) if ((x + F.f) % 6 === 0) c.off(x, fondo);
-    som(g, c, D.capa, { cx: t.cx - 3, cy: t.top + 6, rx: 12, ry: 20, sesgo: 0.05, borde: 1 });
-    /* Pliegues. */
-    for (let y = t.top + 5; y < fondo; y++) for (const x0 of [t.cx - 4.5, t.cx + 0.5, t.cx + 5.5]) {
-      const x = Math.round(x0 + (y - t.top) * (x0 - t.cx) / 40);
-      if (c.tiene(x, y)) pon(g, D.capa, 1, x, y);
-    }
-    for (let x = t.L; x <= t.R; x++) pon(g, D.capa, 3, x, t.top);
-    pon(g, ORO, 4, t.L + 1, t.top + 1); pon(g, ORO, 4, t.R - 1, t.top + 1);
-  }
-  function colaFrente(C, espalda) {
-    const { D, t, F, g } = C;
-    const ram = D.piel, s = F.f === 1 || F.f === 3 ? 1 : 0;
-    const c = K();
-    if (espalda) c.curva(23.5, t.cad, 24, t.cad + 8, 31 + s, t.cad + 5, 2.6, 1.6);
-    else c.curva(28, t.cad - 1, 35, t.cad + 3, 34 + s, t.cad - 6, 2.4, 1.4);
-    som(g, c, ram, { borde: 1, sesgo: 0.1 });
-    const [px, py] = espalda ? [31 + s, t.cad + 5] : [34 + s, t.cad - 6];
-    const p = K().poly([[px - 2, py + 1], [px + 2, py + 1], [px, py - 3]]);
-    som(g, p, ram, { min: 1, borde: 1 });
-  }
-
-  /* ---------------- Cabeza ---------------- */
-  const tapaPelo = D => ["capucha", "yelmo", "cuernos", "lobo", "cofia"].includes(D.sombrero);
-  function cabezaFrente(C, espalda) {
-    const { D, t, g } = C;
-    const cx = t.cx, hy = t.hy;
-    const cab = K().ell(cx, hy, t.rx, t.ry);
-    som(g, cab, D.piel, { cx: cx - 3, cy: hy - 3, rx: t.rx + 4, ry: t.ry + 4, sesgo: 0.3, borde: 1 });
-    if (D.rz.escamas) escamas(C, cab);
-    if (!espalda) cara(C);
-    if (!espalda && D.barba !== "ninguna" && !D.rz.hocico) barba(C);
-    if (!tapaPelo(D) && D.peinado !== "calvo") peloCabeza(C, espalda ? "espalda" : "frente");
-    else if (D.peinado === "calvo" && !tapaPelo(D)) { pon(g, D.piel, 4, cx - 4, hy - 6); pon(g, D.piel, 4, cx - 3, hy - 6); pon(g, D.piel, 4, cx - 4, hy - 5); }
-    orejas(C, espalda ? "espalda" : "frente");
-    if (!espalda && D.accesorio !== "ninguno") accesorio(C);
-    sombrero(C, espalda ? "espalda" : "frente");
-    cuernos(C, espalda ? "espalda" : "frente");
-    if (!espalda && D.rz.hocico) hocico(C);
-  }
-  function escamas(C, cab) {
-    const { D, g } = C;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (cab.tiene(x, y) && (x + y * 2) % 5 === 0 && g.get(x, y) === D.piel[3]) pon(g, D.piel, 2, x, y);
-  }
-  function ojo(g, ojos, x, y, brillo) {
-    /* 2×3: pestaña oscura arriba, iris con brillo blanco arriba a la izquierda. */
-    if (brillo) { g.set(x, y + 1, brillo[4], brillo).set(x + 1, y + 1, brillo[3], brillo).set(x, y + 2, brillo[2], brillo).set(x + 1, y + 2, brillo[2], brillo); return; }
-    g.set(x, y, OJOS).set(x + 1, y, OJOS);
-    g.set(x, y + 1, BLANCO).set(x + 1, y + 1, ojos[1], ojos);
-    g.set(x, y + 2, ojos[3], ojos).set(x + 1, y + 2, ojos[2], ojos);
-  }
-  function cara(C) {
-    const { D, t, g } = C;
-    const cx = t.cx, ey = t.ey, p = D.piel;
-    if (D.rz.hocico) {
-      ojo(g, ORO, 17, ey, null); ojo(g, ORO, 29, ey, null);
-      g.set(18, ey + 1, OJOS).set(30, ey + 1, OJOS);
-      return;
-    }
-    const sombraCapucha = D.sombrero === "capucha" && (D.clase === "brujo" || D.encapuchado);
-    if (sombraCapucha) {
-      for (let y = Math.floor(t.hy - t.ry); y <= ey + 3; y++) for (let x = 0; x < W; x++) if (g.rampa(x, y) === p) pon(g, p, y < ey + 2 ? 0 : 1, x, y);
-    }
-    ojo(g, D.ojos, 18, ey, D.brilloOjos);
-    ojo(g, D.ojos, 28, ey, D.brilloOjos);
-    if (D.brilloOjos) return;
-    /* Cejas (se ven si no hay flequillo). */
-    if (D.peinado === "calvo" || D.peinado === "rapado" || D.peinado === "cresta" || D.sombrero === "yelmo" || D.sombrero === "cofia") {
-      const c = D.peinado === "calvo" ? p[1] : D.pelo[1];
-      g.set(17, ey - 2, c).set(18, ey - 2, c).set(19, ey - 2, c).set(28, ey - 2, c).set(29, ey - 2, c).set(30, ey - 2, c);
-    }
-    /* Nariz, boca y rubor. */
-    pon(g, p, 2, 24, ey + 3);
-    pon(g, p, 1, 23, ey + 5); pon(g, p, 1, 24, ey + 5);
-    if (D.boca) { pon(g, D.boca, 2, 23, ey + 5); pon(g, D.boca, 3, 24, ey + 5); }
-    const rb = rubor(p);
-    g.set(16, ey + 3, rb, p).set(17, ey + 3, rb, p).set(30, ey + 3, rb, p).set(31, ey + 3, rb, p);
-    if (D.rz.colmillos) { g.set(21, ey + 5, HUESO[4], HUESO).set(21, ey + 4, HUESO[3], HUESO).set(26, ey + 5, HUESO[4], HUESO).set(26, ey + 4, HUESO[3], HUESO); }
-    if (D.rz.narizota) { pon(g, p, 4, 23, ey + 2); pon(g, p, 3, 24, ey + 2); pon(g, p, 3, 23, ey + 3); pon(g, p, 1, 24, ey + 4); }
-    if (D.arrugas) { pon(g, p, 1, 16, ey + 1); pon(g, p, 1, 31, ey + 1); pon(g, p, 1, 21, ey + 4); pon(g, p, 1, 26, ey + 4); }
-  }
-  function barba(C) {
-    const { D, t, g } = C;
-    const ey = t.ey, cx = t.cx, pelo = D.pelo;
-    const b = K();
-    if (D.barba === "bigote") {
-      b.rect(20, ey + 4, 8, 1).rect(19, ey + 5, 3, 1).rect(26, ey + 5, 3, 1);
-    } else if (D.barba === "perilla") {
-      b.rect(21, ey + 4, 6, 1).rect(22, ey + 6, 4, 2).on(23, ey + 8).on(24, ey + 8);
-    } else {
-      const largo = D.barba === "larga";
-      b.ell(cx, ey + 4.5, t.rx - 0.8, 4.5);
-      b.quitarRect(0, 0, W, ey + 3);
-      if (largo) b.poly([[cx - 8, ey + 5], [cx + 8, ey + 5], [cx + 5, t.top + 11], [cx, t.top + 14], [cx - 5, t.top + 11]]);
-      b.quitarRect(22, ey + 5, 4, 1);
-      b.on(20, ey + 4).on(27, ey + 4);
-    }
-    som(g, b, pelo, { cx: cx - 2, cy: ey + 2, rx: 10, ry: 10, sesgo: 0.05, borde: 1 });
-    if (D.barba === "corta" || D.barba === "larga") {
-      for (let y = ey + 6; y < H; y++) for (let x = 0; x < W; x++) if (b.tiene(x, y) && x % 3 === 0 && (y + x) % 4 !== 0 && g.get(x, y) !== pelo[0]) pon(g, pelo, 1, x, y);
-      pon(g, D.piel, 0, 23, ey + 5); pon(g, D.piel, 0, 24, ey + 5);
-    }
-  }
-
-  /* Máscara del pelo según el peinado y la vista. */
-  function mascaraPelo(C, vista) {
-    const { D, t } = C;
-    const cx = vista === "lado" ? t.cx - 0.5 : t.cx, hy = t.hy, rx = t.rx, ry = t.ry, ey = t.ey;
-    const pz = D.peinado;
-    const vol = { melena: 2.6, rizado: 2, puntas: 1.6, largo: 1.4, rapado: 0.2, cresta: 0 }[pz] !== undefined ? { melena: 2.6, rizado: 2, puntas: 1.6, largo: 1.4, rapado: 0.2, cresta: 0 }[pz] : 1.1;
-    const c = K().ell(cx, hy - 1.5, rx + vol, ry + vol * 0.55);
-    const largo = pz === "largo" || pz === "melena";
-    if (vista === "frente") {
-      for (let x = 0; x < W; x++) {
-        const dx = Math.abs(x + 0.5 - cx);
-        const z = [0, 1, 2, 1][((x - 4) % 4 + 4) % 4] * (pz === "puntas" ? 1.5 : 1);
-        let fondo = t.flequillo + Math.round(z) - (pz === "puntas" ? 1 : 0);
-        if (dx > rx - 3.5) fondo = largo ? t.top + (pz === "melena" ? 6 : 10) : hy + 4;
-        else if (dx > rx - 5.5) fondo = Math.max(fondo, hy + 1);
-        c.quitarRect(x, Math.ceil(fondo) + 1, 1, H);
-      }
-      if (largo) for (const s of [-1, 1]) c.rect(Math.round(cx + s * (rx - 1) - (s < 0 ? 2 : 1)), hy, 4, (pz === "melena" ? t.top + 6 : t.top + 10) - hy);
-    } else if (vista === "espalda") {
-      c.quitarRect(0, Math.ceil(hy + ry - (largo ? 0 : 2)), W, H);
-      if (largo) {
-        const fin = pz === "melena" ? t.top + 7 : t.top + 11;
-        c.rect(Math.round(cx - rx + 1), hy, Math.round(2 * rx - 1), fin - hy);
-        for (let x = 0; x < W; x++) if (((x - 4) % 4 + 4) % 4 === 0) c.off(x, fin - 1);
-      }
-    } else {
-      /* De lado (mirando a la derecha): la cara queda libre delante, el pelo cae por detrás. */
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        if (!c.tiene(x, y)) continue;
-        const z = [0, 1, 2, 1][((x - 4) % 4 + 4) % 4];
-        if (x >= cx + 1 && y > t.flequillo + z - 1) c.off(x, y);
-        else if (x >= cx - 2 && x < cx + 1 && y > hy + 3) c.off(x, y);
-        else if (x < cx - 2 && y > (largo ? t.top + 10 : hy + ry - 2)) c.off(x, y);
-      }
-      if (largo) c.rect(Math.round(cx - rx), hy, Math.round(rx) - 2, (pz === "melena" ? t.top + 6 : t.top + 10) - hy);
-    }
-    if (pz === "recogido") { if (vista === "lado") c.ell(cx - rx + 2.5, hy - ry + 1.5, 3.6, 3.4); else c.ell(cx, hy - ry - 1.5, 4, 3.4); }
-    if (pz === "rizado") {
-      for (let k = 0; k < 16; k++) {
-        const a = Math.PI * (k / 15), x = cx - Math.cos(a) * (rx + 1), y = hy - 2 - Math.sin(a) * (ry + 0.5);
-        c.ell(x, y, 2.2, 2.2);
-      }
-    }
-    if (pz === "puntas") {
-      for (let k = -2; k <= 2; k++) {
-        const bx = cx + k * 4.6, by = hy - ry - 0.5 + Math.abs(k) * 1.8;
-        c.poly([[bx - 2.8, by + 3.5], [bx + 2.8, by + 3.5], [bx + k * 2, by - 4.5 + Math.abs(k) * 0.5]]);
-      }
-    }
-    if (pz === "cresta") {
-      const cr = K().rect(Math.round(cx - 2.5), Math.round(hy - ry - 3), 6, vista === "espalda" ? Math.round(ry * 2) : Math.round(ry + 1));
-      if (vista === "lado") { cr.quitarRect(0, 0, W, H); cr.ell(cx - 1, hy - ry + 0.5, rx - 1, 3.5); cr.quitarRect(0, Math.round(hy - ry + 1), W, H); }
-      return { cap: cr, cx, vol: 0 };
-    }
-    if (pz === "rapado") { c.quitarRect(0, vista === "espalda" ? Math.round(hy + 2) : Math.round(t.ey - 3), W, H); }
-    return { cap: c, cx, vol };
-  }
-  function peloCabeza(C, vista) {
-    const { D, t, g } = C;
-    const { cap, cx, vol } = mascaraPelo(C, vista);
-    const pelo = D.pelo, hy = t.hy, ry = t.ry, rx = t.rx;
-    /* Bajo un sombrero de ala, el flequillo queda tapado: solo asoman los mechones de los lados. */
-    if ((D.sombrero === "sombrero" || D.sombrero === "puntiagudo") && vista !== "espalda") {
-      const bajoAla = hy + (D.sombrero === "sombrero" ? 0.5 : -1.2);
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (y > bajoAla && (vista === "lado" ? x > cx - 2 : Math.abs(x + 0.5 - cx) < rx - 3.5)) cap.off(x, y);
-    }
-    if (D.peinado === "rapado") {
-      /* Pelo al rape: una sola mancha de tono medio entre el pelo y la piel, con un brillo arriba. */
-      const r = [mezcla(pelo[0], D.piel[0], 0.4), mezcla(pelo[1], D.piel[1], 0.45), mezcla(pelo[2], D.piel[2], 0.5), mezcla(pelo[3], D.piel[3], 0.55), mezcla(pelo[4], D.piel[4], 0.6)];
-      som(g, cap, r, { cx: cx - 2, cy: hy - 4, rx: rx + 2, ry: ry + 3, sesgo: 0.08, borde: 1, hl: true });
-      return;
-    }
-    som(g, cap, pelo, { cx: cx - 2, cy: hy - 4, rx: rx + vol + 2, ry: ry + 3, sesgo: 0.02, borde: 1 });
-    /* Mechones: líneas oscuras que bajan hacia el flequillo cada 4 columnas. */
-    if (vista !== "espalda") {
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        if (!cap.tiene(x, y)) continue;
-        if (((x - 4) % 4 + 4) % 4 === 2 && y > t.flequillo - 5 && y <= t.flequillo + 2 && g.get(x, y) !== pelo[0]) pon(g, pelo, 1, x, y);
-      }
-    } else {
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (cap.tiene(x, y) && ((x - 4) % 5 + 5) % 5 === 0 && y > hy - 2 && hash(x, 3, 9) > 0.3) pon(g, pelo, 1, x, y);
-    }
-    /* Banda de brillo: un arco que sigue la cabeza, roto en mechones. */
-    const yb0 = vista === "espalda" ? hy - ry * 0.35 : hy - ry * 0.62;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      if (!cap.tiene(x, y)) continue;
-      const u = (x + 0.5 - cx) / (rx + vol);
-      const yb = yb0 + u * u * ry * 0.7;
-      const dy = y - yb;
-      if (u > 0.62 || u < -0.85) continue;
-      const corte = ((x - 4) % 4 + 4) % 4 === 2;
-      if (dy >= -0.5 && dy < 1.5 && !corte) pon(g, pelo, u < 0.3 ? 4 : 3, x, y);
-      else if (dy >= -1.5 && dy < -0.5 && !corte && u < 0.2) pon(g, pelo, 3, x, y);
-    }
-    /* Rizos con puntos de luz. */
-    if (D.peinado === "rizado") for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (cap.tiene(x, y) && (x * 3 + y * 5) % 9 === 0 && g.get(x, y) === pelo[2]) pon(g, pelo, 3, x, y);
-    if (D.peinado === "coleta" && vista === "espalda") coleta(C, "espalda");
-    if (D.peinado === "trenzas" && vista === "espalda") trenza(C, "espalda");
-  }
-  /* Pelo que queda detrás del cuerpo (vista de frente: coleta o melena larga que asoma por los lados). */
-  function peloTrasero(C, lado) {
-    const { D, t, g } = C;
-    if (tapaPelo(D) || D.peinado === "calvo") return;
-    if (D.peinado === "coleta" && !lado) {
-      const c = K().ell(t.cx - t.rx - 0.5, t.hy + 5, 2.5, 5.5);
-      som(g, c, D.pelo, { sesgo: -0.05 });
-    }
-    if ((D.peinado === "largo" || D.peinado === "melena") && !lado) {
-      const fin = D.peinado === "melena" ? t.top + 7 : t.top + 11;
-      const c = K().rect(Math.round(t.cx - t.rx - 1), t.hy, Math.round(2 * t.rx + 2), fin - t.hy);
-      som(g, c, desplazar(D.pelo, -1), { max: 2 });
-    }
-  }
-  function coleta(C, vista) {
-    const { D, t, F, g } = C;
-    const c = K();
-    const s = F.f % 2;
-    if (vista === "espalda") c.curva(23.5, t.hy + 2, 23 + s, t.hy + 8, 24 - s, t.top + 9, 4.5, 2.5);
-    else c.curva(t.cx - t.rx + 2, t.hy - 2, t.cx - t.rx - 3, t.hy + 4, t.cx - t.rx - 1 - s, t.top + 7, 4.2, 2.4);
-    som(g, c, D.pelo, { borde: 1, sesgo: 0.04 });
-    pon(g, D.ropa.manga || D.pelo, 3, 23, t.hy + 2);
-  }
-  function trenza(C, vista) {
-    const { D, t, g } = C;
-    const pts = vista === "espalda" ? [[23.5, t.hy + 3], [23.5, t.hy + 7], [23.5, t.hy + 11], [23.5, t.hy + 15]]
-      : vista === "lado" ? [[t.cx - t.rx + 1, t.hy + 3], [t.cx - t.rx, t.hy + 7], [t.cx - t.rx, t.hy + 11]]
-      : [[t.R - 1, t.hy + 6], [t.R - 1, t.hy + 10], [t.R - 1.5, t.hy + 14]];
-    for (const [x, y] of pts) som(g, K().ell(x, y, 2.2, 2.2), D.pelo, { borde: 1, hl: true });
-    const [x, y] = pts[pts.length - 1];
-    pon(g, R0.tela.granate, 3, x - 0.5, y + 2.5); pon(g, R0.tela.granate, 2, x + 0.5, y + 2.5);
-  }
-
-  function orejas(C, vista) {
-    const { D, t, g } = C;
-    const o = D.rz.orejas, ey = t.ey;
-    if (!o) {
-      /* Orejas humanas solo si no hay pelo que las tape. */
-      if ((D.peinado === "calvo" || D.peinado === "rapado" || D.peinado === "cresta") && !tapaPelo(D) && vista !== "lado") {
-        for (const s of [-1, 1]) som(g, K().ell(t.cx + s * (t.rx + 0.3), ey + 1.5, 1.5, 2.2), D.piel, { borde: 1, sesgo: 0.05 });
-      }
-      if (D.accesorio === "pendiente" && vista === "frente") { g.set(Math.round(t.cx - t.rx), ey + 4, ORO[4], ORO).set(Math.round(t.cx - t.rx), ey + 5, ORO[2], ORO); }
-      return;
-    }
-    const largo = o === "elfo" ? 6 : o === "gnomo" ? 3.5 : o === "satiro" ? 3 : 2;
-    const sube = o === "elfo" ? 4.5 : o === "orco" ? 1 : 2.5;
-    const lados = vista === "lado" ? [-1] : [-1, 1];
-    for (const s of lados) {
-      const bx = vista === "lado" ? t.cx - 1 : t.cx + s * (t.rx - 1.5);
-      const tipx = vista === "lado" ? bx - largo : bx + s * largo;
-      const e = K().poly([[bx, ey - 1], [tipx, ey - sube - 1], [bx + (vista === "lado" ? 1.5 : s * 0.5), ey + 3.5]]);
-      if (vista !== "lado") e.ell(bx, ey + 1, 1.6, 2.2);
-      som(g, e, D.piel, { borde: 1, sesgo: 0.08 });
-      if (vista !== "espalda") pon(g, D.piel, 1, Math.round(bx + (vista === "lado" ? -1 : s)), ey + 1);
-      if (D.accesorio === "pendiente" && s < 0) { g.set(Math.round(bx), ey + 4, ORO[4], ORO); }
-    }
-  }
-  function cuernos(C, vista) {
-    const { D, t, g } = C;
-    const c = D.rz.cuernos;
-    if (!c) return;
-    const top = t.hy - t.ry;
-    const ram = c === "draco" ? HUESO : c === "satiro" ? HUESO : CUERNO;
-    const lados = vista === "lado" ? [-1] : [-1, 1];
-    for (const s of lados) {
-      const k = K();
-      if (vista === "lado") {
-        if (c === "draco") k.curva(t.cx - 2, top + 3, t.cx - 7, top + 1, t.cx - 11, top + 3, 3.2, 1.4);
-        else if (c === "tiefling") k.curva(t.cx + 1, top + 2, t.cx - 2, top - 4, t.cx - 7, top - 2, 3.2, 1.2);
-        else k.curva(t.cx + 1, top + 2, t.cx - 1, top - 1, t.cx - 3, top - 1, 2.4, 1.2);
-      } else {
-        const bx = t.cx + s * (t.rx * 0.45);
-        if (c === "draco") k.curva(bx, top + 3, bx + s * 5, top - 1, bx + s * 7, top - 5, 3.2, 1.4);
-        else if (c === "tiefling") k.curva(bx, top + 3, bx + s * 4, top - 3, bx + s * 2, top - 6, 3.4, 1.3);
-        else k.curva(bx, top + 2, bx + s * 2, top - 1, bx + s * 3.5, top - 2, 2.6, 1.3);
-      }
-      som(g, k, ram, { borde: 1, hl: true });
-    }
-  }
-  function hocico(C) {
-    const { D, t, g } = C;
-    const h = K().ell(t.cx, t.ey + 5, 5, 3.2);
-    som(g, h, D.piel, { sesgo: 0.18, borde: 1, hl: true });
-    g.set(21, t.ey + 4, D.piel[0]).set(26, t.ey + 4, D.piel[0]);
-    for (let x = 20; x <= 27; x++) pon(g, D.piel, 1, x, t.ey + 7);
-  }
-  function accesorio(C) {
-    const { D, t, g } = C;
-    const ey = t.ey, a = D.accesorio;
-    if (a === "parche") {
-      for (let x = 17; x <= 20; x++) for (let y = ey - 1; y <= ey + 2; y++) g.set(x, y, NEGRO_R[x === 17 || y === ey + 2 ? 1 : 2], NEGRO_R);
-      for (let k = 0; k < 6; k++) pon(g, NEGRO_R, 1, 21 + k, ey - 2 - Math.round(k * 0.5));
-    } else if (a === "cicatriz") {
-      for (let k = 0; k < 5; k++) pon(g, D.piel, 0, 27 + Math.round(k * 0.5), ey - 2 + k);
-    } else if (a === "gafas") {
-      for (const x0 of [17, 27]) { for (const [a2, b] of [[0, -1], [1, -1], [2, -1], [3, -1], [-1, 0], [-1, 1], [-1, 2], [4, 0], [4, 1], [4, 2], [0, 3], [1, 3], [2, 3], [3, 3]]) pon(g, ORO, a2 < 1 && b < 1 ? 4 : 2, x0 + a2, ey + b); }
-      for (let x = 21; x <= 26; x++) pon(g, ORO, 3, x, ey);
-    } else if (a === "pecas") {
-      for (const [x, y] of [[17, 4], [19, 4], [18, 5], [28, 4], [30, 4], [29, 5]]) pon(g, D.piel, 1, x, ey + y);
-    } else if (a === "pintura") {
-      for (let y = ey + 3; y <= ey + 5; y++) { pon(g, R0.sangre, 3, 18, y); pon(g, R0.sangre, 3, 19, y); pon(g, R0.sangre, 3, 28, y); pon(g, R0.sangre, 3, 29, y); }
-    } else if (a === "bufanda") bufanda(C, R0.tela.granate);
-  }
-
-  /* ---------------- Sombreros y tocados ---------------- */
-  function sombrero(C, vista) {
-    const { D, t, F, g } = C;
-    const s = D.sombrero, cx = vista === "lado" ? t.cx - 0.5 : t.cx, hy = t.hy, rx = t.rx, ry = t.ry, ey = t.ey;
-    const top = hy - ry;
-    const tela = D.tela || R0.tela.terracota;
-    if (s === "capucha" || s === "lobo" || s === "cofia") {
-      const ram = s === "lobo" ? PELLEJO : s === "cofia" ? ACERO : D.capuchaRam || D.capa || tela;
-      const cap = K().ell(cx, hy - 1, rx + 1.3, ry + 1.2);
-      /* Manto sobre los hombros. */
-      cap.poly([[cx - rx, hy + 3], [cx + rx + 1, hy + 3], [t.R + 2.5, t.top + 4], [t.L - 1.5, t.top + 4]]);
-      /* Hueco de la cara. */
-      const hx = vista === "lado" ? cx + 4.5 : cx, hrx = vista === "lado" ? rx - 4 : rx - 2.4;
-      const hyc = ey + 1.5, hry = ry - (s === "cofia" ? 3.6 : 3.1);
-      if (vista !== "espalda") cap.quitarEll(hx, hyc, hrx, hry);
-      if (s === "capucha") { if (vista === "espalda") cap.poly([[cx - 3, top + 1], [cx + 3, top + 1], [cx, top - 2.5]]); else if (vista === "lado") cap.poly([[cx - rx + 1, top + 3], [cx - rx + 6, top], [cx - rx - 2, top - 1]]); }
-      som(g, cap, ram, { cx: cx - 2, cy: hy - 3, rx: rx + 5, ry: ry + 6, sesgo: s === "lobo" ? -0.06 : 0.08, borde: 1, hl: s === "cofia" });
-      if (vista !== "espalda") {
-        const y0 = Math.ceil(hyc - hry); /* primera fila libre del hueco */
-        /* Mechones que asoman bajo la capucha (flequillo corto en zigzag). */
-        if (s === "capucha" && D.peinado !== "calvo" && D.peinado !== "rapado" && !D.encapuchado && D.clase !== "brujo") {
-          for (let x = 0; x < W; x++) for (let y = y0; y <= y0 + 2; y++) {
-            if (cap.tiene(x, y) || g.rampa(x, y) !== D.piel) continue;
-            const z = [0, 1, 2, 1][((x - 4) % 4 + 4) % 4];
-            if (y - y0 <= z) pon(g, D.pelo, y - y0 === z ? 1 : ((x - 4) % 4 + 4) % 4 === 0 ? 2 : 3, x, y);
-          }
-        }
-        /* Sombra de la capucha sobre la frente y canto claro del borde. */
-        for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
-          if (cap.tiene(x, y)) continue;
-          if (cap.tiene(x, y - 1) && g.rampa(x, y) === D.piel) pon(g, D.piel, 1, x, y);
-        }
-        for (let x = 0; x < W; x++) { const y = y0 - 1; if (cap.tiene(x, y) && !cap.tiene(x, y + 1)) pon(g, ram, 3, x, y); }
-      }
-      if (s === "cofia") for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (cap.tiene(x, y) && (x + y) % 2 === 0) { const i = ACERO.indexOf(g.get(x, y)); if (i > 0) pon(g, ACERO, i - 1, x, y); }
-      if (s === "lobo") {
-        /* Cabeza de lobo encima: orejas, ojos y hocico sobre la frente; colmillos en el borde del hueco. */
-        for (const sx of vista === "lado" ? [-1] : [-1, 1]) {
-          const ox = vista === "lado" ? cx - 3 : cx + sx * 5.5;
-          som(g, K().poly([[ox - 3, top + 3], [ox + 3, top + 3], [ox + sx * 1.5, top - 3.5]]), PELLEJO, { borde: 1, hl: true });
-          pon(g, R0.piel.roja, 2, ox + sx * 0.5, top + 1); pon(g, R0.piel.roja, 1, ox + sx * 0.5, top + 2);
-        }
-        if (vista === "frente") {
-          const y0 = Math.ceil(hyc - hry);
-          /* Hocico que baja sobre la frente, con la nariz negra en la punta. */
-          const hoc = K().ell(cx, top + 4.5, 4.2, 3.2).rect(Math.round(cx - 3), Math.round(top + 4), 6, Math.max(2, y0 - 2 - Math.round(top + 4))).ell(cx, y0 - 2, 3, 1.6);
-          som(g, hoc, PELLEJO, { borde: 1, hl: true, sesgo: 0.3, min: 2 });
-          for (let y = Math.round(top + 2); y < y0 - 3; y++) pon(g, PELLEJO, 2, cx + 1.5, y);
-          g.set(cx - 0.5, y0 - 2, OJOS).set(cx + 0.5, y0 - 2, OJOS).set(cx - 0.5, y0 - 3, PELLEJO[1]).set(cx + 0.5, y0 - 3, NEGRO_R[3]);
-          g.set(cx - 5.5, top + 5, ORO[4], ORO).set(cx - 4.5, top + 5, OJOS).set(cx + 4.5, top + 5, ORO[4], ORO).set(cx + 3.5, top + 5, OJOS);
-          for (const fx of [cx - hrx + 2.5, cx + hrx - 2.5]) { g.set(fx, y0, HUESO[4], HUESO); g.set(fx, y0 + 1, HUESO[3], HUESO); }
-        } else if (vista === "lado") {
-          const hoc = K().ell(cx + 4, top + 4, 4.5, 2.6);
-          som(g, hoc, PELLEJO, { borde: 1, hl: true, sesgo: 0.25, min: 2 });
-          g.set(cx + 8, top + 4, OJOS).set(cx + 1, top + 2, ORO[4], ORO);
-        }
-      }
-      if (s === "capucha" && D.capa && vista !== "espalda") { pon(g, ORO, 4, cx - 0.5, t.top + 3); pon(g, ORO, 2, cx + 0.5, t.top + 3); }
-      return;
-    }
-    if (s === "yelmo" || s === "cuernos") {
-      const y = K().ell(cx, hy - 1.5, rx + 1.2, ry + 0.6);
-      if (vista === "frente") {
-        y.quitarRect(0, ey - 1, W, H);
-        y.rect(Math.round(cx - rx - 1), ey - 1, 3, 7).rect(Math.round(cx + rx - 1), ey - 1, 3, 7); /* carrilleras */
-        y.rect(23, ey - 1, 2, 5); /* nasal */
-      } else if (vista === "lado") {
-        for (let yy = 0; yy < H; yy++) for (let x = 0; x < W; x++) if (y.tiene(x, yy) && x > cx + 1 && yy >= ey - 1) y.off(x, yy);
-        y.quitarRect(0, Math.round(hy + ry - 1), W, H);
-      } else y.quitarRect(0, Math.round(hy + ry), W, H);
-      som(g, y, ACERO, { cx: cx - 3, cy: hy - 5, rx: rx + 3, ry: ry + 2, hl: true, borde: 1 });
-      /* Visera: banda de remaches y brillo especular. */
-      const yv = vista === "espalda" ? hy + 2 : ey - 2;
-      for (let x = 0; x < W; x++) if (y.tiene(x, yv)) pon(g, ACERO, x % 3 === 0 ? 4 : 1, x, yv);
-      const xs = Math.round(cx - rx * 0.45), ys = Math.round(hy - ry * 0.6);
-      g.set(xs, ys, BRILLO, ACERO).set(xs + 1, ys, BRILLO, ACERO).set(xs, ys + 1, BRILLO, ACERO).set(xs + 2, ys - 1, ACERO[4], ACERO);
-      /* Penacho del color de la tela. */
-      const pen = K();
-      if (vista === "lado") pen.curva(cx, top - 0.5, cx - 5, top - 3, cx - 10, top + 2, 3.2, 2);
-      else pen.ell(cx, top - 0.5, 1.8, 2.6);
-      if (s === "yelmo") som(g, pen, tela, { borde: 1, hl: true });
-      if (s === "cuernos") {
-        for (const sx of vista === "lado" ? [-1] : [-1, 1]) {
-          const k = K(), bx = vista === "lado" ? cx - 2 : cx + sx * (rx - 1);
-          if (vista === "lado") k.curva(bx, hy - 3, bx - 6, hy - 6, bx - 5, top - 5, 3.4, 1.2);
-          else k.curva(bx, hy - 3, bx + sx * 5, hy - 5, bx + sx * 4, top - 6, 3.4, 1.2);
-          som(g, k, HUESO, { borde: 1, hl: true });
-        }
-      }
-      return;
-    }
-    if (s === "sombrero" || s === "puntiagudo") {
-      const pun = s === "puntiagudo";
-      const ram = pun ? tela : D.sombreroRam || CUERO;
-      const yb = hy - (pun ? 4.5 : 3.5);
-      const ala = K().ell(cx, yb, rx + (pun ? 3 : 5.5), pun ? 2.6 : 3.8);
-      const copa = K();
-      if (pun) {
-        /* Cono alto que se dobla hacia un lado en la punta. */
-        const inc = vista === "lado" ? -1 : 1, alto = Math.min(16, yb - 1);
-        copa.poly([[cx - 6, yb + 0.5], [cx + 6, yb + 0.5], [cx + 2.5, yb - alto * 0.55], [cx - 2, yb - alto * 0.55]]);
-        copa.curva(cx + 0.2 * inc, yb - alto * 0.5, cx + 1 * inc, yb - alto - 0.5, cx + (8 + (C.F.f % 2)) * inc, yb - alto + 2.5, 5.2, 1.6);
-      } else copa.ell(cx, yb - 3.5, rx - 3.5, 4).rect(Math.round(cx - rx + 3.5), Math.round(yb - 3), Math.round(2 * rx - 7), 3);
-      som(g, ala, ram, { cx: cx - 3, cy: yb - 2, rx: rx + 8, ry: 6, sesgo: 0.06, borde: 1 });
-      /* Sombra del ala sobre la cara. */
-      for (let x = 0; x < W; x++) { const y0 = Math.ceil(yb + (pun ? 2.6 : 3.8)) + 1; if (g.rampa(x, y0) === D.piel) pon(g, D.piel, 1, x, y0); }
-      for (let x = 0; x < W; x++) for (let yy = 0; yy < H; yy++) if (ala.tiene(x, yy) && !ala.tiene(x, yy + 1)) pon(g, ram, 1, x, yy);
-      som(g, copa, ram, { cx: cx - 3, cy: yb - 8, rx: rx, ry: 10, sesgo: 0.06, borde: 1, hl: true });
-      /* Cinta. */
-      const cin = pun ? ORO : (D.cintaRam || R0.tela.granate);
-      for (let x = 0; x < W; x++) for (const yy of [Math.round(yb - 1), Math.round(yb - 2)]) if (copa.tiene(x, yy)) pon(g, cin, yy === Math.round(yb - 2) ? 3 : 2, x, yy);
-      if (pun && vista !== "espalda") { const xs = Math.round(cx - 2), ys = Math.round(yb - 6); pon(g, ORO, 4, xs, ys); pon(g, ORO, 3, xs + 1, ys); pon(g, ORO, 3, xs, ys + 1); pon(g, ORO, 2, xs + 1, ys + 1); }
-      return;
-    }
-    if (s === "emplumado") {
-      const ram = D.sombreroRam || (D.ropa.manga && D.ropa.manga !== tela ? D.ropa.manga : tela);
-      const b = K().ell(cx - (vista === "lado" ? 1 : 1), top + 2.5, rx - 1, 4).rect(Math.round(cx - rx + 1), Math.round(top + 3), Math.round(2 * rx - 2), 3);
-      som(g, b, ram, { borde: 1, hl: true, sesgo: 0.05 });
-      for (let x = 0; x < W; x++) if (b.tiene(x, Math.round(top + 5))) pon(g, ram, 1, x, Math.round(top + 5));
-      const p = K();
-      if (vista === "lado") p.curva(cx - 2, top + 1, cx - 8, top - 4, cx - 13, top - 1, 3, 1.2);
-      else p.curva(cx + 4, top + 2, cx + 9, top - 3, cx + 12, top - 6 - (F.f % 2), 3, 1.2);
-      som(g, p, D.plumaRam || (tela === R0.tela.granate ? BLANCO_R : R0.tela.granate), { borde: 1, hl: true });
-      return;
-    }
-    if (s === "panuelo") {
-      const ram = D.panueloRam || R0.tela.granate;
-      const p = K().ell(cx, hy - 2, rx + 1.2, ry);
-      if (vista === "frente") p.quitarRect(0, Math.round(t.flequillo - 1), W, H);
-      else if (vista === "lado") { for (let yy = 0; yy < H; yy++) for (let x = 0; x < W; x++) if (x > cx && yy > t.flequillo - 2) p.off(x, yy); p.quitarRect(0, Math.round(hy + 2), W, H); }
-      else p.quitarRect(0, Math.round(hy + 3), W, H);
-      if (vista !== "frente") p.poly([[cx - (vista === "lado" ? rx : 2), hy + 1], [cx - (vista === "lado" ? rx - 3 : -2), hy + 1], [cx - (vista === "lado" ? rx + 2 : 0), hy + 8]]);
-      som(g, p, ram, { cx: cx - 3, cy: hy - 5, rx: rx + 3, ry: ry + 2, borde: 1, hl: true });
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (p.tiene(x, y) && x % 5 === 1 && y % 4 === 1 && g.get(x, y) !== ram[0]) pon(g, ram, 4, x, y);
-      return;
-    }
-    if (s === "corona_flores") {
-      for (let k = 0; k < 7; k++) {
-        const a = Math.PI * (0.1 + 0.8 * k / 6), x = cx - Math.cos(a) * (rx - 0.5), y = hy - 3 - Math.sin(a) * (ry - 3) * (vista === "espalda" ? -0.3 : 0.55);
-        const col = [FLOR, PAJA, BLANCO_R][k % 3];
-        som(g, K().ell(x, y, 1.6, 1.4), col, { hl: true, borde: 1 });
-        pon(g, ORO, 4, x, y);
-      }
-      for (const [x, y] of [[cx - rx + 2, hy - 1], [cx + rx - 2, hy - 1]]) som(g, K().ell(x, y, 1.4, 1.2), HOJA, { borde: 1 });
-      return;
-    }
-    if (s === "diadema" || s === "corona") {
-      const y0 = vista === "espalda" ? hy - 2 : t.flequillo - 3;
-      const c = K();
-      for (let x = 0; x < W; x++) {
-        const u = (x + 0.5 - cx) / (rx + 0.5);
-        if (Math.abs(u) > 1) continue;
-        const yy = Math.round(y0 + u * u * 2.5);
-        c.on(x, yy);
-        if (s === "corona") { c.on(x, yy - 1); if (((x - 2) % 4 + 4) % 4 === 0) { c.on(x, yy - 2); c.on(x, yy - 3); } }
-      }
-      som(g, c, ORO, { hl: true, borde: 1, sesgo: 0.1 });
-      if (vista !== "lado") { pon(g, FLOR, 3, 23, y0 - (s === "corona" ? 1 : 0)); pon(g, FLOR, 4, 24, y0 - (s === "corona" ? 1 : 0)); }
-      return;
-    }
-  }
-
-  /* ---------------- Armas y objetos ---------------- */
-  const LARGAS = ["lanza", "baston", "baston_sol"];
-  const ESPALDA = ["mandoble", "laud", "arco"];
-  /* En vista de frente el arma va en la mano de la derecha de la pantalla; de espaldas, en la de la izquierda. */
-  function armaFrente(C, espalda, fase) {
-    const { D, t, g } = C;
-    const a = D.arma;
-    if (!a || a === "ninguna" || ESPALDA.includes(a)) return;
-    const [hx0, hy0] = espalda ? C.manos.I : C.manos.D;
-    const hx = hx0 + t.aw / 2, hy = hy0 + 1.5; /* centro de la mano */
-    const s = espalda ? -1 : 1;
-    if (LARGAS.includes(a)) {
-      if (fase !== "antes") return;
-      const x = Math.round(hx - 1), top = (a === "lanza" ? 1 : 3) + C.F.oy;
-      const p = K().rect(x, top + 4, 2, PIE - 1 - top - 4);
-      som(g, p, R0.madera, { rx: 1.5, sesgo: 0.05 });
-      if (a === "lanza") {
-        const pt = K().poly([[x - 1.5, top + 6], [x + 3.5, top + 6], [x + 1, top - 1]]);
-        som(g, pt, ACERO, { hl: true, borde: 1 }); g.set(x, top + 2, BRILLO, ACERO);
-        pon(g, D.tela || R0.tela.granate, 3, x, top + 7); pon(g, D.tela || R0.tela.granate, 2, x + 1, top + 7);
-      } else if (a === "baston") {
-        som(g, K().ell(x + 1, top + 2.5, 3, 3), LUZAZUL, { hl: true, borde: 1, sesgo: 0.2 });
-        g.set(x, top + 1, BRILLO, LUZAZUL);
-        som(g, K().rect(x - 1, top + 5, 4, 2), R0.madera, { borde: 1 });
-      } else {
-        const sol = K().ell(x + 1, top + 2.5, 3.4, 3.4);
-        for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4; sol.on(x + 1 + Math.cos(ang) * 4.6, top + 2.5 + Math.sin(ang) * 4.6); }
-        som(g, sol, ORO, { hl: true, borde: 1, sesgo: 0.15 });
-      }
-      return;
-    }
-    if (fase !== "despues") return;
-    const x = Math.round(hx), y = Math.round(hy + 2);
-    if (a === "espada" || a === "estoque" || a === "cimitarra") {
-      const largo = a === "estoque" ? 13 : 11;
-      const hoja = K();
-      if (a === "cimitarra") hoja.curva(x, y + 1, x + s * 1, y + 7, x + s * 4, y + largo, 2.4, 1.2);
-      else hoja.rect(x - (a === "estoque" ? 0 : 1), y + 1, a === "estoque" ? 1 : 2, largo).on(x - (a === "estoque" ? 0 : 0), y + largo + 1);
-      som(g, hoja, ACERO, { hl: true, rx: 1, sesgo: 0.25 });
-      for (let k = 2; k < largo; k += 3) g.set(x - (a === "estoque" ? 0 : 1), y + k, ACERO[4], ACERO);
-      const gu = K().rect(x - 2, y, 5, 1);
-      som(g, gu, ORO, { hl: true, borde: 1 });
-      return;
-    }
-    if (a === "dagas") {
-      for (const [mx, my] of [C.manos.I, C.manos.D]) {
-        const dx = Math.round(mx + t.aw / 2), dy = Math.round(my + 4);
-        som(g, K().rect(dx - 1, dy, 2, 5).on(dx - 1, dy + 5), ACERO, { hl: true, sesgo: 0.3 });
-        som(g, K().rect(dx - 2, dy - 1, 4, 1), ORO, { borde: 1 });
-      }
-      return;
-    }
-    if (a === "martillo" || a === "maza" || a === "garrote" || a === "hacha" || a === "hoz") {
-      const mango = K().rect(x - 1, y - 2, 2, 11);
-      som(g, mango, R0.madera, { rx: 1.5 });
-      const cab = K();
-      if (a === "martillo") cab.rect(x - 4, y + 8, 8, 5);
-      else if (a === "maza") { cab.ell(x - 0.5, y + 10, 3.4, 3.4); }
-      else if (a === "garrote") { cab.ell(x - 0.5, y + 9, 3, 4.5); }
-      else if (a === "hacha") cab.poly([[x, y + 5], [x + s * 6, y + 3], [x + s * 6.5, y + 11], [x, y + 9]]);
-      else cab.curva(x, y + 8, x + s * 7, y + 6, x + s * 6, y + 12, 2.2, 1.2);
-      som(g, cab, a === "garrote" ? R0.madera : ACERO, { hl: true, borde: 1 });
-      if (a === "maza") for (const [ox, oy] of [[-4, 0], [3, 0], [0, -4], [0, 4]]) pon(g, ACERO, 3, x - 0.5 + ox, y + 10 + oy);
-      if (a !== "garrote") g.set(x + (s < 0 ? 1 : -2), y + 9, BRILLO, ACERO);
-      return;
-    }
-    if (a === "ballesta") {
-      som(g, K().rect(x - 1, y - 1, 3, 9), R0.madera, { borde: 1 });
-      som(g, K().curva(x - 5, y + 4, x + 1, y + 1, x + 6, y + 4, 2, 2), R0.madera, { borde: 1 });
-      for (let i = -4; i <= 5; i++) pon(g, HUESO, 3, x + i, y + 5);
-      return;
-    }
-    if (a === "varita") {
-      som(g, K().rect(x, y, 1, 7), R0.madera, { plano: 2 });
-      pon(g, LUZAZUL, 4, x, y + 7); pon(g, LUZAZUL, 3, x + 1, y + 7); pon(g, LUZAZUL, 3, x - 1, y + 7); pon(g, LUZAZUL, 3, x, y + 8);
-      return;
-    }
-    if (a === "libro") {
-      const l = K().rect(x - 3, y - 1, 6, 7);
-      som(g, l, R0.tela.granate, { borde: 1, hl: true });
-      for (let k = y; k < y + 5; k++) pon(g, HUESO, 4, x + 2 + (espalda ? -5 : 0), k);
-      pon(g, ORO, 4, x - 1, y + 2);
-      return;
-    }
-    if (a === "orbe") {
-      const ox = x + s * 4, oy = y - 1 + (C.F.f % 2);
-      som(g, K().ell(ox, oy, 3, 3), MAGIA, { hl: true, sesgo: 0.2, borde: 1 });
-      g.set(ox - 1, oy - 1, BRILLO, MAGIA);
-      return;
-    }
-    if (a === "flauta") {
-      som(g, K().rect(x - 1, y, 2, 7), R0.madera, { hl: true });
-      pon(g, R0.madera, 0, x - 1, y + 2); pon(g, R0.madera, 0, x - 1, y + 4);
-    }
-  }
-  /* Arco, laúd, mandoble y aljaba: a la espalda (de frente asoman tras el hombro). */
-  function objetosEspalda(C, espalda) {
-    const { D, t, g } = C;
-    const a = D.arma;
-    const aljaba = a === "arco" || a === "ballesta" || D.clase === "explorador";
-    if (espalda) {
-      if (aljaba) {
-        const q = K().poly([[t.L + 1, t.top - 1], [t.L + 5, t.top - 3], [t.R - 2, t.cint + 1], [t.R - 6, t.cint + 3]]);
-        som(g, q, CUERO, { borde: 1, sesgo: 0.05 });
-        for (const [x, y] of [[t.L + 2, t.top - 4], [t.L + 4, t.top - 5], [t.L + 5, t.top - 4]]) { pon(g, BLANCO_R, 4, x, y); pon(g, R0.tela.granate, 3, x, y - 1); }
-      }
-      if (a === "arco") som(g, K().curva(t.R + 2, t.top - 4, t.cx - 4, t.cx, t.L - 2, t.cint + 4, 2, 2), R0.madera, { borde: 1, hl: true });
-      if (a === "mandoble") {
-        const h = K().linea(t.R + 1, t.top - 6, t.L - 1, t.cint + 6, 3);
-        som(g, h, ACERO, { hl: true, borde: 1, sesgo: 0.15 });
-        som(g, K().linea(t.R - 2, t.top - 6, t.R + 4, t.top - 2, 2), ORO, { borde: 1 });
-      }
-      if (a === "laud") {
-        som(g, K().ell(t.L + 4, t.cint + 1, 5, 6), R0.madera, { borde: 1, hl: true, sesgo: 0.1 });
-        som(g, K().linea(t.L + 6, t.cint - 4, t.R + 1, t.top - 6, 2), CUERO, { borde: 1 });
-        pon(g, NEGRO_R, 0, t.L + 4, t.cint + 1);
-      }
-      return;
-    }
-    /* De frente: lo que asoma por detrás de los hombros. */
-    if (aljaba) { for (const [x, y] of [[t.L - 1, t.top - 3], [t.L + 1, t.top - 4], [t.L + 2, t.top - 3]]) { som(g, K().rect(x, y, 1, 4), CUERO, { plano: 2 }); pon(g, BLANCO_R, 4, x, y - 1); pon(g, R0.tela.granate, 3, x, y - 2); } }
-    if (a === "arco") { som(g, K().curva(t.R + 5, t.top - 5, t.R + 9, t.cint - 2, t.R + 5, PIE - 6, 2, 2), R0.madera, { hl: true }); for (let y = t.top - 4; y <= PIE - 7; y++) pon(g, HUESO, 4, t.R + 5, y); }
-    if (a === "mandoble") { som(g, K().linea(t.L - 1, t.top - 7, t.L + 3, t.top + 1, 2), CUERO, {}); som(g, K().linea(t.L - 3, t.top - 3, t.L + 2, t.top - 6, 2), ORO, {}); }
-    if (a === "laud") { som(g, K().linea(t.R + 2, t.top - 7, t.R - 2, t.top + 2, 2), CUERO, {}); som(g, K().rect(t.R + 1, t.top - 9, 3, 3), R0.madera, {}); }
-  }
-  /* Objetos de los vecinos (jarra, cesta, bolsa...) en la mano libre. */
-  function objetoFrente(C, espalda) {
-    const { D, t, g } = C;
-    const o = D.objeto;
-    const [mx, my] = espalda ? C.manos.D : C.manos.I;
-    const x = Math.round(mx + t.aw / 2), y = Math.round(my + 2);
-    if (o === "jarra") {
-      som(g, K().rect(x - 3, y - 1, 6, 6), R0.madera, { borde: 1, hl: true });
-      for (let i = x - 3; i < x + 3; i++) { pon(g, ACERO, 3, i, y); pon(g, ACERO, 2, i, y + 3); }
-      som(g, K().ell(x, y - 1.5, 3, 1.4), BLANCO_R, { min: 3, borde: 1 });
-    } else if (o === "bolsa") {
-      som(g, K().ell(x, y + 3, 3.2, 3.6), CUERO, { borde: 1, hl: true });
-      pon(g, ORO, 4, x - 1, y + 2); pon(g, ORO, 3, x, y);
-    } else if (o === "cesta") {
-      som(g, K().rect(x - 4, y + 1, 8, 5).off(x - 4, y + 5).off(x + 3, y + 5), PAJA, { borde: 1 });
-      som(g, K().curva(x - 4, y + 1, x, y - 5, x + 3, y + 1, 1, 1), PAJA, { plano: 1 });
-      for (const [a, b, c] of [[-2, 0, FLOR], [1, 0, HOJA], [0, 1, R0.sangre]]) pon(g, c, 3, x + a, y + b);
-      for (let i = x - 3; i < x + 3; i += 2) pon(g, PAJA, 1, i, y + 3);
-    } else if (o === "baston_viejo") {
-      som(g, K().rect(x - 1, y - 2, 2, PIE - y + 1).rect(x - 1, y - 3, 4, 2), R0.madera, { rx: 1.5 });
-    } else if (o === "farol") {
-      som(g, K().rect(x - 2, y + 2, 5, 6), CUERO, { borde: 1 });
-      som(g, K().rect(x - 1, y + 3, 3, 4), R0.fuego, { min: 3, hl: true });
-    } else if (o === "escoba") {
-      som(g, K().rect(x - 1, y - 12, 2, 18), R0.madera, { rx: 1.5 });
-      som(g, K().poly([[x - 2, y + 5], [x + 2, y + 5], [x + 4, PIE], [x - 4, PIE]]), PAJA, { borde: 1 });
-    } else if (o === "pergamino") {
-      som(g, K().rect(x - 2, y, 5, 7), HUESO, { borde: 1, hl: true });
-      for (let k = y + 2; k < y + 6; k += 2) { pon(g, NEGRO_R, 2, x - 1, k); pon(g, NEGRO_R, 2, x, k); }
-    } else if (o === "flor") {
-      pon(g, HOJA, 2, x, y + 2); pon(g, HOJA, 2, x, y + 1);
-      som(g, K().ell(x, y - 1, 1.6, 1.6), FLOR, { hl: true, borde: 1 });
-    } else if (o === "pico") {
-      som(g, K().rect(x - 1, y - 6, 2, 13), R0.madera, { rx: 1.5 });
-      som(g, K().curva(x - 6, y - 4, x, y - 9, x + 6, y - 4, 2, 2), ACERO, { hl: true, borde: 1 });
-    }
-  }
-
-  /* ---------------- Vista de lado (mirando a la derecha) ---------------- */
-  function lado(C) {
-    const { D, t, F, g } = C;
-    const ro = D.ropa, cx = t.cx;
-    const m = Math.max(4.5, (t.R - t.L + 1) / 2 - 1.5); /* medio ancho del tronco de perfil */
-    const tL = Math.round(cx - m), tR = Math.round(cx + m) - 1;
-    C.tL = tL; C.tR = tR;
-    const zancada = F.paso * 3; /* pierna cercana adelante (+) o atrás (−) */
-    const balanceo = -F.paso * 2;
-    const manoY = t.cint - 2 + F.brazo;
-    /* 1) Detrás: capa, cola, pelo largo, brazo lejano, pierna lejana. */
-    if (D.capa) capaLado(C);
-    if (D.rz.cola) { const c = K().curva(tL + 1, t.cad - 1, tL - 6, t.cad + 2, tL - 5 - (F.f % 2), t.cad - 6, 2.4, 1.4); som(g, c, D.piel, { borde: 1 }); som(g, K().poly([[tL - 7, t.cad - 5], [tL - 3, t.cad - 5], [tL - 5, t.cad - 9]]), D.piel, { borde: 1 }); }
-    objetosLado(C, "detras");
-    if (!tapaPelo(D) && (D.peinado === "largo" || D.peinado === "melena")) {
-      const fin = D.peinado === "melena" ? t.top + 6 : t.top + 10;
-      som(g, K().rect(Math.round(cx - t.rx), t.hy, Math.round(t.rx) - 1, fin - t.hy), desplazar(D.pelo, -1), { max: 2 });
-    }
-    brazoLado(C, cx - 1 - balanceo, manoY, true);
-    /* 2) Piernas. */
-    if (ro.tunica || ro.falda) {
-      const pieA = Math.round(cx + 1 + zancada / 2), pieB = Math.round(cx - 3 - zancada / 2);
-      for (const [x, lej] of [[pieB, true], [pieA, false]]) {
-        const b = K().rect(x - 1, PIE - 3, 6, 4).off(x - 1, PIE - 3);
-        som(g, b, lej ? desplazar(ro.bota || CUERO, -1) : ro.bota || CUERO, { borde: 1 });
-      }
-    } else {
-      piernaLado(C, Math.round(cx - t.pw / 2 - zancada), true);
-      piernaLado(C, Math.round(cx - t.pw / 2 + zancada), false);
-    }
-    /* 3) Tronco. */
-    if (ro.tunica || ro.falda) {
-      const bajo = ro.falda ? 56 : 57, v = F.paso ? 1 : 0;
-      const tu = K().poly([[tL, t.top + 1], [tR + 1, t.top + 1], [tR + 3 + v, bajo + 1], [tL - 3 - v, bajo + 1]]).rect(tL + 1, t.top, tR - tL - 1, 2);
-      som(g, tu, ro.torso, { cx: cx - 2, cy: t.top + 8, rx: m + 4, ry: 18, sesgo: 0.08 });
-      for (let y = t.cint + 3; y <= bajo; y++) { const xp = Math.round(cx - 1 + (y - t.cint) * 0.1); if (tu.tiene(xp, y)) pon(g, ro.torso, 1, xp, y); }
-      for (let x = 0; x < W; x++) if (tu.tiene(x, bajo)) pon(g, ro.torso, 1, x, bajo);
-      if (ro.ribete) for (let x = 0; x < W; x++) if (tu.tiene(x, bajo - 1)) pon(g, ro.ribete, 3, x, bajo - 1);
-      if (ro.delantal) som(g, K().rect(tR - 2, t.top + 4, 4, bajo - t.top - 6), ro.delantal, { borde: 1 });
-    } else {
-      const tor = K().rect(tL, t.top, tR - tL + 1, t.cad - t.top + 1).off(tL, t.top).off(tR, t.top).on(tR + 1, t.top + 3).on(tR + 1, t.top + 4);
-      som(g, tor, ro.armadura === "piel" ? D.piel : ro.torso, { hl: ro.armadura === "placa" || ro.armadura === "piel", sesgo: 0.04 });
-      if (ro.armadura === "placa") { g.set(tR - 2, t.top + 2, BRILLO, ACERO).set(tR - 1, t.top + 3, ACERO[4], ACERO); for (let x = tL; x <= tR; x++) pon(g, ACERO, 1, x, t.top + 7); }
-      if (ro.armadura === "malla") for (let y = t.top; y <= t.cad; y++) for (let x = tL; x <= tR + 1; x++) if (tor.tiene(x, y) && (x + y) % 2 === 0) { const i = ACERO.indexOf(g.get(x, y)); if (i > 0) pon(g, ACERO, i - 1, x, y); }
-      if (ro.tabardo) som(g, K().rect(tR - 2, t.top + 2, 3, t.cad - t.top + 3), ro.tabardo, { borde: 1 });
-      if (ro.taparrabos) som(g, K().rect(tR - 3, t.cint + 2, 4, 7), ro.taparrabos, { borde: 1 });
-      if (ro.delantal) som(g, K().rect(tR - 1, t.top + 4, 3, t.cad - t.top + 2), ro.delantal, { borde: 1 });
-      if (ro.bandolera) for (let y = t.top; y < t.cint; y++) pon(g, CUERO, 2, Math.round(tL + (y - t.top) * 0.6), y);
-    }
-    if (ro.cinturon) { for (let x = tL - (ro.tunica ? 1 : 0); x <= tR + 1; x++) if (g.get(x, t.cint)) { pon(g, ro.cinturon, 3, x, t.cint); pon(g, ro.cinturon, 1, x, t.cint + 1); } pon(g, ORO, 4, tR, t.cint); }
-    if (ro.bufanda) som(g, K().rect(tL, t.top - 1, tR - tL + 2, 3).rect(tL - 2, t.top, 3, 5), ro.bufanda, { borde: 1 });
-    /* 4) Cabeza (encima del tronco) y brazo cercano. */
-    cabezaLado(C);
-    objetosLado(C, "delante");
-    brazoLado(C, cx - 1 + balanceo, manoY + (F.paso ? 0 : 0), false);
-    if (D.peinado === "trenzas" && !tapaPelo(D)) trenza(C, "lado");
-  }
-  function piernaLado(C, x, lejana) {
-    const { D, t, g } = C, ro = D.ropa, pw = t.pw;
-    const sube = lejana ? (C.F.paso < 0 ? 2 : 0) : (C.F.paso > 0 ? 0 : C.F.paso < 0 ? 0 : 0);
-    const pie = PIE - (lejana && C.F.paso ? 1 : 0) - sube * 0;
-    const osc = r => (lejana ? desplazar(r, -1) : r);
-    const p = K().rect(x, t.cad - 1, pw, pie - 3 - (t.cad - 1));
-    som(g, p, osc(ro.pierna || D.piel), { rx: pw / 2 + 0.5, borde: lejana ? undefined : 1 });
-    if (D.rz.pezunas) { som(g, K().rect(x, pie - 2, pw, 3), CUERNO, { borde: 1 }); return; }
-    if (D.rz.descalzo) { som(g, K().rect(x, pie - 2, pw + 3, 3).off(x + pw + 2, pie - 2), osc(D.piel), { borde: 1 }); return; }
-    const b = K().rect(x, pie - 4, pw + 1, 5).rect(x + pw + 1, pie - 2, 2, 3).off(x + pw + 2, pie - 2);
-    som(g, b, osc(ro.bota), { borde: 1 });
-    for (let i = x; i <= x + pw + 2; i++) if (b.tiene(i, pie)) pon(g, ro.bota, 0, i, pie);
-  }
-  function brazoLado(C, x0, my, lejano) {
-    const { D, t, g } = C, ro = D.ropa, aw = t.aw;
-    const ram = ro.manga || D.piel;
-    const osc = r => (lejano ? desplazar(r, -1) : r);
-    const xh = Math.round(x0), x = Math.round(t.cx - aw / 2);
-    const b = K().linea(x + aw / 2 - 0.5, t.top + 2, xh + aw / 2 - 0.5, my, aw);
-    if (ro.mangaAncha) b.rect(xh - 1, my - 4, aw + 2, 4);
-    som(g, b, osc(ram), { borde: lejano ? undefined : 1, rx: aw / 2 + 1, sesgo: 0.05 });
-    som(g, K().rect(xh, my, aw, 3).on(xh + 1, my + 3), osc(ro.guante || D.piel), { borde: 1, sesgo: 0.1 });
-    if (!lejano) {
-      if (ro.armadura === "placa" || ro.armadura === "piel" || ro.abullonada) {
-        const ramH = ro.armadura === "placa" ? ACERO : ro.armadura === "piel" ? LOBO : ro.manga;
-        const h = K().ell(t.cx - 0.5, t.top + 2.5, aw / 2 + 2, 3.4);
-        som(g, h, ramH, { hl: true, borde: 1 });
-        if (ro.armadura === "placa") g.set(Math.round(t.cx - 2), t.top + 1, BRILLO, ACERO).set(Math.round(t.cx - 1), t.top + 1, BRILLO, ACERO);
-      }
-      armaLado(C, xh + aw / 2, my + 1.5);
-    }
-  }
-  function armaLado(C, hx, hy) {
-    const { D, g } = C;
-    const a = D.arma, x = Math.round(hx), y = Math.round(hy);
-    if (!a || a === "ninguna" || ESPALDA.includes(a)) { if (D.objeto) objetoLado(C, x, y); return; }
-    if (LARGAS.includes(a)) {
-      const top = (a === "lanza" ? 1 : 3) + C.F.oy, px = x + 1;
-      som(g, K().rect(px, top + 4, 2, PIE - 1 - top - 4), R0.madera, { rx: 1.5 });
-      if (a === "lanza") { som(g, K().poly([[px - 1.5, top + 6], [px + 3.5, top + 6], [px + 1, top - 1]]), ACERO, { hl: true, borde: 1 }); g.set(px, top + 2, BRILLO, ACERO); }
-      else if (a === "baston") { som(g, K().ell(px + 1, top + 2.5, 3, 3), LUZAZUL, { hl: true, borde: 1, sesgo: 0.2 }); g.set(px, top + 1, BRILLO, LUZAZUL); }
-      else { const sol = K().ell(px + 1, top + 2.5, 3.4, 3.4); for (let k = 0; k < 8; k++) sol.on(px + 1 + Math.cos(k * Math.PI / 4) * 4.6, top + 2.5 + Math.sin(k * Math.PI / 4) * 4.6); som(g, sol, ORO, { hl: true, borde: 1, sesgo: 0.15 }); }
-      som(g, K().rect(x - 1, y - 1, 4, 3), D.ropa.guante || D.piel, { borde: 1, sesgo: 0.1 });
-      return;
-    }
-    /* Arma corta apuntando adelante y abajo. */
-    if (a === "espada" || a === "estoque" || a === "cimitarra" || a === "dagas") {
-      const largo = a === "estoque" ? 13 : a === "dagas" ? 6 : 11;
-      const h = K();
-      if (a === "cimitarra") h.curva(x + 1, y + 1, x + 6, y + 3, x + 10, y + 8, 2.2, 1.2);
-      else h.linea(x + 1, y + 1, x + 1 + largo * 0.7, y + 1 + largo * 0.7, a === "estoque" ? 1 : 2);
-      som(g, h, ACERO, { hl: true, sesgo: 0.25 });
-      som(g, K().linea(x - 1, y + 2, x + 2, y - 1, 1), ORO, { borde: 1 });
-      return;
-    }
-    if (a === "martillo" || a === "maza" || a === "garrote" || a === "hacha" || a === "hoz") {
-      som(g, K().linea(x, y - 1, x + 6, y + 8, 2), R0.madera, {});
-      const cab = K();
-      if (a === "martillo") cab.poly([[x + 3, y + 8], [x + 8, y + 5], [x + 11, y + 9], [x + 6, y + 12]]);
-      else if (a === "maza") cab.ell(x + 7, y + 9, 3.2, 3.2);
-      else if (a === "garrote") cab.ell(x + 7, y + 9, 3.2, 4);
-      else if (a === "hacha") cab.poly([[x + 4, y + 6], [x + 10, y + 3], [x + 11, y + 10], [x + 6, y + 9]]);
-      else cab.curva(x + 6, y + 8, x + 12, y + 7, x + 11, y + 2, 2.2, 1.2);
-      som(g, cab, a === "garrote" ? R0.madera : ACERO, { hl: true, borde: 1 });
-      if (a !== "garrote") g.set(x + 7, y + 7, BRILLO, ACERO);
-      return;
-    }
-    if (a === "ballesta") { som(g, K().rect(x - 1, y, 10, 3), R0.madera, { borde: 1 }); som(g, K().rect(x + 7, y - 4, 2, 11), R0.madera, { borde: 1 }); return; }
-    if (a === "varita") { som(g, K().linea(x + 1, y + 1, x + 6, y + 4, 1), R0.madera, { plano: 2 }); pon(g, LUZAZUL, 4, x + 7, y + 5); pon(g, LUZAZUL, 3, x + 7, y + 4); pon(g, LUZAZUL, 3, x + 8, y + 5); return; }
-    if (a === "libro") { som(g, K().rect(x - 1, y - 2, 6, 7), R0.tela.granate, { borde: 1, hl: true }); for (let k = y - 1; k < y + 4; k++) pon(g, HUESO, 4, x + 4, k); return; }
-    if (a === "orbe") { const oy = y - 2 + (C.F.f % 2); som(g, K().ell(x + 5, oy, 3, 3), MAGIA, { hl: true, sesgo: 0.2, borde: 1 }); g.set(x + 4, oy - 1, BRILLO, MAGIA); return; }
-    if (a === "flauta") { som(g, K().linea(x, y, x + 6, y + 3, 2), R0.madera, { hl: true }); }
-  }
-  function objetoLado(C, x, y) {
-    const { D, g } = C;
-    const o = D.objeto;
-    if (o === "jarra") { som(g, K().rect(x, y - 1, 6, 6), R0.madera, { borde: 1, hl: true }); som(g, K().ell(x + 3, y - 1.5, 3, 1.3), BLANCO_R, { min: 3, borde: 1 }); }
-    else if (o === "bolsa") { som(g, K().ell(x + 2, y + 3, 3.2, 3.6), CUERO, { borde: 1, hl: true }); pon(g, ORO, 4, x + 1, y + 2); }
-    else if (o === "cesta") { som(g, K().rect(x - 1, y + 1, 8, 5), PAJA, { borde: 1 }); pon(g, FLOR, 3, x + 1, y); pon(g, HOJA, 3, x + 4, y); }
-    else if (o === "baston_viejo") som(g, K().rect(x + 1, y - 2, 2, PIE - y + 1).rect(x + 1, y - 3, 4, 2), R0.madera, { rx: 1.5 });
-    else if (o === "farol") { som(g, K().rect(x, y + 2, 5, 6), CUERO, { borde: 1 }); som(g, K().rect(x + 1, y + 3, 3, 4), R0.fuego, { min: 3, hl: true }); }
-    else if (o === "escoba") { som(g, K().rect(x + 1, y - 12, 2, 18), R0.madera, { rx: 1.5 }); som(g, K().poly([[x, y + 5], [x + 4, y + 5], [x + 6, PIE], [x - 2, PIE]]), PAJA, { borde: 1 }); }
-    else if (o === "pergamino") som(g, K().rect(x, y, 5, 7), HUESO, { borde: 1, hl: true });
-    else if (o === "flor") { pon(g, HOJA, 2, x + 2, y + 1); som(g, K().ell(x + 2, y - 1, 1.6, 1.6), FLOR, { hl: true, borde: 1 }); }
-    else if (o === "pico") { som(g, K().rect(x + 1, y - 6, 2, 13), R0.madera, { rx: 1.5 }); som(g, K().curva(x - 4, y - 4, x + 2, y - 9, x + 8, y - 4, 2, 2), ACERO, { hl: true, borde: 1 }); }
-  }
-  function capaLado(C) {
-    const { D, t, F, g } = C;
-    const v = F.paso ? 2 : 0;
-    const c = K().poly([[C.tL + 1, t.top], [C.tR - 1, t.top], [C.tL + 2, 55], [C.tL - 6 - v, 54]]);
-    som(g, c, D.capa, { cx: C.tL, cy: t.top + 8, rx: 8, ry: 20, sesgo: 0.05 });
-    for (let y = t.top + 6; y < 54; y += 1) { const x = Math.round(C.tL - 1 - (y - t.top) * (3 + v) / 26); if (c.tiene(x, y)) pon(g, D.capa, 1, x, y); }
-  }
-  function objetosLado(C, capa) {
-    const { D, t, g } = C;
-    const a = D.arma, aljaba = a === "arco" || a === "ballesta" || D.clase === "explorador";
-    if (capa === "detras") {
-      if (aljaba) { som(g, K().poly([[C.tL - 3, t.top - 2], [C.tL + 1, t.top - 3], [C.tL + 2, t.cint + 1], [C.tL - 2, t.cint + 2]]), CUERO, { borde: 1 }); for (const x of [C.tL - 2, C.tL, C.tL + 1]) { pon(g, BLANCO_R, 4, x, t.top - 4); pon(g, R0.tela.granate, 3, x, t.top - 5); } }
-      if (a === "mandoble") som(g, K().linea(C.tL + 3, t.top - 7, C.tL - 3, t.cint + 6, 3), ACERO, { hl: true, borde: 1 });
-      if (a === "laud") { som(g, K().ell(C.tL - 1, t.cint, 4, 5.5), R0.madera, { borde: 1, hl: true }); som(g, K().linea(C.tL, t.cint - 4, C.tL + 4, t.top - 7, 2), CUERO, { borde: 1 }); }
-    } else if (a === "arco") {
-      som(g, K().curva(C.tL - 1, t.top - 2, C.tR + 2, t.cint - 4, C.tR + 3, t.cad + 4, 2, 2), R0.madera, { borde: 1, hl: true });
-    }
-  }
-  function cabezaLado(C) {
-    const { D, t, g } = C;
-    const cx = t.cx + 0.5, hy = t.hy, ey = t.ey, p = D.piel;
-    const cab = K().ell(cx, hy, t.rx - 0.5, t.ry);
-    som(g, cab, p, { cx: cx - 1, cy: hy - 3, rx: t.rx + 4, ry: t.ry + 4, sesgo: 0.3, borde: 1 });
-    if (D.rz.escamas) escamas(C, cab);
-    const fx = Math.round(cx + t.rx - 0.5); /* columna del perfil */
-    if (D.rz.hocico) {
-      som(g, K().ell(fx + 1, ey + 4, 4.5, 3), p, { sesgo: 0.18, borde: 1, hl: true });
-      g.set(fx + 4, ey + 3, p[0]);
-      for (let x = fx - 2; x <= fx + 4; x++) pon(g, p, 1, x, ey + 6);
-      ojo(g, ORO, fx - 5, ey, null); g.set(fx - 4, ey + 1, OJOS);
-    } else {
-      /* Nariz y barbilla asoman por el perfil. */
-      g.set(fx + 1, ey + 2, p[3], p).set(fx + 1, ey + 3, p[2], p);
-      const sombraCapucha = D.sombrero === "capucha" && (D.clase === "brujo" || D.encapuchado);
-      if (sombraCapucha) for (let y = Math.floor(hy - t.ry); y <= ey + 3; y++) for (let x = 0; x < W; x++) if (g.rampa(x, y) === p) pon(g, p, y < ey + 2 ? 0 : 1, x, y);
-      if (D.brilloOjos) ojo(g, D.ojos, fx - 4, ey, D.brilloOjos);
-      else {
-        g.set(fx - 4, ey, OJOS).set(fx - 3, ey, OJOS).set(fx - 4, ey + 1, BLANCO).set(fx - 3, ey + 1, D.ojos[1], D.ojos).set(fx - 4, ey + 2, D.ojos[3], D.ojos).set(fx - 3, ey + 2, D.ojos[2], D.ojos);
-        g.set(fx - 6, ey + 3, rubor(p), p).set(fx - 5, ey + 3, rubor(p), p);
-        pon(g, p, 1, fx, ey + 5);
-        if (D.rz.colmillos) g.set(fx - 1, ey + 4, HUESO[4], HUESO);
-        if (D.rz.narizota) { pon(g, p, 3, fx + 1, ey + 1); pon(g, p, 3, fx + 2, ey + 2); pon(g, p, 2, fx + 2, ey + 3); }
-        if (D.peinado === "calvo" || D.peinado === "rapado" || D.sombrero === "yelmo") { g.set(fx - 5, ey - 2, D.pelo[1]).set(fx - 4, ey - 2, D.pelo[1]).set(fx - 3, ey - 2, D.pelo[1]); }
-      }
-      if (D.barba !== "ninguna") {
-        const b = K();
-        if (D.barba === "bigote") b.rect(fx - 3, ey + 4, 4, 1);
-        else if (D.barba === "perilla") b.rect(fx - 2, ey + 5, 3, 3);
-        else { b.ell(cx + 2, ey + 4.5, t.rx - 2.5, 4.5); b.quitarRect(0, 0, W, ey + 3); b.quitarRect(0, 0, Math.round(cx - 3), H); if (D.barba === "larga") b.poly([[cx - 2, ey + 5], [fx + 1, ey + 5], [fx - 2, t.top + 12], [cx, t.top + 10]]); }
-        som(g, b, D.pelo, { borde: 1, sesgo: 0.05 });
-      }
-      if (D.accesorio === "parche") { for (let x = fx - 5; x <= fx - 2; x++) for (let y = ey - 1; y <= ey + 2; y++) pon(g, NEGRO_R, 2, x, y); for (let k = 0; k < 9; k++) pon(g, NEGRO_R, 1, fx - 6 - k, ey - 1 - Math.round(k * 0.3)); }
-      if (D.accesorio === "gafas") { for (const [a, b] of [[-5, -1], [-4, -1], [-3, -1], [-2, -1], [-6, 0], [-6, 1], [-6, 2], [-1, 0], [-1, 1], [-1, 2], [-5, 3], [-4, 3], [-3, 3], [-2, 3]]) pon(g, ORO, 3, fx + a, ey + b); for (let k = 0; k < 8; k++) pon(g, CUERO, 2, fx - 7 - k, ey); }
-      if (D.accesorio === "pecas") for (const [a, b] of [[-6, 4], [-4, 4], [-5, 5]]) pon(g, p, 1, fx + a, ey + b);
-      if (D.accesorio === "pintura") for (let y = ey + 3; y <= ey + 5; y++) { pon(g, R0.sangre, 3, fx - 4, y); pon(g, R0.sangre, 3, fx - 3, y); }
-      if (D.accesorio === "cicatriz") for (let k = 0; k < 5; k++) pon(g, p, 0, fx - 3 + Math.round(k * 0.4), ey - 2 + k);
-    }
-    if (!tapaPelo(D) && D.peinado !== "calvo") { peloCabeza(C, "lado"); if (D.peinado === "coleta") coleta(C, "lado"); }
-    else if (D.peinado === "calvo" && !tapaPelo(D)) { pon(g, p, 4, cx - 4, hy - 6); pon(g, p, 4, cx - 3, hy - 6); }
-    /* Oreja (si no la tapa el pelo). */
-    if (!D.rz.orejas && (D.peinado === "calvo" || D.peinado === "rapado" || D.peinado === "cresta") && !tapaPelo(D)) som(g, K().ell(cx - 1.5, ey + 1.5, 1.6, 2.4), p, { borde: 1, sesgo: 0.05 });
-    orejas(C, "lado");
-    sombrero(C, "lado");
-    cuernos(C, "lado");
-  }
-
-  /* Translúcido azulado para los fantasmas (se desvanece hacia los pies). */
-  function espectral(g) {
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const c = g.get(x, y);
-      if (!c) continue;
-      const r = g.rampa(x, y);
-      let i = r ? r.indexOf(c) : -1;
-      if (i < 0) { const [a, b, d] = hex(c[0] === "#" ? c : "#808080"); i = lim(Math.round(((a + b + d) / 3) / 64), 0, 4); }
-      if (y > 50 && (y - 50) / 10 > ((x * 7 + y * 3) % 10) / 10) { g.quitar(x, y); continue; }
-      const [a, b, d] = hex(ESPECTRO[i]);
-      g.set(x, y, `rgba(${a},${b},${d},${y > 46 ? 0.6 : 0.82})`, ESPECTRO);
-    }
-  }
 
   /* ================= Héroes ================= */
   const cacheD = new Map();
@@ -1309,7 +1149,7 @@
     herrera: s => ({ cuerpo: "fornido", peinado: elegir(["coleta", "recogido"], s, 1), pelo: elegir(["negro", "cobrizo", "rojo"], s, 8), piel: elegir(["morena", "clara", "canela"], s, 7), boca: FLOR, sombrero: "panuelo", panueloRam: TT("granate"), ropa: { torso: TT("gris"), manga: null, pierna: TT("marron"), bota: CUERO, guante: CUERO, cinturon: CUERO, delantal: CUERO }, arma: "martillo" }),
     anciana: s => ({ cuerpo: "bajo", peinado: "recogido", pelo: "canoso", arrugas: true, sombrero: elegir(["ninguno", "panuelo"], s, 9), panueloRam: TT("violeta"), ropa: { torso: TT(elegir(["violeta", "marron", "azul"], s, 2)), manga: TT(elegir(["violeta", "marron", "azul"], s, 2)), bota: CUERO, falda: true, bufanda: TT("ocre") }, objeto: "baston_viejo" }),
     anciano: s => ({ cuerpo: "bajo", peinado: "calvo", pelo: "canoso", barba: "larga", arrugas: true, sombrero: "ninguno", ropa: { torso: TT(elegir(["marron", "azul", "gris"], s, 2)), manga: TT(elegir(["marron", "azul", "gris"], s, 2)), pierna: null, bota: CUERO, tunica: true, cinturon: CUERO }, objeto: "baston_viejo" }),
-    caballero: s => ({ cuerpo: "fornido", peinado: "corto", sombrero: elegir(["yelmo", "cuernos"], s, 9), tela: TT(elegir(["azul", "granate", "celeste"], s, 2)), ropa: { torso: ACERO, manga: ACERO, pierna: ACERO, bota: ACERO, guante: ACERO, armadura: "placa", tabardo: TT(elegir(["azul", "granate", "celeste"], s, 2)), cinturon: CUERO }, capa: TT(elegir(["azul", "granate", "celeste"], s, 2)), arma: "espada" }),
+    caballero: s => ({ escudo: true, penacho: true, cuerpo: "fornido", peinado: "corto", sombrero: elegir(["yelmo", "cuernos"], s, 9), tela: TT(elegir(["azul", "granate", "celeste"], s, 2)), ropa: { torso: ACERO, manga: ACERO, pierna: ACERO, bota: ACERO, guante: ACERO, armadura: "placa", tabardo: TT(elegir(["azul", "granate", "celeste"], s, 2)), cinturon: CUERO }, capa: TT(elegir(["azul", "granate", "celeste"], s, 2)), arma: "espada" }),
     bruja: s => ({ peinado: elegir(["largo", "melena"], s, 1), pelo: elegir(["negro", "violeta", "rojo", "verde"], s, 8), piel: elegir(["palida", "verde", "clara"], s, 7), boca: R0.tela.violeta, ojos: "verde", sombrero: "puntiagudo", tela: TT(elegir(["purpura", "negro", "violeta"], s, 2)), ropa: { torso: TT(elegir(["purpura", "negro", "violeta"], s, 2)), manga: TT(elegir(["purpura", "negro", "violeta"], s, 2)), pierna: null, bota: NEGRO_R, tunica: true, ribete: ORO, mangaAncha: true }, objeto: "escoba" }),
     explorador: s => ({ peinado: elegir(["corto", "coleta", "puntas"], s, 1), barba: elegir(["ninguna", "corta"], s, 3), sombrero: "capucha", capuchaRam: TT(elegir(["bosque", "oliva", "marron"], s, 2)), tela: TT(elegir(["bosque", "oliva", "marron"], s, 2)), ropa: { torso: TT(elegir(["bosque", "oliva"], s, 4)), manga: TT(elegir(["bosque", "oliva"], s, 4)), pierna: CUERO, bota: CUERO, cinturon: CUERO, bandolera: true }, capa: TT(elegir(["bosque", "oliva", "marron"], s, 2)), arma: "arco", clase: "explorador" }),
     fantasma: s => Object.assign(TIPOS.encapuchado(s), { espectral: true, brilloOjos: LUZAZUL }),
@@ -1378,20 +1218,20 @@
     return "pnj";
   }
 
-  /* Sombra elíptica suave (dos tonos de transparencia), a doble densidad. */
+  /* Sombra elíptica plana (un solo tono translúcido, esquinas recortadas), a la escala del sprite. */
   const cacheS = new Map();
   function sombra(ancho = 14) {
-    const w = Math.max(4, Math.round(ancho * 2)), h = Math.max(4, Math.round(ancho * 0.6)) & ~1;
+    const w = Math.max(4, Math.round(ancho)), h = Math.max(3, Math.round(ancho * 0.32));
     const k = w + "x" + h;
     if (cacheS.has(k)) return cacheS.get(k);
     const cv = document.createElement("canvas");
     cv.width = w; cv.height = h;
     const c = cv.getContext("2d");
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const dx = (x + 0.5 - w / 2) / (w / 2), dy = (y + 0.5 - h / 2) / (h / 2), d = dx * dx + dy * dy;
-      if (d > 1) continue;
-      c.fillStyle = d < 0.45 ? "rgba(8,4,12,0.42)" : "rgba(8,4,12,0.24)";
-      c.fillRect(x, y, 1, 1);
+    c.fillStyle = "rgba(10,4,14,0.38)";
+    for (let y = 0; y < h; y++) {
+      const dy = (y + 0.5 - h / 2) / (h / 2), half = (w / 2) * Math.sqrt(Math.max(0, 1 - dy * dy));
+      const x0 = Math.round(w / 2 - half), x1 = Math.round(w / 2 + half);
+      if (x1 > x0) c.fillRect(x0, y, x1 - x0, 1);
     }
     cacheS.set(k, cv);
     return cv;
