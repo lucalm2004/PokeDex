@@ -1568,3 +1568,87 @@ li.vinculo.v1 { border-left-color: #7fb4ff; } li.vinculo.v2 { border-left-color:
 .c-tipo.t-favor.f-alba { color: #ffd36a; }
 .c-tipo.t-favor.f-circulo { color: #6fdc8c; }
 .camino.secreto { box-shadow: inset 0 0 0 1px #c8a2ff66; }
+/* =====================================================================
+   Diario de viaje, modo Cuento y Desafío diario (diario.js, modos.js).
+   Ventanas JRPG: fondo azul, borde crema y sombra dura.
+   ===================================================================== */
+/* Selector de dificultad con Cuento: cuatro botones (más el de leyenda si lo hay). */
+#sel-dif { grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); }
+#sel-dif button[data-k="cuento"] { color: #9fe6b8; }
+#sel-dif button[data-k="cuento"].sel { background: linear-gradient(180deg, #1f5a3a, #0f2e1e) !important; color: #d9ffe6; box-shadow: inset 0 0 0 1px #6fd59a !important; }
+#sel-dif button[data-k="cuento"]::before { content: "★ "; color: #ffd36a; }
+
+/* Diario */
+.modal .dia-pest { font-family: var(--f-px); }
+.modal .dia-pest { overflow: visible; }
+.modal .dia-pest button { font-family: var(--f-px); font-size: 12.5px; padding: 9px 2px; position: relative; white-space: nowrap; overflow: visible; }
+.modal .dia-pest sup { position: absolute; top: -5px; right: 1px; min-width: 16px; padding: 0 4px; border-radius: 3px; background: #ffd36a; color: #1a1208; box-shadow: 0 0 0 2px var(--win-sombra); font-size: 10px; font-weight: 700; line-height: 15px; }
+.diario { display: grid; gap: 8px; font-family: var(--f-px); max-height: min(58vh, 480px); overflow-y: auto; padding-right: 2px; }
+.diario h3 { margin: 6px 0 0; font-family: var(--f-px); font-size: 13px; letter-spacing: .04em; color: #ffd36a !important; text-shadow: 0 1px 0 #000; }
+.dia-vacio { margin: 4px 0; padding: 10px 12px; border-radius: 6px; background: rgba(0, 0, 0, .28); color: rgba(233, 225, 198, .75); font-size: 13px; line-height: 1.4; }
+.dia-pie { font-size: 12.5px; color: #e9e1c6; }
+.dia-trama { display: grid; gap: 3px; padding: 10px 12px; border-radius: 6px; background: rgba(0, 0, 0, .32); box-shadow: inset 3px 0 0 #ffd36a; font-size: 13px; line-height: 1.4; color: #e9e1c6; }
+.dia-trama b { font-size: 15px; color: #fff3cf; }
+.dia-trama i { font-style: normal; color: #ffd36a; }
+.dia-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dia-lista li { display: grid; gap: 2px; padding: 8px 10px; border-radius: 6px; background: rgba(0, 0, 0, .3); box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .14); font-size: 13px; line-height: 1.35; color: #e9e1c6; }
+.dia-lista li b { color: #fff3cf; font-weight: 600; }
+.dia-lista li small { font-size: 11px; color: rgba(233, 225, 198, .6); letter-spacing: .02em; }
+.dia-lista.pistas li { font-style: italic; box-shadow: inset 3px 0 0 #b98448, inset 0 0 0 1px rgba(233, 225, 198, .14); }
+.dia-lista.sospechosos li span { font-size: 12px; color: rgba(233, 225, 198, .75); }
+.dia-lista.pnj li { grid-template-columns: 42px 1fr; align-items: start; gap: 8px; }
+.dia-lista.pnj li > div { display: grid; gap: 1px; min-width: 0; }
+.dia-fig { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 6px; background: radial-gradient(circle at 50% 70%, #2a3266, #0c0f28); box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .3); color: #ffd36a; font-weight: 700; font-size: 18px; overflow: hidden; }
+.dia-fig canvas { image-rendering: pixelated; }
+.dia-lista.dec li { box-shadow: inset 3px 0 0 #6fd59a, inset 0 0 0 1px rgba(233, 225, 198, .14); }
+.dia-lista.dec li.ko { box-shadow: inset 3px 0 0 #ff6b81, inset 0 0 0 1px rgba(233, 225, 198, .14); }
+.dia-lista.dec li span { color: rgba(233, 225, 198, .85); font-size: 12.5px; }
+.dia-lista.dec li em { font-style: normal; font-size: 11px; color: #ffd36a; }
+.dia-lista .etq { font-style: normal; display: inline-block; padding: 0 5px; margin-right: 3px; border-radius: 3px; background: rgba(255, 255, 255, .1); color: #fff3cf; font-size: 10px; letter-spacing: .05em; text-transform: uppercase; }
+.dia-lista .etq.trama, .dia-lista .etq.acusacion { background: #6b1f2a; }
+.dia-lista .etq.historia { background: #2e3b80; }
+.dia-lista .etq.encargo { background: #6a4a12; }
+.dia-lista.mis li.abierta { box-shadow: inset 3px 0 0 #ffd36a, inset 0 0 0 1px rgba(233, 225, 198, .14); }
+.dia-lista.mis li.hecha { opacity: .72; }
+.dia-lista.mis li.hecha b { color: #9fe6b8; }
+.dia-lista .prog { position: relative; display: block; height: 12px; margin-top: 4px; border-radius: 2px; background: #05060c; box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .3); overflow: hidden; }
+.dia-lista .prog b { position: absolute; inset: 0 auto 0 0; background: linear-gradient(180deg, #ffe08a, #c48a2c); }
+.dia-lista .prog em { position: relative; display: block; text-align: center; font-style: normal; font-size: 10px; line-height: 12px; color: #fff; text-shadow: 0 1px 0 #000; }
+.dia-bestiario { width: 100%; display: flex; align-items: center; gap: 8px; margin-top: 2px; padding: 10px 12px; border: 2px solid var(--win-borde); border-radius: 6px; background: rgba(0, 0, 0, .35); box-shadow: 0 0 0 2px var(--win-sombra); color: #fff3cf; font-family: var(--f-px); font-size: 14px; font-weight: 700; }
+.dia-bestiario small { font-weight: 400; font-size: 12px; color: rgba(233, 225, 198, .7); margin-left: auto; }
+.dia-bestiario::after { content: "›"; font-size: 20px; color: #ffd36a; }
+
+/* Desafío diario: tarjeta en la portada */
+.reto-card { display: grid; gap: 7px; padding: 9px 11px 10px; font-family: var(--f-px); background: var(--win-bg); border: 2px solid var(--win-borde); border-radius: 8px; box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra); }
+.reto-card header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.reto-card header b { color: #ffd36a; font-size: 14px; letter-spacing: .03em; text-shadow: 0 1px 0 #000; }
+.reto-card header span { color: rgba(233, 225, 198, .7); font-size: 11.5px; }
+.reto-grupo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.reto-grupo span { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 4px; border-radius: 5px; background: rgba(0, 0, 0, .3); }
+.reto-grupo canvas { flex: none; image-rendering: pixelated; }
+.reto-grupo small { display: grid; min-width: 0; font-size: 11.5px; color: #fff3cf; line-height: 1.15; }
+.reto-grupo small i { font-style: normal; font-size: 10px; color: rgba(233, 225, 198, .65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reto-grupo.grande { margin: 4px 0; }
+.reto-grupo.grande small { font-size: 13px; }
+.reto-pie { display: flex; align-items: center; gap: 6px; }
+.reto-pie > span { flex: 1; min-width: 0; font-size: 12px; line-height: 1.2; color: #e9e1c6; }
+.reto-pie > span b { color: #ffd36a; }
+.reto-pie .boton.mini, .botones-inicio .reto-pie .boton { width: auto; flex: none; padding: 8px 12px; font-size: 12.5px; font-family: var(--f-px); border-radius: 6px; }
+/* Desafío diario: clasificación */
+.reto-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-family: var(--f-px); }
+.reto-lista li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(0, 0, 0, .3); }
+.reto-lista li:nth-child(-n+3) .pos { background: #ffd36a; color: #1a1208; }
+.reto-lista li.yo { box-shadow: inset 0 0 0 2px #6fd59a; }
+.reto-lista .pos { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 4px; background: rgba(255, 255, 255, .1); font-weight: 700; font-size: 12px; color: #fff3cf; }
+.reto-lista .quien { display: grid; min-width: 0; color: #fff3cf; font-size: 13.5px; }
+.reto-lista .quien small { font-size: 11px; color: rgba(233, 225, 198, .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reto-lista b { color: #ffd36a; font-size: 15px; }
+.reto-vacio { padding: 10px 12px; border-radius: 6px; background: rgba(0, 0, 0, .28); color: #e9e1c6; font-size: 13px; line-height: 1.4; }
+.reto-vacio b { color: #ffd36a; }
+.modal .reto-nota { font-size: 11.5px; color: rgba(233, 225, 198, .6); }
+.reto-podio { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.reto-podio li { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 6px; border-radius: 5px; background: rgba(0, 0, 0, .3); font-size: 11.5px; color: #fff3cf; }
+.reto-podio li.yo { box-shadow: inset 0 0 0 1px #6fd59a; }
+.reto-podio .pos { flex: none; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 3px; background: #ffd36a; color: #1a1208; font-size: 10px; font-weight: 700; }
+.reto-podio .quien { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reto-podio b { color: #ffd36a; font-size: 11.5px; }
