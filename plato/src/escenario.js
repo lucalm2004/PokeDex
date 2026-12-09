@@ -11,6 +11,9 @@ const ESCENARIO = (() => {
   const HUECOS = [[80, 140], [44, 137], [116, 135], [62, 125], [98, 124], [24, 125]];
   const POS_MASCOTA = [146, 141];
   const POS_COMPA = [10, 132];
+  /* Compañeros del grupo (companeros.js): con aspecto de héroe, en la fila de atrás, entre los huecos que dejan los héroes
+     (dentro de la franja que se ve en el móvil). */
+  const POS_COMPAS = [[136, 125], [98, 124], [62, 125], [150, 116]];
   /* Con varios enemigos se reparten a la derecha (el principal, delante). */
   const POS_RIVALES = [[[196, 137]], [[178, 139], [214, 128]], [[166, 140], [198, 132], [224, 124]]];
   const POS_RIVAL = POS_RIVALES[0][0];
@@ -279,10 +282,15 @@ const ESCENARIO = (() => {
       hs.forEach((h, i) => { if (h.fila === "detras") out[i] = libresDet.length ? libresDet.shift() : libresDel.shift(); });
       return out.map(k => HUECOS[k] || HUECOS[0]);
     }
+    function posCompas() {
+      const usados = huecosHeroes().map(p => p.join(","));
+      return POS_COMPAS.filter(p => !usados.includes(p.join(",")));
+    }
     function posicion(obj) {
       const o = normalizar(obj);
       if (o === "m") return POS_MASCOTA;
       if (o === "c") return POS_COMPA;
+      if (o[0] === "c") return posCompas()[+o.slice(1)] || POS_COMPA;
       if (o[0] === "h") return huecosHeroes()[+o.slice(1)] || HUECOS[0];
       if (o[0] === "e") return posRivales()[+o.slice(1)] || POS_RIVAL;
       return HUECOS[+o.slice(1)] || HUECOS[0];
@@ -739,6 +747,7 @@ const ESCENARIO = (() => {
         actores.push({ id: "h" + i, h, fx, fy, i });
       });
       if (vista.companero) actores.push({ id: "c", rival: { tipo: "pnj", clave: vista.companero.clave }, compa: true, fx: POS_COMPA[0], fy: POS_COMPA[1] });
+      if (vista.fondo !== "mundo") { const pc = posCompas(); (vista.companeros || []).forEach((cp, k) => { if (pc[k]) actores.push({ id: "c" + k, h: cp, compaH: true, fx: pc[k][0], fy: pc[k][1], i: 10 + k }); }); }
       if (vista.mascota && hayMascota(vista.mascota)) actores.push({ id: "m", mascota: vista.mascota, fx: POS_MASCOTA[0], fy: POS_MASCOTA[1] });
       const pr = posRivales();
       (vista.rivales || []).forEach((rv, k) => { if (rv && pr[k]) actores.push({ id: "e" + k, k, rival: rv, fx: pr[k][0], fy: pr[k][1] }); });
@@ -830,9 +839,11 @@ const ESCENARIO = (() => {
           if (vista.activo === a.i && !vista.esperaRival) flecha(a.fx + 1, cima - 10 + (reducido ? 0 : Math.floor(ahora / 260) % 2), R.bronce[4]);
           if (a.h.aturdido) zz(a.fx + 8, cima - 2, ahora);
           puntos(a.fx + 1, cima - (vista.activo === a.i ? 17 : 8), a.h.estados);
+          /* Compañero: su vida encima de la cabeza durante el combate. */
+          if (a.compaH && vista.sinBarras && a.h.max) barra(a.fx - 11, Math.max(4, cima - 6), 22, a.h.hp, a.h.max, R.hoja[4]);
         } else {
           const r = a.rival;
-          const v = spriteRival(r.tipo, r.clave);
+          const v = r.look ? spriteHeroe(r.look) : spriteRival(r.tipo, r.clave);
           const ix = Math.round(a.fx - (v.w * v.k) / 2 + dx);
           let iy = Math.round(a.fy - (v.pie * v.k) + dy);
           if (!reducido && r.flota) iy += Math.round(Math.sin(ahora / 400) * 2) - 4;
@@ -850,9 +861,9 @@ const ESCENARIO = (() => {
           if (r.tipo === "enemigo" && !r.silueta) sombraSuelo(a.fx, a.fy, Math.max(18, (v.ancho * v.k) * 0.8));
           b.globalAlpha = alfa;
           if (Math.abs(dx) > 8 && !blanco) { b.globalAlpha = alfa * 0.25; b.drawImage(v.normal, ix - Math.sign(dx) * 6, iy, v.w * v.k, v.h * v.k); b.globalAlpha = alfa; }
-          if (a.compa) { b.save(); b.translate(ix * 2 + v.w * v.k, 0); b.scale(-1, 1); }
+          if (a.compa || r.look) { b.save(); b.translate(ix * 2 + v.w * v.k, 0); b.scale(-1, 1); }
           b.drawImage(blanco ? v.blanco : r.silueta ? v.oscuro : r.petrificado || r.congelado ? v.piedra : v.normal, ix, iy, v.w * v.k, v.h * v.k);
-          if (a.compa) b.restore();
+          if (a.compa || r.look) b.restore();
           b.globalAlpha = 1;
           const cima = iy + (v.cima * v.k);
           marcas[a.id] = r.derrotado ? null : { alto: (v.pie * v.k) - (v.cima * v.k), x0: a.fx - (v.ancho * v.k) / 2, x1: a.fx + (v.ancho * v.k) / 2, y0: cima, y1: a.fy, cx: a.fx };
@@ -869,7 +880,7 @@ const ESCENARIO = (() => {
       if (vista.actua && !reducido && marcas[vista.actua]) {
         /* Placa con el nombre de quien actúa, encima de su cabeza. */
         const m = marcas[vista.actua], k = vista.actua[0] === "e" ? +vista.actua.slice(1) : -1;
-        const nom = (k >= 0 ? ((vista.rivales || [])[k] || {}).nombre : vista.actua[0] === "h" ? (vista.heroes[+vista.actua.slice(1)] || {}).nombre : "") || "";
+        const nom = (k >= 0 ? ((vista.rivales || [])[k] || {}).nombre : vista.actua[0] === "h" ? (vista.heroes[+vista.actua.slice(1)] || {}).nombre : vista.actua[0] === "c" ? (((vista.companeros || [])[+vista.actua.slice(1)] || {}).corto || ((vista.companeros || [])[+vista.actua.slice(1)] || {}).nombre) : "") || "";
         if (nom) {
           const txt = nom.split(/[,(]/)[0].trim().toUpperCase().slice(0, 14), an = PX.anchoTexto(txt) + 6, heroe = k < 0;
           const tx = Math.round(Math.max(offX + 2, Math.min(W - offX - 2 - an, m.cx - an / 2))), ty = Math.min(H + ext.abajo - 11, Math.round(m.y1 + 7));

@@ -1712,10 +1712,83 @@ ul.leyendas small { font-size: 11.5px; color: var(--muted); }
 .mh-pasos i { width: 16px; height: 16px; display: grid; place-items: center; font-style: normal; font-size: 10px; color: #8f887a; background: #2a2640; border-radius: 3px; }
 .mh-pasos i.ok { background: #ffd36a; color: #2a1606; font-weight: 700; }
 .pueblo-edif .edif:last-child:nth-child(odd) { grid-column: 1 / -1; }
-=======
 /* Crónica de la partida (campañas): decisiones clave al final */
 ol.cronica { margin: 4px 0 10px; padding-left: 20px; display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
 ol.cronica b { color: var(--gold); font-family: var(--f-px); font-weight: normal; margin-right: 4px; }
+=======
+/* ===================== Compañeros (companeros.js) ===================== */
+.grupo:has(> .compa-col) { display: flex; }
+.grupo:has(> .compa-col) > .heroe { flex: 1 1 0; min-width: 0; padding: 4px 5px 4px 3px; gap: 4px; }
+.grupo:has(> .compa-col) > .heroe .retrato { width: 24px !important; height: 24px !important; }
+.grupo:has(> .compa-col) .heroe-datos strong { font-size: 12px; }
+.grupo:has(> .compa-col) .cifras .nv { display: none; }
+.compa-col { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.compa-mini { position: relative; display: grid; grid-template-columns: 20px auto; grid-template-rows: auto auto; align-items: center; column-gap: 4px; row-gap: 2px;
+  padding: 3px 5px 3px 3px; min-width: 52px; border: 2px solid var(--win-borde); border-radius: 5px; background: var(--win-bg); color: #fff3cf; cursor: pointer;
+  box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra); font-family: var(--f-px); }
+.compa-mini .retrato { grid-row: 1 / 3; width: 20px; height: 20px; image-rendering: pixelated; }
+.compa-mini .cm-vida { display: block; height: 4px; width: 100%; min-width: 24px; background: rgba(0, 0, 0, .55); border-radius: 2px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .2); }
+.compa-mini .cm-vida i { display: block; height: 100%; background: linear-gradient(180deg, #7dea8a, #3dbb5a); }
+.compa-mini.grave .cm-vida i { background: linear-gradient(180deg, #ff8a8a, #d8434f); }
+.compa-mini em { font-style: normal; font-size: 11px; line-height: 1; color: #ff9db0; text-shadow: 0 1px 0 #000; }
+.compa-mini.h-fiel em, .compa-mini.h-leal em { color: #ffd36a; }
+.compa-mini.h-desleal { border-color: #ff6b81; }
+.compa-mini.h-dudosa { border-color: #d9a05b; }
+.compa-mini.h-leal { border-color: #ffd36a; }
+.compa-ficha { display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: start; margin: 8px 0 6px; padding: 8px; border-radius: 6px;
+  background: rgba(10, 12, 28, .55); box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .22); }
+.compa-ficha .retrato-grande { width: 72px; height: 72px; image-rendering: pixelated; background: rgba(0, 0, 0, .35); border-radius: 4px; }
+.compa-ficha h3 { margin: 0 0 2px; font-family: var(--f-px); color: #fff3cf; font-size: 17px; text-shadow: 0 2px 0 #000; }
+.compa-ficha p { margin: 0 0 3px; font-size: 13px; }
+.compa-ficha small { display: block; color: #d9d2bb; font-size: 12px; line-height: 1.35; }
+.compa-ficha small .ko { color: var(--ko); }
+.compa-rol { color: #ffd36a; font-weight: 700; }
+.compa-leal b { color: #fff3cf; }
+.corazones { color: #ff6b81; letter-spacing: 1px; text-shadow: 0 1px 0 #000; }
+.compa-ficha.h-leal .corazones, .compa-ficha.h-fiel .corazones { color: #ffd36a; }
+
+/* ===================== Mazmorras (mazmorra.js) ===================== */
+.sello.mazmorra { color: #ffb36a; background: rgba(255, 140, 60, .14); box-shadow: inset 0 0 0 1px rgba(255, 160, 90, .35); }
+.maz-reglas { margin: 6px 0 10px; padding-left: 18px; font-family: var(--f-px); font-size: 13px; color: #d9d2bb; line-height: 1.4; }
+.maz-reglas b { color: #fff3cf; }
+.maz-cuerpo { display: grid; grid-template-columns: minmax(0, 46%) 1fr; gap: 10px; align-items: center; margin: 4px 0 8px; }
+.maz-info .texto { margin: 0 0 6px; }
+.maz-mapa { position: relative; width: 100%; max-height: 190px; margin: 0 auto; border-radius: 6px;
+  background: radial-gradient(circle at 50% 50%, rgba(60, 48, 34, .55), rgba(8, 8, 14, .8)), repeating-linear-gradient(0deg, transparent 0 11px, rgba(255, 255, 255, .03) 11px 12px), repeating-linear-gradient(90deg, transparent 0 11px, rgba(255, 255, 255, .03) 11px 12px);
+  box-shadow: inset 0 0 0 2px var(--win-sombra), inset 0 0 0 3px rgba(233, 225, 198, .3), inset 0 0 18px rgba(0, 0, 0, .7); }
+.maz-paso { position: absolute; display: block; background: #a8916a; box-shadow: 0 0 0 1px #2a2118; pointer-events: none; }
+.maz-paso.h { height: 4px; transform: translateY(-50%); }
+.maz-paso.v { width: 4px; transform: translateX(-50%); }
+.maz-paso.cerrada { background: repeating-linear-gradient(45deg, #c9a14a 0 4px, #5a4320 4px 8px); }
+.maz-paso canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; filter: drop-shadow(0 1px 0 #000); }
+.maz-sala { position: absolute; transform: translate(-50%, -50%); width: 30px; height: 30px; padding: 0; display: grid; place-items: center; border-radius: 5px; cursor: pointer;
+  background: #2b2433; border: 2px solid #8c7d63; box-shadow: 0 0 0 2px var(--win-sombra); color: #fff3cf; font-family: var(--f-px); z-index: 1; }
+.maz-sala canvas { image-rendering: pixelated; }
+.maz-sala b { font-size: 18px; line-height: 1; color: #8c7d63; }
+.maz-sala.hecha { background: #1f1c24; opacity: .8; }
+.maz-sala.hecha canvas { opacity: .55; filter: grayscale(.6); }
+.maz-sala.nueva { background: #15131b; border-style: dashed; }
+.maz-sala.ady:not([disabled]) { border-color: #ffd36a; animation: mazLatido 1.1s ease-in-out infinite alternate; }
+.maz-sala.cerrada { border-color: #d9a05b; }
+.maz-sala[disabled] { cursor: default; }
+.maz-sala.aqui { background: #3d3350; border-color: #fff3cf; box-shadow: 0 0 0 2px var(--win-sombra), 0 0 12px rgba(255, 211, 106, .65); z-index: 2; }
+.maz-sala.t-jefe:not(.hecha) { border-color: #ff6b81; background: #3a1a24; }
+.maz-sala.t-tesoro:not(.hecha) { border-color: #ffd36a; background: #3a3018; }
+.maz-sala[data-votado] { outline: 2px solid #5ed1ff; outline-offset: 1px; }
+.maz-aqui { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 12px; color: #ffd36a; text-shadow: 0 1px 0 #000; animation: mazFlecha .6s ease-in-out infinite alternate; }
+.maz-sala .votos { position: absolute; right: -7px; top: -7px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: #5ed1ff; color: #08101c; font-size: 10px; font-weight: 700; line-height: 15px; }
+.maz-bolsa { display: flex; align-items: center; gap: 6px; margin: 0; padding: 5px 8px; border-radius: 5px; font-family: var(--f-px); font-size: 13px; color: #d9d2bb;
+  background: rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .2); }
+.maz-bolsa b { color: #ffd36a; }
+.maz-bolsa canvas { image-rendering: pixelated; flex: 0 0 auto; }
+@keyframes mazLatido { from { box-shadow: 0 0 0 2px var(--win-sombra); } to { box-shadow: 0 0 0 2px var(--win-sombra), 0 0 10px rgba(255, 211, 106, .55); } }
+@keyframes mazFlecha { from { margin-top: 0; } to { margin-top: -3px; } }
+@media (max-width: 420px) {
+  .maz-cuerpo { grid-template-columns: minmax(0, 50%) 1fr; gap: 8px; }
+  .maz-sala { width: 26px; height: 26px; }
+  .maz-info .texto { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .maz-sala.ady, .maz-aqui { animation: none; } }
 
 </style>
 </head>
@@ -40082,6 +40155,9 @@ const ESCENARIO = (() => {
   const HUECOS = [[80, 140], [44, 137], [116, 135], [62, 125], [98, 124], [24, 125]];
   const POS_MASCOTA = [146, 141];
   const POS_COMPA = [10, 132];
+  /* Compañeros del grupo (companeros.js): con aspecto de héroe, en la fila de atrás, entre los huecos que dejan los héroes
+     (dentro de la franja que se ve en el móvil). */
+  const POS_COMPAS = [[136, 125], [98, 124], [62, 125], [150, 116]];
   /* Con varios enemigos se reparten a la derecha (el principal, delante). */
   const POS_RIVALES = [[[196, 137]], [[178, 139], [214, 128]], [[166, 140], [198, 132], [224, 124]]];
   const POS_RIVAL = POS_RIVALES[0][0];
@@ -40350,10 +40426,15 @@ const ESCENARIO = (() => {
       hs.forEach((h, i) => { if (h.fila === "detras") out[i] = libresDet.length ? libresDet.shift() : libresDel.shift(); });
       return out.map(k => HUECOS[k] || HUECOS[0]);
     }
+    function posCompas() {
+      const usados = huecosHeroes().map(p => p.join(","));
+      return POS_COMPAS.filter(p => !usados.includes(p.join(",")));
+    }
     function posicion(obj) {
       const o = normalizar(obj);
       if (o === "m") return POS_MASCOTA;
       if (o === "c") return POS_COMPA;
+      if (o[0] === "c") return posCompas()[+o.slice(1)] || POS_COMPA;
       if (o[0] === "h") return huecosHeroes()[+o.slice(1)] || HUECOS[0];
       if (o[0] === "e") return posRivales()[+o.slice(1)] || POS_RIVAL;
       return HUECOS[+o.slice(1)] || HUECOS[0];
@@ -40810,6 +40891,7 @@ const ESCENARIO = (() => {
         actores.push({ id: "h" + i, h, fx, fy, i });
       });
       if (vista.companero) actores.push({ id: "c", rival: { tipo: "pnj", clave: vista.companero.clave }, compa: true, fx: POS_COMPA[0], fy: POS_COMPA[1] });
+      if (vista.fondo !== "mundo") { const pc = posCompas(); (vista.companeros || []).forEach((cp, k) => { if (pc[k]) actores.push({ id: "c" + k, h: cp, compaH: true, fx: pc[k][0], fy: pc[k][1], i: 10 + k }); }); }
       if (vista.mascota && hayMascota(vista.mascota)) actores.push({ id: "m", mascota: vista.mascota, fx: POS_MASCOTA[0], fy: POS_MASCOTA[1] });
       const pr = posRivales();
       (vista.rivales || []).forEach((rv, k) => { if (rv && pr[k]) actores.push({ id: "e" + k, k, rival: rv, fx: pr[k][0], fy: pr[k][1] }); });
@@ -40901,9 +40983,11 @@ const ESCENARIO = (() => {
           if (vista.activo === a.i && !vista.esperaRival) flecha(a.fx + 1, cima - 10 + (reducido ? 0 : Math.floor(ahora / 260) % 2), R.bronce[4]);
           if (a.h.aturdido) zz(a.fx + 8, cima - 2, ahora);
           puntos(a.fx + 1, cima - (vista.activo === a.i ? 17 : 8), a.h.estados);
+          /* Compañero: su vida encima de la cabeza durante el combate. */
+          if (a.compaH && vista.sinBarras && a.h.max) barra(a.fx - 11, Math.max(4, cima - 6), 22, a.h.hp, a.h.max, R.hoja[4]);
         } else {
           const r = a.rival;
-          const v = spriteRival(r.tipo, r.clave);
+          const v = r.look ? spriteHeroe(r.look) : spriteRival(r.tipo, r.clave);
           const ix = Math.round(a.fx - (v.w * v.k) / 2 + dx);
           let iy = Math.round(a.fy - (v.pie * v.k) + dy);
           if (!reducido && r.flota) iy += Math.round(Math.sin(ahora / 400) * 2) - 4;
@@ -40921,9 +41005,9 @@ const ESCENARIO = (() => {
           if (r.tipo === "enemigo" && !r.silueta) sombraSuelo(a.fx, a.fy, Math.max(18, (v.ancho * v.k) * 0.8));
           b.globalAlpha = alfa;
           if (Math.abs(dx) > 8 && !blanco) { b.globalAlpha = alfa * 0.25; b.drawImage(v.normal, ix - Math.sign(dx) * 6, iy, v.w * v.k, v.h * v.k); b.globalAlpha = alfa; }
-          if (a.compa) { b.save(); b.translate(ix * 2 + v.w * v.k, 0); b.scale(-1, 1); }
+          if (a.compa || r.look) { b.save(); b.translate(ix * 2 + v.w * v.k, 0); b.scale(-1, 1); }
           b.drawImage(blanco ? v.blanco : r.silueta ? v.oscuro : r.petrificado || r.congelado ? v.piedra : v.normal, ix, iy, v.w * v.k, v.h * v.k);
-          if (a.compa) b.restore();
+          if (a.compa || r.look) b.restore();
           b.globalAlpha = 1;
           const cima = iy + (v.cima * v.k);
           marcas[a.id] = r.derrotado ? null : { alto: (v.pie * v.k) - (v.cima * v.k), x0: a.fx - (v.ancho * v.k) / 2, x1: a.fx + (v.ancho * v.k) / 2, y0: cima, y1: a.fy, cx: a.fx };
@@ -40940,7 +41024,7 @@ const ESCENARIO = (() => {
       if (vista.actua && !reducido && marcas[vista.actua]) {
         /* Placa con el nombre de quien actúa, encima de su cabeza. */
         const m = marcas[vista.actua], k = vista.actua[0] === "e" ? +vista.actua.slice(1) : -1;
-        const nom = (k >= 0 ? ((vista.rivales || [])[k] || {}).nombre : vista.actua[0] === "h" ? (vista.heroes[+vista.actua.slice(1)] || {}).nombre : "") || "";
+        const nom = (k >= 0 ? ((vista.rivales || [])[k] || {}).nombre : vista.actua[0] === "h" ? (vista.heroes[+vista.actua.slice(1)] || {}).nombre : vista.actua[0] === "c" ? (((vista.companeros || [])[+vista.actua.slice(1)] || {}).corto || ((vista.companeros || [])[+vista.actua.slice(1)] || {}).nombre) : "") || "";
         if (nom) {
           const txt = nom.split(/[,(]/)[0].trim().toUpperCase().slice(0, 14), an = PX.anchoTexto(txt) + 6, heroe = k < 0;
           const tx = Math.round(Math.max(offX + 2, Math.min(W - offX - 2 - an, m.cx - an / 2))), ty = Math.min(H + ext.abajo - 11, Math.round(m.y1 + 7));
@@ -46353,6 +46437,988 @@ const CAMPANAS = (() => {
   });
 })();
 
+/* Dados y Mazmorras · compañeros reclutables que luchan de verdad.
+   Se carga después de campanas.js y antes de juego.js, que lo llama desde unos pocos ganchos marcados con
+   [COMPAÑEROS] y le da acceso a sus piezas con COMPANEROS_X.conectar(api).
+
+   · Hasta 2 compañeros a la vez (S.sequito). Salen al escenario con aspecto de héroe, tienen PG y CA,
+     actúan solos en su turno con su carácter (la sanadora prudente, el camorrista temerario, la ladrona
+     escurridiza, el arcanista excéntrico) y los enemigos también les pegan. Si caen, mueren para siempre.
+   · Lealtad (0–10): sube y baja con vuestras decisiones morales, si les dais su parte del botín, si les dejáis
+     elegir… Con lealtad alta aguantan un golpe mortal; con lealtad baja pueden largarse con vuestro oro
+     o, peor, cambiarse de bando al empezar la pelea contra el jefe.
+   · Se reclutan en sucesos del camino, en la taberna (servicios de la tienda), en las mazmorras y en las campañas
+     (el efecto companero de siempre, que ahora pasa por aquí). Se pueden despedir desde su ficha.
+
+   Para las campañas: COMPANEROS_X.reclutar(S, clave, { lealtad }), .despedir(S, clave, motivo),
+   .lealtad(S, clave, n), .esta(S, clave). El efecto cadios ya los despide.
+
+   Estado (JSON plano, se sincroniza en línea):
+     S.sequito   [{ clave, nombre, pers, look, sprite, hp, hpMax, ca, lealtad, contrato, temporal, bajas, aguante, regalo, muerto }]
+     S.compCaidos  [{ clave, nombre, acto }]   S.compTraidores [clave]   S.compaPend { clave, tipo }   S.compaCuenta n */
+const COMPANEROS_X = (() => {
+  "use strict";
+  let A = null;
+  const S_ = () => (A ? A.S() : null);
+  const MAX = 2;
+  const azar = a => a[Math.floor(Math.random() * a.length)];
+  const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+  const d = n => 1 + Math.floor(Math.random() * n);
+
+  /* ---------- Caracteres: cómo pelean y qué les importa ---------- */
+  const PERS = {
+    sanador: { rol: "Prudente · cura", hp: 17, ca: 12, peso: 0.6, etica: 1, frases: ["¡Aguantad, que voy!", "Quieto, que te coso.", "Respira hondo. Ya pasó."] },
+    bruto: { rol: "Temerario · golpea", hp: 24, ca: 13, peso: 1.5, etica: 0, frases: ["¡A por ellos!", "¡Este es mío!", "¿Eso es todo lo que tienes?"] },
+    ladron: { rol: "Sigiloso · remata", hp: 15, ca: 14, peso: 0.45, etica: -1, frases: ["Por la espalda, como manda la tradición.", "Ni lo ha visto venir.", "Uy, perdón. ¿Era tuyo?"] },
+    arcano: { rol: "Excéntrico · magia", hp: 14, ca: 11, peso: 0.8, etica: 0, frases: ["¡Funciona! Creo.", "Atrás, que esto chisporrotea.", "Fascinante… y explosivo."] }
+  };
+
+  /* ---------- Compañeros nuevos (se suman a COMPANEROS de juego.js) ---------- */
+  const NUEVOS = {
+    brena: { nombre: "Hermana Brena", sprite: "driada", desc: "Clériga de Solara, prudente hasta la exasperación.", ataque: "Plegaria de Solara", cura: [2, 4], tipo: "sagrada", dado: [1, 6], combates: 0, coste: 0,
+      texto: "Una clériga de hábito remendado os corta el paso: «Lleváis cara de necesitar a alguien que os remiende. Y que os diga que no hagáis tonterías.»" },
+    gorrak: { nombre: "Gorrak Rompecráneos", sprite: "herrero", desc: "Semiorco que lo resuelve todo a cabezazos.", ataque: "Cabezazo salvaje", tipo: "fisica", dado: [2, 8], aplica: ["paralisis", 1, 0.2], combates: 0, coste: 0,
+      texto: "Un semiorco enorme se levanta de una piedra: «¿Vais a pelear? Yo también. ¿Vamos juntos? Vamos juntos.»" },
+    lince: { nombre: "Lince", sprite: "forastero", desc: "Mediana ladrona. Si brilla, es suyo.", ataque: "Puñal escondido", tipo: "fisica", dado: [2, 6], aplica: ["sangrado", 2, 0.5], combates: 0, coste: 0,
+      texto: "Una mediana os devuelve la bolsa que no sabíais que os había quitado: «Para que veáis que soy buena. Llevadme y os enseño a no perderla.»" }
+  };
+
+  /* Carácter, aspecto (muñeco de héroe) y lo que le importa a cada uno. */
+  const PERFILES = {
+    ulrika: { pers: "bruto", codicia: true, look: { raza: "humano", clase: "guerrero", piel: "clara", pelo: "cobrizo", peinado: "coleta", accesorio: "parche", tela: "granate", sombrero: "ninguno" } },
+    fizwick: { pers: "arcano", look: { raza: "gnomo", clase: "mago", piel: "clara", pelo: "canoso", peinado: "puntas", accesorio: "gafas", tela: "ocre", sombrero: "ninguno", arma: "orbe" } },
+    thrain: { pers: "bruto", etica: 1, look: { raza: "enano", clase: "guerrero", piel: "morena", pelo: "negro", barba: "larga", tela: "marron", sombrero: "ninguno", arma: "martillo" } },
+    sauce: { pers: "sanador", look: { raza: "elfo", clase: "clerigo", piel: "oliva", pelo: "verde", peinado: "melena", sombrero: "corona_flores", tela: "bosque" } },
+    ascua: { pers: "arcano", temporal: true, look: { raza: "tiefling", clase: "brujo", piel: "roja", pelo: "negro", sombrero: "capucha", tela: "negro" } },
+    nieve: { pers: "ladron", look: { raza: "humano", clase: "picaro", piel: "palida", pelo: "platino", peinado: "largo", tela: "blanco", sombrero: "capucha" } },
+    ysolde: { pers: "sanador", look: { raza: "humano", clase: "clerigo", piel: "clara", pelo: "negro", tela: "negro", sombrero: "emplumado", accesorio: "gafas" } },
+    bastian: { pers: "bruto", etica: 1, look: { raza: "humano", clase: "guerrero", piel: "morena", pelo: "canoso", barba: "corta", sombrero: "yelmo", tela: "azul" } },
+    rasca: { pers: "ladron", codicia: true, look: { raza: "mediano", clase: "explorador", piel: "oliva", pelo: "cobrizo", sombrero: "sombrero", arma: "ballesta", tela: "marron" } },
+    corvo: { pers: "arcano", look: { raza: "gnomo", clase: "mago", piel: "clara", pelo: "violeta", sombrero: "puntiagudo", accesorio: "gafas", tela: "celeste" } },
+    brena: { pers: "sanador", look: { raza: "humano", clase: "clerigo", piel: "canela", pelo: "castano", peinado: "recogido", sombrero: "cofia", tela: "blanco" } },
+    gorrak: { pers: "bruto", look: { raza: "semiorco", clase: "barbaro", piel: "verde", pelo: "negro", peinado: "cresta", accesorio: "pintura", tela: "terracota" } },
+    lince: { pers: "ladron", codicia: true, look: { raza: "mediano", clase: "picaro", piel: "morena", pelo: "rojo", peinado: "trenzas", accesorio: "pecas", tela: "turquesa", sombrero: "panuelo" } }
+  };
+  /* Para compañeros que no están en la tabla (p. ej. los que añada una campaña): se deduce el carácter. */
+  const LOOK_DEF = {
+    sanador: { raza: "humano", clase: "clerigo", tela: "blanco" }, bruto: { raza: "humano", clase: "guerrero", tela: "granate" },
+    ladron: { raza: "mediano", clase: "picaro", tela: "negro", sombrero: "capucha" }, arcano: { raza: "elfo", clase: "mago", tela: "violeta" }
+  };
+  const COMP = () => (A && A.COMPANEROS) || {};
+  function perfil(clave) {
+    const C = COMP()[clave] || NUEVOS[clave];
+    if (!C) return null;
+    const P = PERFILES[clave] || {};
+    const pers = P.pers || (C.cura ? "sanador" : C.area || C.tipo === "arcana" ? "arcano" : C.aplica && ["sangrado", "veneno"].includes(C.aplica[0]) ? "ladron" : "bruto");
+    return Object.assign({ clave }, C, { pers, look: P.look || LOOK_DEF[pers], etica: P.etica !== undefined ? P.etica : PERS[pers].etica, codicia: !!P.codicia, temporal: !!P.temporal });
+  }
+
+  /* ---------- Estado ---------- */
+  const lista = S => (S && Array.isArray(S.sequito) ? S.sequito : []);
+  const vivosC = S => lista(S).filter(c => !c.muerto && c.hp > 0);
+  const esta = (S, clave) => lista(S).some(c => c.clave === clave && !c.muerto);
+  const nivelMedio = S => S.players.reduce((a, p) => a + p.nivel, 0) / Math.max(1, S.players.length);
+  const bono = (S, c) => Math.max(0, S.acto) * 2 + Math.floor(nivelMedio(S) / 2) + (c.lealtad >= 8 ? 2 : 0);
+  const humor = l => (l <= 2 ? "Desleal" : l <= 4 ? "Dudosa" : l <= 7 ? "Fiel" : "Leal");
+  function escalar(S, c, llenar) {
+    const P = PERS[c.pers] || PERS.bruto;
+    const max = P.hp + 5 * Math.max(0, S.acto) + 2 * Math.round(nivelMedio(S) - 1);
+    const crece = max - (c.hpMax || 0);
+    c.hpMax = max;
+    c.hp = llenar ? max : lim((c.hp || 0) + Math.max(0, crece), 0, max);
+    c.ca = P.ca + Math.max(0, S.acto);
+  }
+  /* Partidas viejas: el compañero temporal de antes pasa al séquito. Los muertos se retiran fuera de combate. */
+  function normalizar(S) {
+    if (!S) return;
+    if (!Array.isArray(S.sequito)) S.sequito = [];
+    if (S.companero && S.companero.clave) { const k = S.companero.clave, q = S.companero.quedan; S.companero = null; if (!esta(S, k)) reclutar(S, k, { contrato: q, silencio: true }); }
+    if (!S.combate) S.sequito = S.sequito.filter(c => !c.muerto);
+  }
+  const disponible = (S, clave) => !!perfil(clave) && !esta(S, clave) && !(S.compCaidos || []).some(x => x.clave === clave) && !(S.compTraidores || []).includes(clave);
+  const hayHueco = S => vivosC(S).length < MAX;
+
+  function cambiarLealtad(S, c, n, out, por) {
+    if (!c || !n) return;
+    const antes = c.lealtad;
+    c.lealtad = lim(c.lealtad + n, 0, 10);
+    if (c.lealtad === antes) return;
+    const txt = `${c.nombre} ${n > 0 ? "♥+" + n : "♥" + n}`;
+    if (out) out.push(txt);
+    A.log(`${c.nombre}${por ? ` (${por})` : ""}: lealtad ${antes} → ${c.lealtad} · ${humor(c.lealtad).toLowerCase()}.`, n > 0 ? "ok" : "ko");
+  }
+
+  function reclutar(S, clave, datos, out = []) {
+    S = S || S_();
+    if (!S) return false;
+    normalizar(S);
+    const C = perfil(clave);
+    if (!C) return false;
+    datos = datos || {};
+    if ((S.compCaidos || []).some(x => x.clave === clave)) { out.push(`${C.nombre} ya no está entre los vivos`); return false; }
+    if (esta(S, clave)) { const c = lista(S).find(x => x.clave === clave); if (datos.lealtad) cambiarLealtad(S, c, datos.lealtad - c.lealtad, out); return true; }
+    /* Sin sitio: se va quien menos os quiere (para que la historia pueda meter a alguien). */
+    if (!hayHueco(S)) {
+      const fuera = vivosC(S).slice().sort((a, b) => a.lealtad - b.lealtad)[0];
+      if (fuera) despedir(S, fuera.clave, "sitio", out);
+    }
+    const c = {
+      clave, nombre: C.nombre, pers: C.pers, look: Object.assign({}, C.look), sprite: C.sprite || "forastero",
+      lealtad: lim(datos.lealtad !== undefined ? datos.lealtad : C.coste > 0 ? 4 : 5, 0, 10),
+      contrato: datos.contrato !== undefined ? datos.contrato : C.coste > 0 || C.temporal ? C.combates || 3 : null, temporal: !!C.temporal,
+      bajas: 0, aguante: false, regalo: "", hp: 0, hpMax: 0, ca: 10
+    };
+    escalar(S, c, true);
+    S.sequito.push(c);
+    S.vistosComp = (S.vistosComp || []).concat(clave);
+    out.push(`${C.nombre} se une`);
+    if (!datos.silencio) {
+      A.log(`${C.nombre} se une al grupo (${PERS[c.pers].rol.toLowerCase()}${c.contrato ? `, contrato de ${c.contrato} combates` : ""}).`, "nivel");
+      A.fx({ tipo: "anuncio", texto: `${C.nombre} se une`, sub: `${PERS[c.pers].rol} · ${C.desc}`, tono: "turno" });
+    }
+    return true;
+  }
+  const MOTIVOS = {
+    despido: "Le dais las gracias y cada uno sigue su camino.", sitio: "os deja sitio y se despide", historia: "se separa del grupo",
+    contrato: "cobra lo suyo y se marcha", temporal: "se despide y sigue su camino"
+  };
+  function despedir(S, clave, motivo = "despido", out = []) {
+    S = S || S_();
+    const c = lista(S).find(x => x.clave === clave && !x.muerto);
+    if (!c) return false;
+    S.sequito = S.sequito.filter(x => x !== c);
+    const t = motivo === "despido" ? `${c.nombre}: «Ha sido un placer. Casi siempre.»` : `${c.nombre} ${MOTIVOS[motivo] || MOTIVOS.historia}`;
+    out.push(t);
+    A.log(t + ".", "esc");
+    if (motivo === "despido") vivosC(S).forEach(o => { if (o.lealtad <= 4) cambiarLealtad(S, o, -1, null, "¿quién será el siguiente?"); });
+    return true;
+  }
+  function morir(S, c) {
+    c.muerto = true; c.hp = 0;
+    S.compCaidos = (S.compCaidos || []).concat({ clave: c.clave, nombre: c.nombre, acto: S.acto });
+    A.fx({ tipo: "anuncio", texto: `${c.nombre} ha caído`, sub: "Para siempre. Descanse en paz.", tono: "ko" });
+    A.log(`✝ ${c.nombre} cae en combate y no se levantará más.`, "ko");
+    vivosC(S).forEach(o => { if (o !== c) cambiarLealtad(S, o, -1, null, "ha perdido a un amigo"); });
+  }
+
+  /* ---------- Combate ---------- */
+  const idDe = (S, c) => "c" + lista(S).indexOf(c);
+  function alIniciarCombate(S, cb, orden, sc) {
+    normalizar(S);
+    lista(S).forEach(c => { c.cubierto = false; c.carga = false; c.reanimo = false; });
+    /* Traición: ante el jefe, quien os quiere poco se cambia de bando. */
+    if (cb.jefe) vivosC(S).slice().forEach(c => { if (c.lealtad <= 2 && Math.random() < 0.75) traicionar(S, cb, c, orden); });
+    lista(S).forEach((c, k) => { if (!c.muerto) orden.push({ t: "c", k, ini: d(20) + (c.pers === "ladron" ? 5 : 3) }); });
+  }
+  const BASE_TRAIDOR = { ladron: "goblin", bruto: "armadura", sanador: "kobold", arcano: "diablillo" };
+  function traicionar(S, cb, c, orden) {
+    const base = BASE_TRAIDOR[c.pers] || "goblin";
+    if (!A.ENEMIGOS[base] || cb.rivales.length >= 3) return;
+    S.sequito = S.sequito.filter(x => x !== c);
+    S.compTraidores = (S.compTraidores || []).concat(c.clave);
+    const r = A.crearRival(base, { factor: 0.7 });
+    r.nombre = c.nombre; r.hp = r.hpMax = Math.max(r.hp, Math.round(c.hpMax * 1.25)); r.look = c.look; r.traidor = c.clave; r.roba = c.pers === "ladron" ? 6 : 0;
+    cb.rivales.push(r);
+    orden.push({ t: "e", r: cb.rivales.length - 1, ini: d(20) + 4 });
+    const jefe = cb.rivales[0] ? cb.rivales[0].nombre.split(",")[0] : "el jefe";
+    const frase = { ladron: "«Nada personal. Bueno, un poco sí.»", bruto: "«Él paga mejor. Y pega más fuerte.»", sanador: "«Lo siento. No puedo seguir a gente como vosotros.»", arcano: "«¡Por fin un patrón que entiende mi trabajo!»" }[c.pers];
+    A.fx({ tipo: "anuncio", texto: "¡Traición!", sub: `${c.nombre} se pasa al bando de ${jefe}`, tono: "ko" });
+    A.log(`¡Traición! ${c.nombre} desenvaina contra vosotros: ${frase}`, "ko");
+  }
+  /* Turno de un compañero: su carácter decide qué hace. */
+  function actuar(S, a) {
+    const cb = S.combate, c = a && lista(S)[a.k];
+    if (!cb || !c || c.muerto || c.hp <= 0) return;
+    const P = PERS[c.pers] || PERS.bruto, C = perfil(c.clave) || {}, id = idDe(S, c), b = bono(S, c);
+    const vivosR = A.vivosR();
+    if (!vivosR.length) return;
+    const dicho = Math.random() < 0.35 ? azar(P.frases) : "";
+    const pegar = (k, dado, tipo, mult = 1, extraTxt = "") => {
+      const r = cb.rivales[k];
+      if (!r || r.hp <= 0) return "";
+      const crit = d(20) === 20;
+      const base = Math.round(A.tirar(dado[0] * (crit ? 2 : 1), dado[1], b) * mult);
+      if (tipo !== "fisica") A.fx({ tipo: "proyectil", actor: id, objetivo: "e" + k, forma: "orbe", rampa: tipo === "sagrada" ? A.RP.bronce : A.RP.magia });
+      let t = A.danarRival(k, base, tipo, crit, 1, undefined, -1);
+      if (crit) t += " · ¡crítico!";
+      if (r.hp <= 0) c.bajas = (c.bajas || 0) + 1;
+      if (C.aplica && r.hp > 0 && Math.random() < C.aplica[2] && A.ponerEstado(r, C.aplica[0], C.aplica[1], false, "e" + k)) t += ` · ${A.ESTADOS[C.aplica[0]].nombre.toLowerCase()}`;
+      return t + extraTxt;
+    };
+    const dado = C.dado || [1, 8], tipo = C.tipo || "fisica";
+    if (c.pers === "sanador") {
+      const heridos = S.players.map((p, i) => ({ p, i, f: p.alma / A.maxAlma(p) })).filter(x => x.p.alma > 0 && x.f < 0.55);
+      const caido = S.players.findIndex(p => p.alma <= 0);
+      const yoMal = c.hp < c.hpMax * 0.4;
+      const otroC = vivosC(S).find(o => o !== c && o.hp < o.hpMax * 0.5);
+      if (caido >= 0 && !c.reanimo) {
+        c.reanimo = true;
+        const p = S.players[caido];
+        p.alma = Math.ceil(A.maxAlma(p) * 0.3);
+        A.fx({ tipo: "anuncio", texto: "¡Levántate!", sub: c.nombre, tono: "cura" });
+        A.fx({ tipo: "cura", objetivo: "h" + caido }); A.fx({ tipo: "numero", objetivo: "h" + caido, texto: "+" + p.alma, color: A.RP.hoja[4] });
+        A.log(`${c.nombre} se arrodilla junto a ${p.nombre}: «Todavía no te toca.» ${p.nombre} se levanta con ${p.alma} PG.`, "ok");
+        return;
+      }
+      if (heridos.length || otroC || yoMal) {
+        const cura = C.cura || [2, 4];
+        const partes = [];
+        A.fx({ tipo: "anuncio", texto: C.ataque && C.cura ? C.ataque : "Vendas y plegarias", sub: c.nombre + (dicho ? ` · ${dicho}` : ""), tono: "cura" });
+        A.fx({ tipo: "conjuro", actor: id });
+        const n = heridos.length >= 2 ? 2 : 1;
+        heridos.sort((x, y) => x.f - y.f).slice(0, n).forEach(x => {
+          const cu = A.curar(x.p, A.tirar(cura[0], cura[1], Math.floor(b / (n > 1 ? 2 : 1))));
+          if (cu) { A.fx({ tipo: "cura", objetivo: "h" + x.i }); A.fx({ tipo: "numero", objetivo: "h" + x.i, texto: "+" + cu, color: A.RP.hoja[4] }); partes.push(`${x.p.nombre} +${cu}`); }
+        });
+        [otroC, yoMal ? c : null].filter(Boolean).forEach(o => {
+          const cu = Math.min(o.hpMax - o.hp, A.tirar(cura[0], cura[1], Math.floor(b / 2)));
+          if (cu > 0) { o.hp += cu; const oid = idDe(S, o); A.fx({ tipo: "cura", objetivo: oid }); A.fx({ tipo: "numero", objetivo: oid, texto: "+" + cu, color: A.RP.hoja[4] }); partes.push(`${o.nombre} +${cu}`); }
+        });
+        if (yoMal) { c.cubierto = true; partes.push("se pone a cubierto"); }
+        A.log(`${c.nombre}: ${C.ataque || "cura"} → ${partes.join(", ") || "nadie lo necesitaba"}.`, "ok");
+        return;
+      }
+      /* Nadie herido: un golpe prudente al que apuntáis. */
+      const k = A.objetivoValido(cb.objetivo);
+      A.fx({ tipo: "anuncio", texto: "Castigo prudente", sub: c.nombre, tono: "sagrada" });
+      A.fx({ tipo: "ataque", actor: id, objetivo: "e" + k, conjuro: true });
+      A.log(`${c.nombre}: castigo de luz → ${pegar(k, [1, 6], "sagrada")}`, "ok");
+      return;
+    }
+    if (c.pers === "bruto") {
+      /* Va a por el más grande (o el jefe), y a veces carga sin mirar. */
+      const k = vivosR.slice().sort((x, y) => (cb.rivales[y].jefe - cb.rivales[x].jefe) || cb.rivales[y].hp - cb.rivales[x].hp)[0];
+      const carga = Math.random() < 0.28;
+      A.fx({ tipo: "anuncio", texto: carga ? "¡Carga temeraria!" : C.ataque || "Golpe brutal", sub: c.nombre + (dicho ? ` · ${dicho}` : ""), tono: "fisica" });
+      A.fx({ tipo: "ataque", actor: id, objetivo: "e" + k, corre: true });
+      let t = pegar(k, dado, tipo, carga ? 1.6 : 1);
+      if (carga) {
+        const rebote = Math.min(c.hp - 1, 2 + d(3));
+        if (rebote > 0) { c.hp -= rebote; A.fx({ tipo: "numero", objetivo: id, texto: "-" + rebote, color: A.RP.sangre[4], fila: 1 }); t += ` · se lleva ${rebote} de rebote`; }
+        c.carga = true;
+      }
+      A.log(`${c.nombre}: ${carga ? "carga sin mirar" : C.ataque || "golpe"} → ${t}`, "ok");
+      return;
+    }
+    if (c.pers === "ladron") {
+      /* Remata al más débil; si ya está tocado (con un estado), puñalada por la espalda. */
+      const k = vivosR.slice().sort((x, y) => cb.rivales[x].hp - cb.rivales[y].hp)[0], r = cb.rivales[k];
+      const marcado = Object.keys(r.est || {}).length > 0;
+      A.fx({ tipo: "anuncio", texto: marcado ? "Puñalada por la espalda" : C.ataque || "Golpe furtivo", sub: c.nombre + (dicho ? ` · ${dicho}` : ""), tono: "fisica" });
+      A.fx({ tipo: "ataque", actor: id, objetivo: "e" + k, corre: true });
+      let t = pegar(k, dado, tipo, marcado ? 1.5 : 1);
+      if (Math.random() < 0.3) {
+        const n = 2 + Math.max(0, S.acto);
+        if (c.lealtad <= 3) { t += " · se guarda algo en el bolsillo"; c.botinPropio = (c.botinPropio || 0) + n; }
+        else { S.players.forEach(p => { p.oro += n; }); t += ` · le vacía los bolsillos: +${n} po c/u`; }
+      }
+      A.log(`${c.nombre}: ${marcado ? "puñalada" : C.ataque || "golpe"} → ${t}`, "ok");
+      return;
+    }
+    /* Arcano: si hay varios, a todos; si no, al que apuntáis. */
+    const blancos = vivosR.length >= 2 || C.area ? vivosR : [A.objetivoValido(cb.objetivo)];
+    A.fx({ tipo: "anuncio", texto: C.ataque || "Chispas arcanas", sub: c.nombre + (dicho ? ` · ${dicho}` : ""), tono: tipo === "fisica" ? "arcana" : tipo });
+    A.fx({ tipo: "ataque", actor: id, objetivo: "e" + blancos[0], conjuro: true });
+    const dArea = blancos.length > 1 ? [Math.max(1, dado[0]), Math.max(4, dado[1] - 2)] : dado;
+    const partes = blancos.map(k => pegar(k, dArea, tipo === "fisica" ? "arcana" : tipo, blancos.length > 1 ? 0.75 : 1)).filter(Boolean);
+    A.log(`${c.nombre}: ${C.ataque || "magia"} → ${partes.join(" · ")}`, "ok");
+  }
+  /* El enemigo elige a quién pegar: a veces a un compañero. Devuelve true si el golpe ya está resuelto. */
+  function recibeGolpe(S, r, ri, heroesVivos) {
+    const cs = vivosC(S);
+    if (!cs.length || !r || r.hp <= 0) return false;
+    const pesos = cs.map(c => (PERS[c.pers] || PERS.bruto).peso * (c.carga ? 2.5 : 1) * (c.cubierto ? 0.3 : 1));
+    const total = pesos.reduce((a, x) => a + x, 0);
+    if (Math.random() >= total / (total + Math.max(1, heroesVivos))) return false;
+    let x = Math.random() * total, c = cs[0];
+    for (let k = 0; k < cs.length; k++) { x -= pesos[k]; if (x <= 0) { c = cs[k]; break; } }
+    const e = A.ENEMIGOS[r.clave], id = idDe(S, c), o = "e" + ri;
+    const atk = r.atk + r.atkMod - (r.est && r.est.debil ? 2 : 0), rr = d(20);
+    A.fx({ tipo: "ataque", actor: o, objetivo: id, corre: true });
+    if (!(rr === 20 || (rr !== 1 && rr + atk >= c.ca)) || (r.est && r.est.ciego && Math.random() < 0.5)) {
+      A.fx({ tipo: "numero", objetivo: id, texto: "FALLO", color: A.RP.hueso[3] });
+      A.log(`${r.nombre} → ${c.nombre}: ${rr} ${atk >= 0 ? "+" : "−"}${Math.abs(atk)} vs CA ${c.ca} → falla`, "ok");
+      return true;
+    }
+    let dmg = Math.max(1, A.tirar(e.dano[0] * (rr === 20 ? 2 : 1), e.dano[1], e.dano[2] + (r.danoExtra || 0)));
+    if (c.cubierto) dmg = Math.max(1, Math.ceil(dmg / 2));
+    golpear(S, c, dmg, `${r.nombre} → ${c.nombre}: ${rr} vs CA ${c.ca}${c.cubierto ? " (a cubierto)" : ""}`);
+    if (r.drena && r.hp > 0) { const cu = Math.max(1, Math.floor(dmg / 2)); r.hp = Math.min(r.hpMax, r.hp + cu); }
+    return true;
+  }
+  function golpear(S, c, dmg, linea) {
+    const id = idDe(S, c);
+    c.hp = Math.max(0, c.hp - dmg);
+    A.fx({ tipo: "golpe", objetivo: id, fuerte: dmg >= 8 });
+    A.fx({ tipo: "numero", objetivo: id, texto: "-" + dmg, color: A.RP.sangre[4] });
+    let t = `${linea} → ${dmg} de daño`;
+    if (c.hp <= 0) {
+      if (c.lealtad >= 8 && !c.aguante) { c.aguante = true; c.hp = 1; t += `. ¡${c.nombre} aguanta en pie por vosotros!`; A.fx({ tipo: "numero", objetivo: id, texto: "¡AGUANTA!", color: A.RP.bronce[4], fila: 2 }); }
+      else { A.log(t + ".", "ko"); morir(S, c); return; }
+    }
+    A.log(t + ".", "ko");
+  }
+  /* Ataques a todo el grupo: también les alcanzan. */
+  function golpeArea(S, r, dmg) {
+    vivosC(S).forEach(c => { const n = Math.max(1, c.cubierto ? Math.ceil(dmg / 2) : dmg); A.fx({ tipo: "magia", objetivo: idDe(S, c), rampa: A.RP.fuego }); golpear(S, c, n, `${r ? r.nombre : "El golpe"} alcanza a ${c.nombre}`); });
+  }
+
+  /* ---------- Después de cada victoria ---------- */
+  function trasCombate(S, cb, sc, extra) {
+    normalizar(S);
+    const a = Math.max(0, S.acto);
+    vivosC(S).forEach(c => {
+      c.cubierto = false; c.carga = false;
+      const cu = Math.min(c.hpMax - c.hp, Math.ceil(c.hpMax * 0.3));
+      if (cu > 0) c.hp += cu;
+      /* A cada carácter le gusta una cosa. */
+      if (c.pers === "bruto" && (cb.elite || cb.jefe)) cambiarLealtad(S, c, 1, extra, "le encantan las peleas gordas");
+      if (c.pers === "sanador" && !cb.caidos && Math.random() < 0.35) cambiarLealtad(S, c, 1, extra, "nadie ha caído");
+      if (c.pers === "arcano" && cb.combos >= 2) cambiarLealtad(S, c, 1, extra, "le fascinan vuestros combos");
+      if (c.botinPropio) { extra.push(`${c.nombre} se ha guardado ${c.botinPropio} po`); c.botinPropio = 0; }
+      if (c.contrato !== null && c.contrato !== undefined) {
+        c.contrato--;
+        if (c.contrato <= 0) {
+          if (c.temporal) despedir(S, c.clave, "temporal", extra);
+          else if (c.lealtad >= 8) { c.contrato = null; extra.push(`${c.nombre} se queda gratis`); A.log(`${c.nombre}: «Se acabó el contrato… pero me quedo. Gratis. No se lo digáis a nadie.»`, "nivel"); }
+          else if (!S.compaPend) S.compaPend = { clave: c.clave, tipo: "contrato" };
+        }
+      }
+    });
+    /* Lealtad por los suelos: se largan con vuestro oro. */
+    vivosC(S).forEach(c => {
+      if (c.lealtad > 1 || Math.random() >= 0.4 || (S.compaPend && S.compaPend.clave === c.clave)) return;
+      const n = 8 + 4 * a;
+      let total = 0;
+      S.players.forEach(p => { const q = Math.min(p.oro, n); p.oro -= q; total += q; });
+      S.sequito = S.sequito.filter(x => x !== c);
+      S.compTraidores = (S.compTraidores || []).concat(c.clave);
+      extra.push(`${c.nombre} se larga con ${total} po`);
+      A.fx({ tipo: "anuncio", texto: `${c.nombre} se larga`, sub: `Con ${total} po vuestras`, tono: "ko" });
+      A.log(`Mientras repartís el botín, ${c.nombre} desaparece… con ${total} po de vuestras bolsas.`, "ko");
+    });
+    /* De vez en cuando un compañero os pide algo. */
+    S.compaCuenta = (S.compaCuenta || 0) + 1;
+    if (!S.compaPend && vivosC(S).length && S.compaCuenta >= 2 && Math.random() < 0.3) {
+      const c = azar(vivosC(S));
+      S.compaPend = { clave: c.clave, tipo: c.pers };
+    }
+    if (S.compaPend && !sc.esJefe && !(S.siguiente || []).some(x => x.nodo === "compa")) {
+      S.compaCuenta = 0;
+      S.siguiente = [{ nodo: "compa" }].concat(S.siguiente || []);
+    }
+  }
+  function alEmpezarActo(S) {
+    normalizar(S);
+    vivosC(S).forEach(c => { escalar(S, c, true); c.aguante = false; if (c.lealtad >= 5 && c.lealtad < 10 && Math.random() < 0.5) cambiarLealtad(S, c, 1, null, "un acto más juntos"); });
+  }
+
+  /* ---------- Escena: un compañero os pide algo (lealtad) ---------- */
+  const o = (txt, t, fx, x) => Object.assign({ txt, stat: null, ok: { t, fx: fx || {} } }, x || {});
+  function escena(S) {
+    S = S || S_();
+    const pend = S.compaPend;
+    S.compaPend = null;
+    const c = pend && lista(S).find(x => x.clave === pend.clave && !x.muerto);
+    if (!c) return { tipo: "prueba", titulo: "Un rato de calma", texto: "Os sentáis un momento a recuperar el aliento.", opciones: [o("Seguir", "Seguís adelante.", {})] };
+    const L = n => ({ [c.clave]: n }), a = Math.max(0, S.acto), parte = 6 + 3 * a, coste = (perfil(c.clave) || {}).coste || 10;
+    const base = { tipo: "prueba", viaje: true, compa: c.clave };
+    if (pend.tipo === "contrato") return Object.assign(base, { titulo: `${c.nombre}: fin del contrato`,
+      texto: `${c.nombre} se cruza de brazos: «El trato era el que era. Si queréis que siga, pagad. Si no, aquí nos despedimos.»`,
+      opciones: [o(`Renovar el contrato (−${coste} po c/u)`, `${c.nombre} se guarda las monedas: «Tres peleas más. Y luego hablamos.»`, { oro: -coste, compaContrato: c.clave, lealtad: L(1) }),
+        o("Despedirse", `${c.nombre} cuenta su paga, asiente y se pierde por el camino.`, { compaAdios: c.clave })] });
+    if (pend.tipo === "ladron") return Object.assign(base, { titulo: `${c.nombre} quiere su parte`,
+      texto: `${c.nombre} se planta delante de la bolsa común: «Yo también he sangrado por esto. Mi parte. Ahora. O me la cobro yo cuando no miréis.»`,
+      opciones: [o(`Darle su parte (−${parte} po c/u)`, `${c.nombre} cuenta las monedas dos veces y sonríe: «Así da gusto.»`, { oro: -parte, lealtad: L(2) }),
+        o("Dejar que elija un recuerdo del botín", `Se queda vuestra mejor poción: «Para emergencias. Mías.»`, { pocion: -1, lealtad: L(1) }),
+        o("Ni un cobre más", `${c.nombre} no dice nada. Pero ya no os mira igual.`, { lealtad: L(-2) })] });
+    if (pend.tipo === "bruto") return Object.assign(base, { titulo: `${c.nombre} quiere elegir`,
+      texto: `${c.nombre} señala unas huellas enormes que se meten en la maleza: «Siempre decidís vosotros. Hoy elijo yo. ¡Vamos a por eso!»`,
+      opciones: [o("Dejarle elegir", `${c.nombre} ruge de alegría y se adentra en la maleza. Algo ruge de vuelta.`, { lealtad: L(2), combate: azar((A.ACTOS[a] || A.ACTOS[0]).enemigos), xp: 2 }),
+        o("Hoy mandamos nosotros", `${c.nombre} da una patada a una piedra. «Aburridos.»`, { lealtad: L(-1) })] });
+    if (pend.tipo === "sanador") return Object.assign(base, { titulo: `${c.nombre} no pasa de largo`,
+      texto: `Un viajero herido gime junto al camino. ${c.nombre} ya se está arrodillando: «Necesito una de vuestras pociones. No me miréis así.»`,
+      opciones: [(S.zurron && S.zurron.pocion > 0) ? o("Darle una poción", "El viajero se recupera y os bendice. Os sentís un poco mejores personas.", { pocion: -1, lealtad: L(2), moral: 1, xp: 3 }) : null,
+        o("Ayudarle con lo que haya (−5 po c/u)", "Vendas, agua y unas monedas para el camino. El viajero llora de gratitud.", { oro: -5, lealtad: L(1), moral: 1 }),
+        o("No hay tiempo", `${c.nombre} os mira largo rato antes de levantarse. No dice nada en todo el día.`, { lealtad: L(-2), moral: -1 })].filter(Boolean) });
+    return Object.assign(base, { titulo: `${c.nombre} ha encontrado algo`,
+      texto: `${c.nombre} se ha quedado embobado ante unas runas talladas en una piedra: «¡Dadme un rato! Una noche, como mucho. Esto puede cambiarlo todo.»`,
+      opciones: [o("Acampar para que las estudie (−1 comida)", `Al amanecer, ${c.nombre} os enseña lo que ha descifrado: un truco que os sirve a todos.`, { comida: -1, lealtad: L(2), xp: 4, pm: 3 }),
+        o("Seguir adelante", `${c.nombre} copia las runas a toda prisa en la manga. «Bárbaros.»`, { lealtad: L(-1) })] });
+  }
+
+  /* ---------- Efectos (aplicarFx de juego.js) ---------- */
+  function aplicarFx(S, f, out, actor) {
+    if (!S || !f) return;
+    normalizar(S);
+    const nombrados = f.lealtad ? Object.keys(f.lealtad) : [];
+    if (f.lealtad) Object.keys(f.lealtad).forEach(k => {
+      const cs = k === "*" ? vivosC(S) : vivosC(S).filter(c => c.clave === k);
+      cs.forEach(c => cambiarLealtad(S, c, f.lealtad[k], out));
+    });
+    /* Decisiones morales: a cada uno le sientan de una manera. */
+    if (f.moral && actor) vivosC(S).forEach(c => {
+      if (nombrados.includes(c.clave)) return;
+      const et = (perfil(c.clave) || {}).etica || 0;
+      if (et) cambiarLealtad(S, c, Math.sign(f.moral) * et, out, f.moral * et > 0 ? "aprueba lo que habéis hecho" : "no le gusta lo que habéis hecho");
+    });
+    if (f.cadios) despedir(S, f.cadios, "historia", out);
+    if (f.compaAdios) despedir(S, f.compaAdios, "contrato", out);
+    if (f.compaContrato) { const c = vivosC(S).find(x => x.clave === f.compaContrato); if (c) c.contrato = (perfil(c.clave) || {}).combates || 3; }
+  }
+
+  /* ---------- Acciones desde la ficha (data-juego="comp") ---------- */
+  function accion(v) {
+    const S = S_();
+    if (!S || S.combate) return;
+    const [k, clave] = String(v).split(":"), c = vivosC(S).find(x => x.clave === clave);
+    if (!c) return;
+    if (k === "despedir") { despedir(S, clave, "despido"); A.guardar(); A.render(); return; }
+    if (k === "oro") {
+      const n = costeParte(S), marca = clavePaso(S);
+      if (c.regalo === marca) return A.rechazar(`${c.nombre} ya ha recibido su parte en este tramo.`);
+      if (S.players.some(p => p.alma > 0 && p.oro < n)) return A.rechazar("No tenéis oro suficiente para eso.");
+      S.players.forEach(p => { p.oro = Math.max(0, p.oro - n); });
+      c.regalo = marca;
+      cambiarLealtad(S, c, c.codicia || (perfil(c.clave) || {}).codicia ? 3 : 2, null, "su parte del botín");
+      A.fx({ tipo: "anuncio", texto: `${c.nombre} sonríe`, sub: `Su parte del botín · lealtad ${c.lealtad}/10`, tono: "cura" });
+      A.guardar(); A.render();
+    }
+  }
+  const costeParte = S => 6 + 3 * Math.max(0, S.acto);
+  const clavePaso = S => `${S.acto}:${S.mapa ? S.mapa.fila : 0}`;
+
+  /* ---------- Vista: escenario, grupo, turnos y ficha ---------- */
+  function vista(S) {
+    return lista(S).map(c => ({ nombre: c.nombre, corto: corto(c.nombre), look: c.look, hp: c.hp, max: c.hpMax, caido: !!c.muerto || c.hp <= 0, lealtad: c.lealtad, fila: "detras", estados: [] }));
+  }
+  /* Nombre corto para la placa del escenario: "Hermana Brena" → "Brena", "Gorrak Rompecráneos" → "Gorrak". */
+  const corto = n => { const p = String(n || "").split(/[ ,(]/).filter(Boolean); return /^(hermana?|sor|fray|el|la|don|doña|sir|maese)$/i.test(p[0] || "") && p[1] ? p[1] : p[0] || ""; };
+  const nombreTurno = (S, x) => ((lista(S)[x.k] || {}).nombre || "Compañero");
+  const corazones = l => { const n = Math.round(l / 2); return "♥".repeat(n) + "♡".repeat(5 - n); };
+  const retrato = (c, tam) => `<canvas class="retrato" data-tam="${tam}" data-look='${A.esc(JSON.stringify(c.look))}'></canvas>`;
+  function cara(S, a) { const c = lista(S)[a.k]; return c ? retrato(c, 22) : "<b>?</b>"; }
+  function htmlGrupo(S) {
+    const cs = lista(S).filter(c => !c.muerto);
+    if (!cs.length) return "";
+    return `<div class="compa-col">${cs.map(c => {
+      const pct = Math.round((100 * Math.max(0, c.hp)) / Math.max(1, c.hpMax));
+      return `<button type="button" class="compa-mini h-${humor(c.lealtad).toLowerCase()}${pct <= 30 ? " grave" : ""}" data-ui="compania" aria-label="${A.esc(c.nombre)}, lealtad ${c.lealtad}">${retrato(c, 20)}<span class="cm-vida"><i style="width:${pct}%"></i></span><em>♥${c.lealtad}</em></button>`;
+    }).join("")}</div>`;
+  }
+  function htmlModal(S, mio) {
+    normalizar(S);
+    const cs = vivosC(S), libre = mio && !S.combate, n = costeParte(S), marca = clavePaso(S);
+    const fichas = cs.map(c => {
+      const C = perfil(c.clave) || {}, P = PERS[c.pers] || PERS.bruto, pobre = S.players.some(p => p.alma > 0 && p.oro < n);
+      return `<div class="compa-ficha h-${humor(c.lealtad).toLowerCase()}"><canvas class="retrato-grande" data-tam="72" data-look='${A.esc(JSON.stringify(c.look))}'></canvas>
+        <div><h3>${A.esc(c.nombre)}</h3><p class="compa-rol">${P.rol}${c.contrato ? ` · contrato: ${c.contrato} combate${c.contrato > 1 ? "s" : ""}` : ""}</p>
+        <p class="cifras">PG ${c.hp}/${c.hpMax} · CA ${c.ca} · ${c.bajas || 0} baja${c.bajas === 1 ? "" : "s"}</p>
+        <p class="compa-leal"><span class="corazones">${corazones(c.lealtad)}</span> <b>${humor(c.lealtad)}</b> · ${c.lealtad}/10</p>
+        <small>${A.esc(C.desc || "")}${c.lealtad <= 2 ? " <b class='ko'>No os quita ojo… ni a vuestras bolsas.</b>" : c.lealtad >= 8 ? " Daría la vida por vosotros (+2 al daño y aguanta un golpe mortal por acto)." : ""}</small></div></div>
+        ${libre ? `<div class="menu dos">${A.boton(`data-juego="comp" data-v="oro:${c.clave}" data-tipo="apoyo"`, "Darle su parte", `−${n} po c/u`, c.regalo === marca ? "Ya la tiene en este tramo" : "Sube su lealtad", c.regalo === marca || pobre)}${A.boton(`data-juego="comp" data-v="despedir:${c.clave}"`, "Despedir", "", "Se va para siempre", false)}</div>` : ""}`;
+    }).join("");
+    const caidos = (S.compCaidos || []).map(x => A.esc(x.nombre)), idos = (S.compTraidores || []).map(k => A.esc((perfil(k) || { nombre: k }).nombre));
+    return `<h2>Compañía</h2>${cs.length ? fichas : `<p class="quien">Nadie os acompaña ahora mismo. En el camino, en la taberna y en las mazmorras hay quien busca grupo (máximo ${MAX}).</p>`}
+      ${!libre && cs.length ? `<p class="quien">${S.combate ? "En pleno combate no hay tiempo para charlas." : "Decide quien tiene el turno."}</p>` : ""}
+      <p class="quien">La lealtad sube si respetáis lo que les importa: su parte del botín, sus caprichos y vuestras decisiones (a la gente de bien le gustan los actos nobles; a los pícaros, no tanto). Con la lealtad por los suelos pueden traicionaros.</p>
+      ${caidos.length ? `<p class="quien">✝ Caídos: ${caidos.join(", ")}</p>` : ""}${idos.length ? `<p class="quien">Os dejaron tirados: ${idos.join(", ")}</p>` : ""}`;
+  }
+
+  /* Taberna: contratos en las tiendas (servicios). */
+  const TABERNA = {
+    taberna_brena: { nombre: "Recomendación: Hermana Brena", tipo: "servicio", efecto: "companero", companero: "brena", precio: 18, rareza: "raro", unico: true, desc: "El tabernero conoce a una clériga que busca grupo. Cura, reanima y os riñe." },
+    taberna_gorrak: { nombre: "Recomendación: Gorrak", tipo: "servicio", efecto: "companero", companero: "gorrak", precio: 20, rareza: "raro", unico: true, desc: "Un semiorco que pega fuerte y piensa poco busca compañía." },
+    taberna_lince: { nombre: "Recomendación: Lince", tipo: "servicio", efecto: "companero", companero: "lince", precio: 16, rareza: "raro", unico: true, desc: "Una ladrona mediana: remata a los heridos y vacía bolsillos." }
+  };
+  try {
+    if (typeof DATOS !== "undefined" && DATOS.OBJETOS) Object.assign(DATOS.OBJETOS, TABERNA);
+    if (typeof TIENDA !== "undefined" && TIENDA.SERVICIOS) Object.assign(TIENDA.SERVICIOS, TABERNA);
+  } catch (e) { console.error(e); }
+
+  return {
+    NUEVOS, PERS, MAX,
+    conectar(api) { A = api; },
+    reclutar: (S, clave, datos, out) => reclutar(S, clave, datos, out),
+    despedir: (S, clave, motivo, out) => despedir(S, clave, motivo, out),
+    lealtad: (S, clave, n) => { const c = vivosC(S).find(x => x.clave === clave); if (c) cambiarLealtad(S, c, n); return c ? c.lealtad : null; },
+    esta, disponible, hayHueco, vivos: vivosC, normalizar,
+    alIniciarCombate, actuar, recibeGolpe, golpeArea, trasCombate, alEmpezarActo, escena, aplicarFx, accion,
+    vista, nombreTurno, cara, htmlGrupo, htmlModal
+  };
+})();
+
+/* Dados y Mazmorras · mazmorras de varias salas.
+   Se carga antes de juego.js, que la llama desde unos pocos ganchos marcados con [MAZMORRA] y le da acceso a sus
+   piezas con MAZMORRA.conectar(api).
+
+   · Desde el Acto II, cada mapa tiene un camino opcional «Mazmorra» (MAZMORRA.insertar, justo después de generarMapa).
+   · Dentro hay un grafo pequeño de 6 a 9 salas que se ve como minimapa: puerta cerrada con llave, trampas (tiradas
+     para desactivarlas o esquivarlas), acertijos y palancas, combates con monstruos de la mazmorra del acto, un
+     prisionero que se puede unir al grupo (companeros.js), un guardián (élite) y la cámara del tesoro al fondo.
+   · El botín de la mazmorra (oro y objetos de cofres y alijos) va a una bolsa que se cobra al salir:
+     retirarse a tiempo conserva lo encontrado; llegar al tesoro lo multiplica.
+   · Cada sala se resuelve con las escenas de siempre (prueba, enigma, combate): al acabar, S.siguiente devuelve a la
+     mazmorra ({ nodo: "mazmorra" }). Moverse entre salas se vota en línea como el resto de decisiones (jugada "maz").
+
+   Estado (JSON plano): S.maz = { id, nombre, tema, estado: "umbral" | "dentro" | "fuera", salas: [{ x, y, t, nombre, fondo,
+   hecho, visto, ... }], pasos: [{ a, b, llave }], pos, llaves: [], bolsa: { oro, objetos } }. */
+const MAZMORRA = (() => {
+  "use strict";
+  let A = null;
+  const S_ = () => (A ? A.S() : null);
+  const azar = a => a[Math.floor(Math.random() * a.length)];
+  const baraja = a => { const b = a.slice(); for (let k = b.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [b[k], b[j]] = [b[j], b[k]]; } return b; };
+  const COLS = 4, FILAS = 4;
+
+  /* ---------- Una mazmorra por acto (desde el II) ---------- */
+  const TEMAS = {
+    1: { nombre: "Las Criptas del Olvido", fondos: ["cripta", "sotano"], enemigos: ["esqueleto", "rata", "cubo", "mimico"],
+      guardian: { clave: "esqueleto", nombre: "El Carcelero de Huesos", entra: "Un esqueleto enorme arrastra un manojo de llaves y una cadena con bola.", victoria: "El Carcelero se desmorona. Entre sus huesos, el manojo de llaves aún tintinea." },
+      intro: "Una escalera cubierta de raíces baja hacia unas criptas que nadie visita desde hace siglos. Dicen que los nobles se enterraban con sus joyas.",
+      salas: ["Sala de los nichos", "Pasillo de las calaveras", "Osario", "Capilla profanada", "Galería de columnas", "Celda inundada", "Escalera rota", "Cámara de los sarcófagos"] },
+    2: { nombre: "Las Mazmorras de Varkhul", fondos: ["sotano", "cripta"], enemigos: ["armadura", "esqueleto", "lobo", "mimico"],
+      guardian: { clave: "armadura", nombre: "El Caballero Hueco", entra: "Una armadura vacía se levanta de su pedestal. Dentro no hay nadie… y aun así respira.", victoria: "La armadura se desarma pieza a pieza. Lo que la movía se escapa como un suspiro." },
+      intro: "Bajo el castillo, los calabozos de Varkhul. Los prisioneros que entraron nunca salieron, pero su oro sí se quedó abajo.",
+      salas: ["Calabozo", "Sala de los grilletes", "Bodega de los toneles", "Armería oxidada", "Pozo del castillo", "Pasadizo de los guardias", "Sala del verdugo", "Cocina de la tropa"] },
+    3: { nombre: "Las Minas de Ascua", fondos: ["mina", "forja", "guarida"], enemigos: ["kobold", "elemental", "golem"],
+      guardian: { clave: "golem", nombre: "El Guardián de Magma", entra: "La pared se mueve: un gólem de roca fundida se despega de la veta y os cierra el paso.", victoria: "El gólem se enfría hasta quedar en piedra negra. En su pecho brilla un corazón de oro." },
+      intro: "Las viejas minas enanas, abandonadas cuando el dragón despertó. La veta de oro sigue ahí… y algo la custodia.",
+      salas: ["Galería de vagonetas", "Pozo de lava", "Veta de cristal", "Fundición abandonada", "Túnel del eco", "Puente de raíles", "Cámara de los picos", "Respiradero"] },
+    4: { nombre: "El Nido de la Tejedora", fondos: ["telarana", "abismo", "ruinas"], enemigos: ["arana", "sombra", "diablillo"],
+      guardian: { clave: "arana", nombre: "La Tejedora de Sombras", entra: "Del techo baja, despacio, una araña del tamaño de un carro. Teje mientras os mira.", victoria: "La Tejedora se encoge sobre sí misma. Sus hilos, sin ella, se deshacen como humo." },
+      intro: "Una grieta del Abismo cubierta de seda. Los capullos que cuelgan del techo tienen forma de persona. Algunos todavía brillan con joyas.",
+      salas: ["Cámara de capullos", "Puente de seda", "Pozo sin fondo", "Sala de los ojos", "Nido de huevos", "Galería de los ecos", "Altar de hilo", "Garganta negra"] }
+  };
+  const tema = acto => TEMAS[Math.min(4, Math.max(1, acto))];
+
+  /* El camino de la mazmorra: un nodo de las filas 2 a 5 que fuera combate, suceso o misterio. */
+  function insertar(mapa, acto) {
+    if (!mapa || !mapa.filas || acto < 1) return;
+    const T = tema(acto);
+    const cand = [];
+    mapa.filas.forEach((fila, f) => { if (f >= 2 && f <= 5 && fila.length >= 2) fila.forEach(n => { if (["combate", "evento", "misterio"].includes(n.tipo)) cand.push(n); }); });
+    if (!cand.length) return;
+    const n = azar(cand);
+    n.tipo = "mazmorra"; n.fondo = T.fondos[0]; n.rasgo = null; n.clima = null; delete n.lugar;
+    n.pista = azar(["Una escalera que baja a la oscuridad", "Un portón de hierro entreabierto", "Aire frío que sale de la tierra", "Huesos y monedas junto a una reja"]);
+  }
+
+  /* ---------- Generación: árbol de salas en una rejilla de 4×4 ---------- */
+  function generar(S, id) {
+    const a = Math.max(1, S.acto), T = tema(a);
+    const N = Math.min(8, 5 + a + (Math.random() < 0.5 ? 1 : 0) - 1); /* sin contar el tesoro: 5–8 (+1 tesoro = 6–9) */
+    const en = (x, y) => x >= 0 && y >= 0 && x < COLS && y < FILAS;
+    const salas = [{ x: 1 + (Math.random() < 0.5 ? 1 : 0), y: FILAS - 1, padre: -1, dist: 0 }], pasos = [];
+    const ocupada = (x, y) => salas.some(s => s.x === x && s.y === y);
+    const libres = s => [[0, -1], [1, 0], [-1, 0], [0, 1]].map(([dx, dy]) => [s.x + dx, s.y + dy]).filter(([x, y]) => en(x, y) && !ocupada(x, y));
+    for (let g = 0; salas.length < N && g < 200; g++) {
+      const con = salas.filter(s => libres(s).length);
+      if (!con.length) break;
+      /* Se prefiere crecer hacia arriba (más hondo) y desde las salas más lejanas. */
+      const s = Math.random() < 0.6 ? con.slice().sort((p, q) => q.dist - p.dist)[0] : azar(con);
+      const ls = libres(s), arriba = ls.filter(([, y]) => y < s.y);
+      const [x, y] = arriba.length && Math.random() < 0.55 ? azar(arriba) : azar(ls);
+      salas.push({ x, y, padre: salas.indexOf(s), dist: s.dist + 1 });
+      pasos.push({ a: salas.indexOf(s), b: salas.length - 1, llave: null });
+    }
+    /* El guardián, en la sala más honda con sitio al lado para la cámara del tesoro. */
+    const lejos = salas.map((s, i) => i).filter(i => i > 0).sort((p, q) => salas[q].dist - salas[p].dist);
+    let jefe = lejos.find(i => libres(salas[i]).length);
+    if (jefe === undefined) jefe = lejos[0];
+    const hueco = libres(salas[jefe]);
+    let tesoro;
+    if (hueco.length) {
+      const [x, y] = azar(hueco);
+      salas.push({ x, y, padre: jefe, dist: salas[jefe].dist + 1 });
+      tesoro = salas.length - 1;
+      pasos.push({ a: jefe, b: tesoro, llave: null });
+    } else { tesoro = jefe; jefe = salas[jefe].padre > 0 ? salas[jefe].padre : jefe; }
+    salas.forEach(s => { s.t = "vacia"; });
+    salas[0].t = "entrada"; salas[tesoro].t = "tesoro"; if (jefe !== tesoro) salas[jefe].t = "jefe";
+    /* La puerta del guardián está cerrada: la llave está en otra sala que no esté detrás. */
+    const pj = pasos.find(p => p.b === jefe);
+    /* Todo lo que cuelga del guardián queda detrás de su puerta (ahí no puede estar la llave). */
+    const detras = new Set(salas.map((s, i) => i).filter(i => { for (let k = i; k >= 0; k = salas[k].padre) if (k === jefe) return true; return false; }).concat(tesoro));
+    const resto = salas.map((s, i) => i).filter(i => !detras.has(i) && i !== 0);
+    if (pj && resto.length) {
+      pj.llave = "hierro";
+      const camino = new Set(); for (let i = salas[jefe].padre; i > 0; i = salas[i].padre) camino.add(i);
+      const fuera = resto.filter(i => !camino.has(i));
+      salas[azar(fuera.length ? fuera : resto)].t = "llave";
+    }
+    const tipos = baraja(["combate", "trampa", "acertijo", "prisionero"]).concat(baraja(["combate", "palancas", "fuente", "cofre", "trampa", "combate"]));
+    resto.filter(i => salas[i].t === "vacia").forEach((i, k) => { salas[i].t = tipos[k] || "vacia"; });
+    /* Al menos un combate antes del guardián. */
+    if (!salas.some(s => s.t === "combate")) { const v = resto.find(i => !["llave"].includes(salas[i].t)); if (v !== undefined) salas[v].t = "combate"; }
+    const nombres = baraja(T.salas);
+    salas.forEach((s, i) => {
+      s.nombre = s.t === "entrada" ? "La entrada" : s.t === "tesoro" ? "La cámara del tesoro" : s.t === "jefe" ? `La guarida del guardián` : nombres[i % nombres.length];
+      s.fondo = i === 0 ? T.fondos[0] : s.t === "jefe" || s.t === "tesoro" ? T.fondos[T.fondos.length - 1] : azar(T.fondos);
+      s.hecho = s.t === "entrada" || s.t === "vacia"; s.visto = i === 0; s.visitada = i === 0;
+      delete s.padre;
+      if (s.t === "combate") s.enemigo = azar(T.enemigos.filter(k => A.ENEMIGOS[k]));
+      if (s.t === "cofre") { s.trampa = Math.random() < 0.3; s.objeto = Math.random() < 0.45; }
+      if (s.t === "palancas") s.buena = Math.floor(Math.random() * 3);
+      if (s.t === "trampa") s.clase = azar(Object.keys(TRAMPAS));
+      if (s.t === "acertijo") s.acertijo = Math.floor(Math.random() * ACERTIJOS.length);
+    });
+    return { id, nombre: T.nombre, tema: a, estado: "umbral", salas, pasos, pos: 0, llaves: [], bolsa: { oro: 0, objetos: 0 } };
+  }
+
+  /* ---------- Contenido de las salas ---------- */
+  const TRAMPAS = {
+    dardos: { titulo: "Losas con agujeros", texto: "Las paredes están llenas de agujeritos y el suelo de losas sueltas. Huele a aceite y a veneno viejo.",
+      ops: [["Buscar el mecanismo y desactivarlo", "raz", "Un clic seco: los dardos se quedan dentro de la pared.", "¡Fiuuu! Una lluvia de dardos os acribilla."],
+        ["Cruzar a la carrera", "ani", "Pasáis antes de que el primer dardo salga.", "Demasiado lentos: los dardos os alcanzan."],
+        ["Avanzar pegados a la pared, losa a losa", "tem", "Paso a paso, sin pisar ni una losa suelta.", "Una losa cede bajo vuestros pies."]] },
+    foso: { titulo: "El suelo cede", texto: "Una alfombra podrida cubre todo el suelo de la sala. Debajo, algo suena hueco.",
+      ops: [["Tantear el suelo con una lanza", "tem", "Encontráis el borde del foso y lo rodeáis.", "El suelo se hunde: caéis entre pinchos."],
+        ["Saltar por encima", "ani", "Un salto limpio por encima del foso.", "Os quedáis cortos y os agarráis al borde como podéis."],
+        ["Calcular dónde están los apoyos", "raz", "Las vigas siguen ahí: cruzáis por encima.", "Las cuentas no salen: crack."]] },
+    gas: { titulo: "Niebla verdosa", texto: "De unas rejillas del suelo sale un vapor verde que pica en los ojos. Al fondo, la salida.",
+      ops: [["Taparse la boca y cruzar aguantando la respiración", "ani", "Salís al otro lado tosiendo, pero enteros.", "Tragáis demasiado gas."],
+        ["Buscar la válvula que lo cierra", "raz", "Una rueda oxidada detrás de una losa: el gas se detiene.", "Tocáis lo que no debíais y sale más gas."],
+        ["Esperar a que se disipe, rezando", "tem", "La niebla baja y pasáis sin problema.", "La niebla no baja. Al final cruzáis igual."]] },
+    pendulo: { titulo: "Cuchillas que oscilan", texto: "Tres cuchillas enormes cuelgan del techo y barren el pasillo de lado a lado. Tic, tac.",
+      ops: [["Contar el ritmo y pasar entre ellas", "tem", "Tic, tac… ¡ahora! Pasáis uno a uno.", "Alguien se adelanta un segundo."],
+        ["Atascar el mecanismo", "raz", "Una cuña en el engranaje y las cuchillas se paran en seco.", "El engranaje escupe la cuña."],
+        ["Bloquearlas con el escudo y empujar", "ani", "¡Clang! Las cuchillas rebotan y pasáis.", "El golpe os tira al suelo."]] }
+  };
+  const ACERTIJOS = [
+    { p: "Cuanto más le quitas, más grande se hace. ¿Qué es?", r: ["Un agujero", "Una deuda", "Una sombra", "Un río"] },
+    { p: "Vuela sin alas y llora sin ojos. ¿Qué es?", r: ["Una nube", "Un fantasma", "Un murciélago", "El viento"] },
+    { p: "Tengo ciudades sin casas, ríos sin agua y bosques sin árboles. ¿Qué soy?", r: ["Un mapa", "Un sueño", "Un desierto", "Un tapiz"] },
+    { p: "Si me nombras, desaparezco. ¿Quién soy?", r: ["El silencio", "Un secreto", "La oscuridad", "Un nombre"] },
+    { p: "Cuanto más seca, más moja. ¿Qué es?", r: ["La toalla", "La arena", "La sal", "La esponja"] },
+    { p: "Tiene dientes y no muerde, tiene cabeza y no piensa. ¿Qué es?", r: ["Un ajo", "Una llave", "Un peine", "Una sierra"] },
+    { p: "Todos me pisan, pero yo no piso a nadie; todos preguntan por mí y yo no pregunto por nadie. ¿Qué soy?", r: ["El camino", "La sombra", "El suelo de la taberna", "La alfombra"] }
+  ];
+  const o = (txt, t, fx, x) => Object.assign({ txt, stat: null, ok: { t, fx: fx || {} } }, x || {});
+  const tr = (txt, stat, cd, okT, okFx, koT, koFx) => ({ txt, stat, cd, ok: { t: okT, fx: okFx || {} }, ko: { t: koT, fx: koFx || {} } });
+  function escenaSala(S, i) {
+    const M = S.maz, s = M.salas[i], a = Math.max(1, S.acto), T = tema(M.tema), mz = extra => ({ maz: Object.assign({ sala: i }, extra || {}) });
+    const base = { fondo: s.fondo, titulo: s.nombre, mazmorra: M.nombre };
+    if (s.t === "combate") {
+      const k = s.enemigo && A.ENEMIGOS[s.enemigo] ? s.enemigo : azar(T.enemigos.filter(x => A.ENEMIGOS[x]));
+      return Object.assign(base, { tipo: "combate", enemigo: k, titulo: `${s.nombre}: ${A.ENEMIGOS[k].nombre}`,
+        victoria: { t: azar(["La sala queda en silencio. Solo se oye gotear el agua.", "Los restos del enemigo se quedan en la penumbra. Seguís adelante.", "Ganáis la sala. Algo más hondo os ha oído."]), fx: Object.assign({ xp: 5 + 2 * a, oro: 6 + 3 * a }, mz()) } });
+    }
+    if (s.t === "jefe") {
+      const G = T.guardian, k = A.ENEMIGOS[G.clave] ? G.clave : T.enemigos[0];
+      return Object.assign(base, { tipo: "combate", esElite: true, enemigo: k, titulo: G.nombre, guardian: G.nombre, texto: G.entra,
+        victoria: { t: G.victoria, fx: Object.assign({ xp: 10 + 3 * a, oro: 12 + 4 * a }, mz({ bolsa: { oro: 10 + 5 * a } })) } });
+    }
+    if (s.t === "trampa") {
+      const Tr = TRAMPAS[s.clase] || TRAMPAS.dardos, cd = 10 + a, dano = -(3 + a);
+      return Object.assign(base, { tipo: "prueba", titulo: `${s.nombre}: ${Tr.titulo.toLowerCase()}`, texto: Tr.texto,
+        opciones: Tr.ops.map(([txt, st, okT, koT], k) => tr(txt, st, cd + (k === 1 ? 1 : 0), okT, Object.assign({ xp: 3 }, mz(k === 0 ? { bolsa: { oro: 4 + 2 * a } } : null)), koT, Object.assign({ almaTodos: dano }, mz()))) });
+    }
+    if (s.t === "acertijo") {
+      const Q = ACERTIJOS[s.acertijo % ACERTIJOS.length], buena = Q.r[0], res = baraja(Q.r);
+      return Object.assign(base, { tipo: "enigma", titulo: `${s.nombre}: la puerta que habla`, texto: `Una cara de piedra abre los ojos en mitad de la pared y retumba: «${Q.p}»`,
+        respuestas: res, correcta: res.indexOf(buena),
+        ok: { t: "La cara sonríe y la pared se abre: detrás hay un hueco lleno de monedas.", fx: Object.assign({ xp: 4 }, mz({ bolsa: { oro: 12 + 5 * a, objetos: Math.random() < 0.35 ? 1 : 0 } })) },
+        ko: { t: "«Error», dice la cara, y escupe una llamarada antes de cerrar los ojos para siempre.", fx: Object.assign({ almaTodos: -(2 + a) }, mz()) } });
+    }
+    if (s.t === "palancas") {
+      const pos = ["la de la izquierda", "la del centro", "la de la derecha"], q = A.hayClase("picaro", "explorador", "mago");
+      const pista = q ? ` ${q.nombre} se fija en que ${pos[s.buena]} tiene el mango más gastado que las otras.` : "";
+      const bien = { t: "La reja sube con un chirrido: detrás, un alijo olvidado.", fx: Object.assign({ xp: 3 }, mz({ bolsa: { oro: 10 + 5 * a, objetos: 1 } })) };
+      const mal = { t: "¡Clac! Se abre una trampilla y os llueven piedras. La reja no se mueve.", fx: Object.assign({ almaTodos: -(2 + a) }, mz()) };
+      return Object.assign(base, { tipo: "prueba", titulo: `${s.nombre}: tres palancas`, texto: `Tres palancas oxidadas junto a una reja. Tras ella se adivina el brillo de algo valioso.${pista}`,
+        opciones: pos.map((t, k) => ({ txt: `Bajar ${t}`, stat: null, ok: k === s.buena ? bien : mal })).concat([tr("Forzar la reja a lo bruto", "ani", 14 + a, "Los barrotes ceden. El alijo es vuestro.", bien.fx, "La reja ni se inmuta. Os hacéis daño en los hombros.", Object.assign({ almaTodos: -2 }, mz()))]) });
+    }
+    if (s.t === "prisionero") {
+      const k = candidatoPrisionero(S), C = k && A.COMPANEROS[k];
+      if (!C) return Object.assign(base, { tipo: "prueba", titulo: `${s.nombre}: una celda`, texto: "En una celda, un esqueleto abraza un saquito. Ya no lo va a necesitar.",
+        opciones: [o("Coger el saquito", "Dentro hay monedas y una poción.", Object.assign({ pocion: 1 }, mz({ bolsa: { oro: 8 + 3 * a } })))] });
+      const hueco = typeof COMPANEROS_X === "undefined" || COMPANEROS_X.hayHueco(S);
+      return Object.assign(base, { tipo: "prueba", titulo: `${s.nombre}: alguien en la celda`, texto: `Entre barrotes oxidados, ${C.nombre} os mira con los ojos hinchados: «¡Sacadme de aquí! Os lo pagaré. De la forma que sea.»`,
+        opciones: [hueco ? o(`Liberar a ${C.nombre} y que se una`, `${C.nombre} se frota las muñecas: «No lo olvidaré.» Y lo dice en serio.`, Object.assign({ companero: k, lealtad: { [k]: 2 }, xp: 2 }, mz())) : null,
+          o("Liberarle y dejarle marchar", "Os da las gracias, una poción que escondía y se pierde corriendo hacia la salida.", Object.assign({ moral: 1, pocion: 1, xp: 3 }, mz())),
+          o("Dejarle ahí", "Sus gritos os acompañan un buen rato por los pasillos.", Object.assign({ moral: -1 }, mz({ bolsa: { oro: 5 + 2 * a } })))].filter(Boolean) });
+    }
+    if (s.t === "fuente") return Object.assign(base, { tipo: "prueba", titulo: `${s.nombre}: una fuente`, texto: "Un caño de bronce con cara de león echa agua en una pila. En la oscuridad, el agua brilla un poco.",
+      opciones: [tr("Beber", "tem", 10 + a, "El agua está fría y limpia: os sentís como nuevos.", Object.assign({ curaPct: 0.35 }, mz()), "Sabe a hierro… y a algo peor.", Object.assign({ almaTodos: -3 }, mz())),
+        o("Llenar un frasco", "Por si acaso. Nunca se sabe.", Object.assign({ pocion: 1 }, mz())), o("Ni tocarla", "Mejor no tentar a la suerte.", mz())] });
+    if (s.t === "cofre") {
+      const oro = 8 + 4 * a, botin = { oro, objetos: s.objeto ? 1 : 0 };
+      return Object.assign(base, { tipo: "prueba", titulo: `${s.nombre}: un cofre`, texto: "Un cofre de hierro entre los escombros. Tiene el candado roto… o eso parece.",
+        opciones: [s.trampa ? o("Abrirlo sin más", "¡Una aguja envenenada en la cerradura! Al menos el botín sigue ahí.", Object.assign({ almaTodos: -(2 + a) }, mz({ bolsa: botin }))) : o("Abrirlo sin más", "La tapa cede: monedas y algo más.", mz({ bolsa: botin })),
+          tr("Examinarlo antes de tocarlo", "raz", 10 + a, s.trampa ? "Una aguja escondida en la cerradura: la desmontáis y abrís sin peligro." : "No hay trampa. Lo abrís con calma.", Object.assign({ xp: 2 }, mz({ bolsa: botin })),
+            "No veis nada raro… y la aguja os pincha igual.", Object.assign(s.trampa ? { almaTodos: -(2 + a) } : {}, mz({ bolsa: botin })))] });
+    }
+    if (s.t === "llave") return Object.assign(base, { tipo: "prueba", titulo: `${s.nombre}: la llave de hierro`, texto: "Un esqueleto sentado en un trono de huesos lleva colgada del cuello una llave de hierro enorme. Parece dormido. Los esqueletos no duermen.",
+      opciones: [tr("Cogerla con mucho cuidado", "tem", 10 + a, "Ni un crujido. La llave es vuestra.", Object.assign({ xp: 2 }, mz({ llave: "hierro" })), "El trono se derrumba encima de vosotros… pero tenéis la llave.", Object.assign({ almaTodos: -(2 + a) }, mz({ llave: "hierro" }))),
+        tr("Arrancarla de un tirón", "ani", 9 + a, "¡Zas! La cabeza del esqueleto rueda por el suelo. La llave, en vuestra mano.", mz({ llave: "hierro" }), "El esqueleto os muerde la mano antes de deshacerse. Tenéis la llave.", Object.assign({ almaTodos: -(1 + a) }, mz({ llave: "hierro" })))] });
+    return null;
+  }
+  function candidatoPrisionero(S) {
+    const X = typeof COMPANEROS_X !== "undefined" ? COMPANEROS_X : null;
+    const libre = k => A.COMPANEROS[k] && (!X || X.disponible(S, k));
+    const nuevos = ["brena", "gorrak", "lince"].filter(libre);
+    if (nuevos.length) return azar(nuevos);
+    const viejos = ["ulrika", "fizwick", "thrain", "sauce"].filter(libre);
+    return viejos.length ? azar(viejos) : null;
+  }
+
+  /* ---------- Escena principal (crearEscena("mazmorra")) ---------- */
+  function escena(S) {
+    S = S || S_();
+    const id = `${S.acto}:${S.mapa ? S.mapa.fila : 0}:${S.mapa ? S.mapa.col : 0}`;
+    if (!S.maz || S.maz.id !== id) S.maz = generar(S, id);
+    const M = S.maz, s = M.salas[M.pos];
+    return { tipo: "mazmorra", titulo: M.estado === "umbral" ? M.nombre : s.nombre, fondo: s.fondo, mazmorra: M.nombre };
+  }
+  const vecinos = (M, i) => M.pasos.filter(p => p.a === i || p.b === i).map(p => ({ j: p.a === i ? p.b : p.a, p }));
+  const DIR = (M, i, j) => { const a = M.salas[i], b = M.salas[j]; return b.y < a.y ? "Norte" : b.y > a.y ? "Sur" : b.x > a.x ? "Este" : "Oeste"; };
+  const ICONO = { entrada: "mz_escalera", combate: "combate", jefe: "elite", tesoro: "tesoro", trampa: "mz_trampa", acertijo: "evento", palancas: "mz_palanca", prisionero: "mz_cadenas", fuente: "mz_fuente", cofre: "oro", llave: "mz_llave", vacia: "" };
+  const QUE = { combate: "Monstruos", jefe: "Guardián", tesoro: "Tesoro", trampa: "Trampa", acertijo: "Acertijo", palancas: "Palancas", prisionero: "Prisionero", fuente: "Fuente", cofre: "Cofre", llave: "Llave", vacia: "Pasillo", entrada: "Salida" };
+  /* Lo que se adivina desde la puerta: el guardián y el tesoro se ven; lo demás, solo al entrar. */
+  const seVe = s => s.visitada || s.t === "jefe" || s.t === "tesoro";
+  const DESC = {
+    entrada: "La escalera por la que bajasteis. Por ahí se vuelve a la luz.", vacia: "Un pasillo húmedo. El eco de vuestros pasos se pierde a lo lejos.",
+    combate: "Restos de la pelea por el suelo.", jefe: "La guarida del guardián, ahora en silencio.", trampa: "La trampa ya no es un peligro.",
+    acertijo: "La cara de piedra ya no habla.", palancas: "Las tres palancas, quietas para siempre.", prisionero: "Una celda vacía.", fuente: "El agua sigue manando.",
+    cofre: "Un cofre vacío.", llave: "Un trono de huesos sin nadie encima.", tesoro: "Oro hasta las rodillas."
+  };
+  function render(el, cx) {
+    const S = S_(), M = S && S.maz;
+    if (!M) { el.innerHTML = ""; return; }
+    const T = tema(M.tema), s = M.salas[M.pos], b = A.boton;
+    const v = (k, chip) => cx.conVotos("maz", k, chip), vot = k => (A.votosDe("maz", k).mio ? ' data-votado="1"' : "");
+    if (M.estado === "umbral") {
+      el.innerHTML = `<p class="sello mazmorra">Mazmorra · ${M.salas.length} salas</p><h2>${A.esc(M.nombre)}</h2><p class="texto">${T.intro}</p>
+        <ul class="maz-reglas"><li>Al fondo espera <b>${A.esc(T.guardian.nombre)}</b>, tras una puerta cerrada con llave.</li><li>Trampas, acertijos y monstruos. Lo que encontréis va a la bolsa: si os retiráis, os lo quedáis.</li><li>Ahí dentro no se puede acampar.</li></ul>
+        ${cx.quienV("Decide")}<div class="menu">${b(`data-juego="maz" data-v="entrar" data-tipo="apoyo"${vot("entrar")}`, "Bajar a la mazmorra", v("entrar", ""), "Botín grande… si salís", cx.offV)}${b(`data-juego="maz" data-v="salir"${vot("salir")}`, "Pasar de largo", v("salir", ""), "Volver al mapa", cx.offV)}</div>`;
+      A.pintarIconos(el);
+      return;
+    }
+    const ady = vecinos(M, M.pos), tieneLlave = M.llaves.includes("hierro");
+    /* Minimapa: rejilla con las salas vistas, pasillos y puertas. */
+    const xs = M.salas.map(q => q.x), ys = M.salas.map(q => q.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const W = x1 - x0 + 1, H = y1 - y0 + 1, px = x => ((x - x0 + 0.5) / W) * 100, py = y => ((y - y0 + 0.5) / H) * 100;
+    const visible = i => M.salas[i].visto;
+    const lineas = M.pasos.filter(p => visible(p.a) && visible(p.b)).map(p => {
+      const A_ = M.salas[p.a], B_ = M.salas[p.b], h = A_.y === B_.y;
+      const l = Math.min(px(A_.x), px(B_.x)), t = Math.min(py(A_.y), py(B_.y));
+      const st = h ? `left:${l}%;top:${py(A_.y)}%;width:${Math.abs(px(A_.x) - px(B_.x))}%` : `left:${px(A_.x)}%;top:${t}%;height:${Math.abs(py(A_.y) - py(B_.y))}%`;
+      return `<i class="maz-paso ${h ? "h" : "v"}${p.llave ? " cerrada" : ""}" style="${st}">${p.llave ? `<canvas data-icono="mz_candado" data-tam="14"></canvas>` : ""}</i>`;
+    }).join("");
+    const celdas = M.salas.map((q, i) => {
+      if (!q.visto) return "";
+      const aqui = i === M.pos, vec = ady.find(x => x.j === i), cerrada = vec && vec.p.llave && !tieneLlave, ic = seVe(q) ? ICONO[q.t] : q.hecho ? "" : "misterio";
+      const vt = vec ? A.votosDe("maz", "ir:" + i) : { n: 0 };
+      const attrs = vec && !cx.offV && !cerrada && !(!s.hecho && !q.visitada) ? `data-juego="maz" data-v="ir:${i}"${vt.mio ? ' data-votado="1"' : ""}` : "disabled";
+      return `<button type="button" class="maz-sala${aqui ? " aqui" : ""}${q.hecho ? " hecha" : ""}${q.visitada ? "" : " nueva"}${vec ? " ady" : ""}${cerrada ? " cerrada" : ""} t-${seVe(q) ? q.t : "oculta"}" style="left:${px(q.x)}%;top:${py(q.y)}%" ${attrs} aria-label="${A.esc(q.visitada ? q.nombre : "Sala sin explorar")}">
+        ${ic ? `<canvas data-icono="${ic}" data-tam="${q.t === "tesoro" || q.t === "jefe" ? 22 : 18}"></canvas>` : "<b>·</b>"}${aqui ? `<em class="maz-aqui">▼</em>` : ""}${vt.n ? `<span class="votos">${vt.n}</span>` : ""}</button>`;
+    }).join("");
+    const mapa = `<div class="maz-mapa" style="aspect-ratio:${W} / ${H}">${lineas}${celdas}</div>`;
+    const pend = !s.hecho;
+    const bolsa = [M.bolsa.oro ? `${M.bolsa.oro} po` : "", M.bolsa.objetos ? `${M.bolsa.objetos} objeto${M.bolsa.objetos > 1 ? "s" : ""}` : "", tieneLlave ? "llave de hierro" : ""].filter(Boolean).join(" · ") || "vacía";
+    const salidas = ady.map(({ j, p }) => {
+      const q = M.salas[j], cerrada = p.llave && !tieneLlave;
+      const tit = `${DIR(M, M.pos, j)}: ${q.visitada ? A.esc(q.nombre) : seVe(q) ? QUE[q.t] : "Sala sin explorar"}`;
+      const sub = cerrada ? "Puerta cerrada · hace falta una llave" : p.llave ? "Abrís la puerta con la llave de hierro" : q.visitada ? (q.hecho ? "Ya explorada" : "Queda algo pendiente") : q.t === "jefe" ? "Algo grande respira ahí dentro" : q.t === "tesoro" ? "Brilla al fondo" : "¿Qué habrá?";
+      return b(`data-juego="maz" data-v="ir:${j}"${vot("ir:" + j)}`, tit, v("ir:" + j, cerrada ? "Cerrada" : ""), pend && !q.visitada ? "Primero, lo de esta sala (o retroceded)" : sub, cx.offV || cerrada || (pend && !q.visitada));
+    }).join("");
+    el.innerHTML = `<p class="sello mazmorra">${A.esc(M.nombre)}</p><h2>${A.esc(s.nombre)}</h2>
+      <div class="maz-cuerpo">${mapa}<div class="maz-info"><p class="texto">${pend ? "Lo que hay aquí sigue esperándoos." : DESC[s.t] || ""}</p><p class="maz-bolsa"><canvas data-icono="oro" data-tam="16"></canvas><span>Bolsa: <b>${bolsa}</b></span></p></div></div>
+      ${cx.quienV("Decide")}<div class="menu">${pend ? b(`data-juego="maz" data-v="sala" data-tipo="ataque"${vot("sala")}`, s.t === "combate" || s.t === "jefe" ? "¡A por ellos!" : "Enfrentarse a lo que hay", v("sala", ""), "No se puede seguir sin resolver esta sala", cx.offV) : ""}${salidas}
+      ${b(`data-juego="maz" data-v="salir"${vot("salir")}`, "Retirarse con el botín", v("salir", ""), `Salís con lo que lleváis (${bolsa})`, cx.offV)}</div>`;
+    A.pintarIconos(el);
+  }
+
+  /* ---------- Jugadas (data-juego="maz") ---------- */
+  function sub(S, sc) {
+    S.siguiente = [{ nodo: "mazmorra" }].concat((S.siguiente || []).filter(x => x.nodo !== "mazmorra"));
+    S.esc = sc; S.fase = "elegir"; S.resultado = null; S.botin = [];
+    A.log(`${S.maz.nombre} · ${sc.titulo}`, "esc");
+    if (sc.tipo === "combate") {
+      if (sc.texto) A.fx({ tipo: "anuncio", texto: sc.guardian || sc.titulo, sub: sc.texto, tono: "ko" });
+      A.iniciarCombate(sc);
+      /* El guardián lleva su nombre (más el apellido de élite). */
+      const r = S.combate && S.combate.rivales[0];
+      if (r && sc.guardian) { r.nombre = sc.guardian + (r.mod ? ` ${r.mod.nombre}` : ""); A.guardar(); A.render(); }
+      return;
+    }
+    if (sc.tipo === "prueba") A.opcionDeClase(sc);
+    A.guardar(); A.render();
+  }
+  function entrarSala(S, i) {
+    const M = S.maz, s = M.salas[i];
+    if (s.t === "tesoro") return salir(S, true);
+    const sc = escenaSala(S, i);
+    if (!sc) { s.hecho = true; A.guardar(); return A.render(); }
+    sub(S, sc);
+  }
+  function irA(S, j) {
+    const M = S.maz, s = M.salas[M.pos];
+    const v = vecinos(M, M.pos).find(x => x.j === j);
+    if (!v || (!s.hecho && !M.salas[j].visitada)) return;
+    if (v.p.llave) {
+      if (!M.llaves.includes(v.p.llave)) return A.rechazar("La puerta está cerrada. Hace falta una llave.");
+      v.p.llave = null;
+      A.log("La llave de hierro gira con un chasquido y la puerta se abre.", "ok");
+      A.fx({ tipo: "anuncio", texto: "¡La puerta se abre!", sub: "La llave de hierro encaja", tono: "turno" });
+    }
+    M.pos = j;
+    const q = M.salas[j];
+    q.visitada = true; q.visto = true;
+    vecinos(M, j).forEach(x => { M.salas[x.j].visto = true; });
+    const nd = A.nodoActual(); if (nd) nd.fondo = q.fondo;
+    A.sonar("pasos");
+    A.fx({ tipo: "viaje" });
+    if (!q.hecho) return entrarSala(S, j);
+    S.esc = escena(S);
+    A.guardar(); A.render();
+  }
+  function salir(S, completa) {
+    const M = S.maz, a = Math.max(1, S.acto), efectos = [];
+    if (completa) {
+      M.bolsa.oro += 25 + 12 * a; M.bolsa.objetos += 2;
+      const libres = Object.keys(A.RELIQUIAS).filter(k => !(S.reliquias || []).includes(k) && !A.RELIQUIAS[k].maldita);
+      if (libres.length) A.ganarReliquia(azar(libres), efectos);
+      efectos.push(...A.aplicarFx({ xp: 6 + 2 * a }));
+      M.salas.forEach(q => { if (q.t === "tesoro") { q.hecho = true; q.visitada = true; } });
+    }
+    if (M.bolsa.oro) efectos.unshift(...A.aplicarFx({ oro: M.bolsa.oro }));
+    S.botin = [];
+    for (let k = 0; k < M.bolsa.objetos; k++) S.botin.push(A.sacarBotin(completa || Math.random() < 0.4));
+    if (S.botin.length) { A.anunciarBotin(); efectos.push(`${S.botin.length} objeto${S.botin.length > 1 ? "s" : ""} de la bolsa`); }
+    const vacia = !M.bolsa.oro && !M.bolsa.objetos && !completa;
+    M.estado = "fuera";
+    S.siguiente = (S.siguiente || []).filter(x => x.nodo !== "mazmorra");
+    S.esc = Object.assign(escena(S), { titulo: completa ? "La cámara del tesoro" : `Salís de ${M.nombre.replace(/^(Las|Los|El|La) /, x => x.toLowerCase())}` });
+    S.fase = "resultado";
+    S.resultado = { ok: true, tipo: vacia ? "huida" : "cofre", linea: null, efectos,
+      texto: completa ? "Monedas de mil reinos, joyas de muertos ilustres y algo que aún late con magia. Cargáis todo lo que podéis y subís a la luz." : vacia ? "Subís las escaleras con las manos vacías. Al menos seguís enteros." : "Mejor salir con algo que no salir. Subís a la luz con la bolsa a cuestas." };
+    A.log(completa ? `¡Tesoro de ${M.nombre}!` : `Os retiráis de ${M.nombre}.`, "ok");
+    if (completa) { A.fx({ tipo: "victoria" }); A.fx({ tipo: "anuncio", texto: "¡El tesoro de la mazmorra!", sub: M.nombre, tono: "turno" }); A.sonar("botin"); }
+    A.guardar(); A.render();
+  }
+  function accion(v) {
+    const S = S_(), M = S && S.maz;
+    if (!M || !S.esc || S.esc.tipo !== "mazmorra" || S.fase === "resultado" || S.combate) return;
+    const [k, n] = String(v).split(":");
+    if (k === "entrar" && M.estado === "umbral") {
+      M.estado = "dentro";
+      vecinos(M, 0).forEach(x => { M.salas[x.j].visto = true; });
+      A.log(`Bajáis a ${M.nombre.replace(/^(Las|Los|El|La) /, x => x.toLowerCase())}.`, "esc");
+      A.fx({ tipo: "anuncio", texto: M.nombre, sub: "La luz se queda atrás", tono: "turno" });
+      S.esc = escena(S);
+      A.guardar(); return A.render();
+    }
+    if (k === "salir") {
+      if (M.estado === "umbral") { M.estado = "fuera"; A.log("Pasáis de largo. Hay puertas que es mejor no abrir.", "esc"); return (S.siguiente || []).length ? A.procesarSiguiente() : A.volverAlMapa(); }
+      return salir(S, false);
+    }
+    if (M.estado !== "dentro") return;
+    if (k === "sala" && !M.salas[M.pos].hecho) return entrarSala(S, M.pos);
+    if (k === "ir") return irA(S, +n);
+  }
+
+  /* ---------- Efectos de las salas (aplicarFx de juego.js) ---------- */
+  function aplicarFx(S, f, out) {
+    if (!S || !f || !f.maz || !S.maz) return;
+    const M = S.maz, z = f.maz, s = M.salas[z.sala];
+    if (s) s.hecho = true;
+    if (z.llave && !M.llaves.includes(z.llave)) { M.llaves.push(z.llave); out.push("Llave de hierro"); }
+    if (z.bolsa) {
+      if (z.bolsa.oro) { M.bolsa.oro += z.bolsa.oro; out.push(`+${z.bolsa.oro} po a la bolsa`); }
+      if (z.bolsa.objetos) { M.bolsa.objetos += z.bolsa.objetos; out.push("+1 objeto a la bolsa"); }
+    }
+  }
+  /* Texto del botón de seguir tras una sala. */
+  const etiquetaSeguir = S => (S && S.maz && S.maz.estado === "dentro" && (S.siguiente || []).some(x => x.nodo === "mazmorra") ? "Seguir explorando" : null);
+
+  /* ---------- Iconos (ICONOS_HD, 20×20) y cartel del cruce ---------- */
+  try {
+    const { Rejilla, Capa, RAMPAS: R, CONTORNO } = PX;
+    const N = 20, C = () => new Capa(N, N), nuevo = () => new Rejilla(N, N);
+    const pon = (g, x, y, rampa, i) => { if (g.get(x, y)) g.set(x, y, rampa[i], rampa); };
+    const ICON = {
+      mazmorra() {
+        const g = nuevo();
+        C().rect(2, 6, 16, 13).ell(10, 7, 8, 5).pintar(g, R.piedra, { relieve: 2 });
+        C().rect(5, 9, 10, 10).ell(10, 9, 5, 4).pintar(g, R.sombra, { plano: 0 });
+        for (let x = 6; x <= 14; x += 2) for (let y = 7; y < 19; y++) if (g.get(x, y) && (y > 8 || Math.abs(x - 10) < 4)) g.set(x, y, R.hierro[2], R.hierro);
+        for (let x = 5; x < 15; x++) { if (g.get(x, 12)) g.set(x, 12, R.hierro[3], R.hierro); if (g.get(x, 16)) g.set(x, 16, R.hierro[1], R.hierro); }
+        for (const [x, y] of [[3, 9], [16, 9], [3, 14], [16, 14]]) g.set(x, y, R.piedra[1], R.piedra);
+        g.set(2, 4, R.fuego[3]).set(17, 4, R.fuego[3]).set(2, 5, R.fuego[2]).set(17, 5, R.fuego[2]);
+        return g.contorno();
+      },
+      mz_llave() {
+        const g = nuevo();
+        C().ell(6, 6, 4.5, 4.5).quitarEll(6, 6, 2, 2).pintar(g, R.hierro, { relieve: 2 });
+        C().linea(9, 9, 17, 17, 2).pintar(g, R.hierro, { relieve: 1 });
+        C().rect(13, 15, 2, 4).rect(15, 13, 4, 2).pintar(g, R.hierro, { relieve: 1 });
+        return g.contorno();
+      },
+      mz_candado() {
+        const g = nuevo();
+        C().ell(10, 7, 5, 5).quitarEll(10, 7, 2.5, 2.5).quitarRect(0, 9, N, 11).pintar(g, R.hierro, { relieve: 1.5 });
+        C().rect(4, 9, 12, 9).pintar(g, R.bronce, { relieve: 2 });
+        g.set(10, 12, CONTORNO).set(10, 13, CONTORNO).set(10, 14, CONTORNO).set(9, 12, CONTORNO).set(11, 12, CONTORNO);
+        return g.contorno();
+      },
+      mz_trampa() {
+        const g = nuevo();
+        C().rect(1, 15, 18, 4).pintar(g, R.piedra, { relieve: 1.5 });
+        for (let k = 0; k < 4; k++) C().poly([[2 + k * 4.5, 15], [4.2 + k * 4.5, 4 + (k % 2) * 3], [6.4 + k * 4.5, 15]]).pintar(g, R.hierro, { relieve: 1.2, min: 2 });
+        for (let k = 0; k < 4; k++) pon(g, Math.round(4.2 + k * 4.5), 5 + (k % 2) * 3, R.sangre, 3);
+        return g.contorno();
+      },
+      mz_palanca() {
+        const g = nuevo();
+        C().rect(3, 13, 14, 5).pintar(g, R.piedra, { relieve: 2 });
+        C().linea(10, 14, 15, 4, 2).pintar(g, R.hierro, { relieve: 1 });
+        C().ell(15.5, 3.5, 2.5, 2.5).pintar(g, R.sangre, { relieve: 1.5 });
+        C().rect(8, 12, 5, 3).pintar(g, R.bronce, { relieve: 1 });
+        return g.contorno();
+      },
+      mz_cadenas() {
+        const g = nuevo();
+        for (let k = 0; k < 4; k++) C().ell(5 + k * 3.4, 4 + k * 3.6, 2.6, 2.1).quitarEll(5 + k * 3.4, 4 + k * 3.6, 1, 0.6).pintar(g, R.hierro, { relieve: 1.2 });
+        C().ell(15, 16, 3.5, 3).quitarEll(15, 16, 1.6, 1.2).pintar(g, R.hierro, { relieve: 1.5 });
+        return g.contorno();
+      },
+      mz_fuente() {
+        const g = nuevo();
+        C().ell(10, 15, 8, 3.5).rect(2, 15, 16, 3).pintar(g, R.piedra, { relieve: 2 });
+        C().ell(10, 14.5, 6, 2).pintar(g, R.mar, { relieve: 1.5 });
+        C().rect(9, 3, 2, 11).pintar(g, R.mar, { plano: 3 });
+        C().ell(10, 3, 2.5, 2).pintar(g, R.mar, { relieve: 1 });
+        g.set(7, 6, R.mar[4]).set(13, 7, R.mar[4]).set(6, 9, R.mar[3]).set(14, 10, R.mar[3]);
+        return g.contorno();
+      },
+      mz_escalera() {
+        const g = nuevo();
+        for (let k = 0; k < 5; k++) C().rect(2 + k * 3, 3 + k * 3, 16 - k * 3, 3).pintar(g, R.piedra, { relieve: 1.5 });
+        C().rect(2, 3, 2, 15).pintar(g, R.sombra, { plano: 1 });
+        return g.contorno();
+      }
+    };
+    window.ICONOS_HD = window.ICONOS_HD || {};
+    Object.assign(window.ICONOS_HD, ICON);
+    /* En el cruce cenital la mazmorra tiene su propio cartel. */
+    if (window.CENITAL && window.CENITAL.cartel) {
+      const cartel = window.CENITAL.cartel;
+      window.CENITAL.cartel = tipo => {
+        if (tipo !== "mazmorra") return cartel(tipo);
+        const g = new Rejilla(16, 16);
+        new Capa(16, 16).rect(1, 5, 14, 11).ell(8, 5, 7, 4).pintar(g, R.piedra, { relieve: 2 });
+        new Capa(16, 16).rect(4, 7, 8, 9).ell(8, 7, 4, 3).pintar(g, R.sombra, { plano: 0 });
+        for (let x = 5; x <= 11; x += 2) for (let y = 6; y < 16; y++) if (g.get(x, y) && y > 6) g.set(x, y, R.hierro[2], R.hierro);
+        return g.contorno();
+      };
+    }
+  } catch (e) { console.error("iconos de mazmorra", e); }
+
+  return { TEMAS, conectar(api) { A = api; }, insertar, escena, render, accion, aplicarFx, etiquetaSeguir, generar: (S, id) => generar(S, id || "prueba") };
+})();
+
 /* Dados y Mazmorras · diario de viaje: lo que el grupo ha visto, sabe y ha decidido.
    Se carga antes de juego.js; juego.js lo llama con ganchos marcados [DIARIO] y le da sus piezas con DIARIO.conectar(api).
 
@@ -48501,7 +49567,7 @@ function permitido(k, uid) {
   return !!p && (p.uid === uid || (!!red.doc && red.doc.host === uid && ausente(p.uid)));
 }
 /* Votaciones: en línea, el camino y las decisiones las vota el grupo (15 s; si hay empate, manda quien tiene el turno). */
-const VOTABLES = new Set(["nodo", "op", "resp", "final"]);
+const VOTABLES = new Set(["nodo", "op", "resp", "final", "maz"]); /* [MAZMORRA] moverse por la mazmorra también se vota */
 const hayVotacion = () => !!(S && S.online && S.players.length > 1);
 const contextoVoto = () => `${S.modo}:${S.mapa ? S.mapa.fila : ""}:${S.esc ? S.esc.titulo : ""}:${S.fase}`;
 function votantes() {
@@ -49120,6 +50186,9 @@ function aplicarFx(f = {}, actor) {
   /* Campañas (campanas.js): efectos campana, cmarca, cquita, cpista y cadios. */
   if (typeof CAMPANAS !== "undefined") CAMPANAS.aplicarFx(S, f, out, actor);
   if (VB) VB.aplicarFx(S, f, actor, out); /* [VILLABRUMA] fx.mh: pasos de la misión personal */
+  /* [COMPAÑEROS] lealtad, cadios y contratos · [MAZMORRA] llaves, salas resueltas y bolsa de la mazmorra. */
+  if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.aplicarFx(S, f, out, actor);
+  if (typeof MAZMORRA !== "undefined") MAZMORRA.aplicarFx(S, f, out);
   out.push(...ganarXp(f.xp));
   return out;
 }
@@ -49830,8 +50899,8 @@ function pistaDe(tipo) {
 }
 /* Caminos que se ven en el mapa sin haberlos pisado: tiendas, élites y hogueras siempre;
    lo demás con la brújula, el mapa del tesoro o la linterna. */
-const conocido = n => !!n && (n.hecho || n.revelado || n.tipo === "jefe" || ["tienda", "elite", "hoguera", "trama", "auxilio", "favor", "secreto"].includes(n.tipo) || !!(S && S.mapa && S.mapa.revelado) || reliquia("linterna"));
-const NOMBRE_NODO = { combate: "Combate", elite: "Élite", evento: "Suceso", misterio: "Misterio", altar: "Altar maldito", tesoro: "Cofre", tienda: "Tienda", hoguera: "Hoguera", jefe: "Jefe", inicio: "Salida", forja: "Forja", santuario: "Santuario", ruinas: "Ruinas", trama: "Trama", auxilio: "¡Auxilio!", favor: "Favor", secreto: "Secreto" };
+const conocido = n => !!n && (n.hecho || n.revelado || n.tipo === "jefe" || ["tienda", "elite", "hoguera", "trama", "auxilio", "favor", "secreto", "mazmorra"].includes(n.tipo) || !!(S && S.mapa && S.mapa.revelado) || reliquia("linterna"));
+const NOMBRE_NODO = { combate: "Combate", elite: "Élite", evento: "Suceso", misterio: "Misterio", altar: "Altar maldito", tesoro: "Cofre", tienda: "Tienda", hoguera: "Hoguera", jefe: "Jefe", inicio: "Salida", forja: "Forja", santuario: "Santuario", ruinas: "Ruinas", trama: "Trama", auxilio: "¡Auxilio!", favor: "Favor", secreto: "Secreto", mazmorra: "Mazmorra", compa: "Compañía" };
 /* Rasgos de los caminos: se ven en la tarjeta y pasan algo al llegar. */
 const RASGOS = {
   trampas: { nombre: "Trampas", desc: "El suelo esconde cepos" },
@@ -49889,6 +50958,9 @@ const VICTORIAS_JEFE = [
 ];
 
 function crearEscena(tipo) {
+  /* [MAZMORRA] y [COMPAÑEROS]: escenas propias (mazmorra.js y companeros.js). */
+  if (tipo === "mazmorra" && typeof MAZMORRA !== "undefined") return MAZMORRA.escena(S);
+  if (tipo === "compa" && typeof COMPANEROS_X !== "undefined") return COMPANEROS_X.escena(S);
   const A = ACTOS[S.acto];
   const nd = nodoActual(), R = rutaDe(nd);
   /* Trama de la campaña (campanas.js); si no hay escena, es un suceso. */
@@ -50135,6 +51207,8 @@ function siguienteActo() {
     S.mapa.filas.slice(1, 3).forEach(f => f.forEach(n => { n.revelado = true; if (n.pistaReal) { n.pista = n.pistaReal; delete n.pistaReal; } }));
     log(`Porque salvasteis a ${conArticulo(AL.nombre)}, sabéis qué os espera en los primeros tramos de este acto.`, "ok");
   });
+  if (typeof MAZMORRA !== "undefined") MAZMORRA.insertar(S.mapa, S.acto); /* [MAZMORRA] un camino opcional con mazmorra desde el Acto II */
+  if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.alEmpezarActo(S); /* [COMPAÑEROS] crecen con el acto y se curan */
   if (!S.vistos.lugares.includes(S.acto)) S.vistos.lugares.push(S.acto);
   /* Los caídos no se levantan solos: hay que descansar (o pasar por una hoguera). */
   S.historia = S.historia || {};
@@ -50224,8 +51298,8 @@ function escenaViaje() {
   const cv = typeof CAMPANAS !== "undefined" && CAMPANAS.escenaViaje(S);
   if (cv) return cv;
   /* A veces alguien se ofrece a acompañaros. */
-  if (!S.companero && Math.random() < 0.28) {
-    const ids = Object.keys(COMPANEROS).filter(k => !(S.vistosComp || []).includes(k));
+  if (hayHuecoCompa() && Math.random() < 0.28) {
+    const ids = Object.keys(COMPANEROS).filter(k => !(S.vistosComp || []).includes(k) && (typeof COMPANEROS_X === "undefined" || COMPANEROS_X.disponible(S, k)));
     if (ids.length) {
       const id = azarDe(ids), C = COMPANEROS[id];
       S.vistosComp = (S.vistosComp || []).concat(id);
@@ -50431,7 +51505,7 @@ function generarGenero(clave) {
   const consumibles = sortear(Object.keys(TIENDA.CONSUMIBLES).concat(["superior", "bendicion", "fuego", "sueno"]), 3 + (reliquia("tasador") ? 1 : 0), peso);
   const servicios = sortear(Object.keys(TIENDA.SERVICIOS).filter(id => {
     const o = OBJETOS[id];
-    return !(o.efecto === "mascota" && S.mascota && S.mascota.clave === o.mascota) && !(o.efecto === "companero" && S.companero);
+    return !(o.efecto === "mascota" && S.mascota && S.mascota.clave === o.mascota) && !(o.efecto === "companero" && (!hayHuecoCompa() || (typeof COMPANEROS_X !== "undefined" && !COMPANEROS_X.disponible(S, o.companero))));
   }), Math.random() < 0.4 ? 2 : 1, peso);
   const propios = T.objetos.filter(id => RANURAS[OBJETOS[id].tipo]);
   const equipo = sortear([...new Set(propios.concat(BOTIN[a] || []))].filter(id => rareza(id) !== "legendario" || a >= 3), 2 + (VB ? VB.articulosExtra(S) : 0), peso); /* [VILLABRUMA] mercado */
@@ -50801,7 +51875,11 @@ const COMPANEROS = {
 };
 /* Campañas: compañeros propios de cada trama (Nieve, Ysolde, Bastian, Rasca, Corvo). */
 if (typeof CAMPANAS !== "undefined") Object.assign(COMPANEROS, CAMPANAS.COMPANEROS);
+/* [COMPAÑEROS] companeros.js: más compañeros, y todos pasan a ser miembros del grupo con PG, lealtad y muerte. */
+if (typeof COMPANEROS_X !== "undefined") Object.assign(COMPANEROS, COMPANEROS_X.NUEVOS);
+const hayHuecoCompa = () => (typeof COMPANEROS_X !== "undefined" ? COMPANEROS_X.hayHueco(S) : !S.companero);
 function unirCompanero(id, out = []) {
+  if (typeof COMPANEROS_X !== "undefined") return COMPANEROS_X.reclutar(S, id, null, out); /* [COMPAÑEROS] */
   const C = COMPANEROS[id];
   if (!C) return;
   S.companero = { clave: id, quedan: C.combates + (VB ? VB.extraCompanero(S) : 0) }; /* [VILLABRUMA] taberna III */
@@ -50809,7 +51887,8 @@ function unirCompanero(id, out = []) {
   log(`${C.nombre} se une al grupo durante ${C.combates} combates.`, "nivel");
   fx({ tipo: "anuncio", texto: `${C.nombre} se une`, sub: C.desc, tono: "turno" });
 }
-function companeroActua() {
+function companeroActua(a) {
+  if (typeof COMPANEROS_X !== "undefined") return COMPANEROS_X.actuar(S, a); /* [COMPAÑEROS] cada uno con su carácter */
   const c = S.combate, A = S.companero, C = A && COMPANEROS[A.clave];
   if (!C) return;
   const bono = Math.max(0, S.acto) * 2 + Math.floor(S.players.reduce((a, p) => a + p.nivel, 0) / S.players.length / 2);
@@ -50881,6 +51960,7 @@ const SELLO_RAZA = {
   semiorco: { sufijo: " brutal", nota: "+30 % de daño", mult: 1.3 }, tiefling: { sufijo: " infernal", nota: "maldice", extra: ["maldito", 3] },
   draconido: { sufijo: " dracónico", nota: "quema", extra: ["quemadura", 2] }, gnomo: { sufijo: " ingenioso", nota: "debilita", extra: ["debil", 3] }
 };
+const nombreCompa = a => (typeof COMPANEROS_X !== "undefined" ? COMPANEROS_X.nombreTurno(S, a) : (COMPANEROS[(S.companero || {}).clave] || { nombre: "Compañero" }).nombre);
 function companero(p) {
   const i = S.players.indexOf(p);
   for (let k = 1; k < S.players.length; k++) { const q = S.players[(i + k) % S.players.length]; if (q.alma > 0) return q; }
@@ -51000,10 +52080,11 @@ function iniciarCombate(sc) {
   const orden = S.players.map((p, i) => ({ t: "h", i, ini: d(20) + iniMod(p) }));
   rivales.forEach((r, k) => orden.push({ t: "e", r: k, ini: d(20) + ENEMIGOS[r.clave].ini }));
   if (S.mascota && MASCOTAS_DEF[S.mascota.clave]) orden.push({ t: "m", ini: d(20) + 2 });
-  if (S.companero && COMPANEROS[S.companero.clave]) orden.push({ t: "c", ini: d(20) + 3 });
+  if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.alIniciarCombate(S, c, orden, sc); /* [COMPAÑEROS] un turno por compañero; traiciones ante el jefe */
+  else if (S.companero && COMPANEROS[S.companero.clave]) orden.push({ t: "c", ini: d(20) + 3 });
   orden.sort((a, b) => b.ini - a.ini || (a.t === "h" ? -1 : 1));
   c.orden = orden;
-  log(`${rivales.length > 1 ? `¡${rivales.length} enemigos! ` : ""}Iniciativa: ${orden.map(x => `${x.t === "e" ? rivales[x.r].nombre : x.t === "m" ? MASCOTAS_DEF[S.mascota.clave].nombre : x.t === "c" ? COMPANEROS[S.companero.clave].nombre : (S.players[x.i] || {}).nombre} ${x.ini}`).join(" · ")}`);
+  log(`${rivales.length > 1 ? `¡${rivales.length} enemigos! ` : ""}Iniciativa: ${orden.map(x => `${x.t === "e" ? (c.rivales[x.r] || {}).nombre : x.t === "m" ? MASCOTAS_DEF[S.mascota.clave].nombre : x.t === "c" ? nombreCompa(x) : (S.players[x.i] || {}).nombre} ${x.ini}`).join(" · ")}`);
   S.players.forEach((p, i) => {
     if (p.raza !== "draconido" || p.alma <= 0) return;
     fx({ tipo: "ataque", actor: "h" + i });
@@ -51182,7 +52263,7 @@ async function resolverRonda(reanudar = false) {
     c.actuando = true;
     const terminar = async ms => { c.hecho = c.pos; guardar(); render(); await esperar(ms); };
     if (a.t === "m") { mascotaActua(); await terminar(600); continue; }
-    if (a.t === "c") { companeroActua(); await terminar(600); continue; }
+    if (a.t === "c") { companeroActua(a); await terminar(600); continue; }
     if (a.t === "e") { if (c.rivales[a.r].hp <= 0) { c.hecho = c.pos; continue; } await turnoEnemigo(a.r, true); if (!sigue()) return salir(); finTurnoEstados(c.rivales[a.r]); await terminar(250); continue; }
     const p = S.players[a.i];
     if (p.alma <= 0) { c.hecho = c.pos; continue; }
@@ -51224,7 +52305,7 @@ function prepararTurno() {
     if (todosCaidos()) return victoria();
     const a = c.orden[c.pos];
     if (a.t === "m") { mascotaActua(); avanzar(); continue; }
-    if (a.t === "c") { companeroActua(); avanzar(); continue; }
+    if (a.t === "c") { companeroActua(a); avanzar(); continue; }
     if (a.t === "e") { if (c.rivales[a.r].hp <= 0) { avanzar(); continue; } return turnoEnemigo(a.r); }
     const p = S.players[a.i];
     if (p.alma <= 0) { avanzar(); continue; }
@@ -51787,11 +52868,14 @@ async function turnoEnemigo(ri, enRonda = false) {
           return tx;
         });
         log(`${sp.nombre}: ${partes.join(", ")}.`, "ko");
+        if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.golpeArea(S, r, Math.max(1, Math.round(tirar(e.dano[0], e.dano[1], e.dano[2]) * (sp.mult || 1)))); /* [COMPAÑEROS] */
         render();
         await esperar(400);
         if (!sigue()) return;
       }
       for (let k = usaEsp && sp.todos ? 1 : 0; k < n; k++) {
+        /* [COMPAÑEROS] a veces el golpe va contra un compañero (no tienen minijuego de defensa). */
+        if (typeof COMPANEROS_X !== "undefined" && !(usaEsp && !sp.todos && k === 0) && COMPANEROS_X.recibeGolpe(S, r, ri, vivos().length)) { render(); await esperar(650); if (!sigue()) return; if (r.hp <= 0) break; continue; }
         const ti = heroeAlAzarVivo();
         if (ti < 0) break;
         const t = S.players[ti];
@@ -51862,6 +52946,7 @@ async function turnoEnemigo(ri, enRonda = false) {
         });
         fx({ tipo: "anuncio", texto: r.area.txt.replace(/^[^ ]+ /, "").replace(/^./, x => x.toUpperCase()), sub: r.nombre, tono: "ko" });
         if (partes.length) { fx({ tipo: "destello", color: "rgba(255,120,60,0.35)" }); log(`${r.area.txt}: ${partes.join(", ")}.`, "ko"); }
+        if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.golpeArea(S, r, d(r.area.dado)); /* [COMPAÑEROS] */
       }
       if (r.hp > 0 && r.estado && cada(r.estado.cada)) {
         const ti = heroeAlAzarVivo();
@@ -51943,7 +53028,8 @@ function victoria() {
   if (reliquia("cuerno") && Math.random() < 0.4) { const id = sortear(TIENDA.USO_COMBATE.concat(TIENDA.USO_MAPA), 1)[0]; if (id) { S.zurron[id] = (S.zurron[id] || 0) + 1; extra.push(`Cuerno de la abundancia: ${OBJETOS[id].nombre}`); } }
   if (c.combos) extra.push(`${c.combos} combo${c.combos > 1 ? "s" : ""}`);
   avanzarEncargo("sobrevivir", c.jefe ? "jefe" : c.elite ? "elite" : "combate");
-  if (S.companero && COMPANEROS[S.companero.clave]) { S.companero.quedan--; if (S.companero.quedan <= 0) { extra.push(`${COMPANEROS[S.companero.clave].nombre} se despide`); log(`${COMPANEROS[S.companero.clave].nombre} se despide y sigue su camino.`, "esc"); S.companero = null; } }
+  if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.trasCombate(S, c, sc, extra); /* [COMPAÑEROS] curas, lealtad, contratos y deserciones */
+  else if (S.companero && COMPANEROS[S.companero.clave]) { S.companero.quedan--; if (S.companero.quedan <= 0) { extra.push(`${COMPANEROS[S.companero.clave].nombre} se despide`); log(`${COMPANEROS[S.companero.clave].nombre} se despide y sigue su camino.`, "esc"); S.companero = null; } }
   if (S.players.some(p => p.raza === "satiro" && p.alma > 0)) { S.players.forEach(p => { if (p.alma > 0) p.pm = Math.min(pmMax(p), (p.pm || 0) + 2); }); extra.push("Alegría salvaje: +2 PM al grupo"); }
   const oroT = S.players.reduce((a, p) => a + pasivas(p).oro, 0);
   if (oroT) { S.players.forEach(p => { p.oro += oroT; }); extra.push(`Bolsillos hondos: +${oroT} po c/u`); }
@@ -52374,7 +53460,8 @@ function renderHudTurnos() {
     const ahora = c.fase === "resolver" && k === c.pos;
     const hecho = c.fase === "resolver" && k < c.pos;
     const cara = a.t === "h" ? `<canvas class="retrato" data-tam="22" data-look='${esc(JSON.stringify(lookConGesto(a.i)))}'></canvas>`
-      : a.t === "e" ? `<canvas data-tam="22" data-rival="enemigo:${c.rivales[a.r].clave}"></canvas>` : `<b>🐾</b>`;
+      : a.t === "e" ? (c.rivales[a.r].look ? `<canvas class="retrato" data-tam="22" data-look='${esc(JSON.stringify(c.rivales[a.r].look))}'></canvas>` : `<canvas data-tam="22" data-rival="enemigo:${c.rivales[a.r].clave}"></canvas>`)
+      : a.t === "c" && typeof COMPANEROS_X !== "undefined" ? COMPANEROS_X.cara(S, a) : `<b>🐾</b>`;
     return `<li class="${a.t === "e" ? "enemigo" : "aliado"}${muerto ? " muerto" : ""}${ahora ? " ahora" : ""}${hecho ? " hecho" : ""}">${cara}</li>`;
   }).join("");
   const clave = items + c.fase + c.pos;
@@ -52441,13 +53528,14 @@ document.addEventListener("click", ev => {
     objetivoLocal = k; if (!S.online) S.combate.objetivo = k;
     sonar("clic"); renderEscena(); sincronizarEscenario(); renderHudObjetivo();
   } else if (id[0] === "h") abrirModal({ tipo: "ficha", i: +id.slice(1) });
+  else if (id[0] === "c" && typeof COMPANEROS_X !== "undefined") abrirModal({ tipo: "compa" }); /* [COMPAÑEROS] */
 });
 function tipoRival(clave) { return typeof PNJ !== "undefined" && PNJ[clave] ? "pnj" : "enemigo"; }
 function sincronizarEscenario() {
   const sc = S.esc;
   let rivales = [];
   const colores = o => Object.keys((o && o.est) || {}).filter(k => ESTADOS[k]).map(k => ESTADOS[k].color);
-  if (S.combate) rivales = S.combate.rivales.map(r => ({ tipo: "enemigo", clave: r.clave, nombre: r.nombre, hp: r.hp, max: r.hpMax, estados: colores(r), aturdido: !!(r.est.paralisis || r.est.congelado), congelado: !!r.est.congelado,
+  if (S.combate) rivales = S.combate.rivales.map(r => ({ tipo: "enemigo", clave: r.clave, look: r.look || null /* [COMPAÑEROS] un traidor conserva su aspecto */, nombre: r.nombre, hp: r.hp, max: r.hpMax, estados: colores(r), aturdido: !!(r.est.paralisis || r.est.congelado), congelado: !!r.est.congelado,
     flota: r.clave === "elemental" || (r.clave === "dragon" && r.fase === 2), derrotado: r.hp <= 0 }));
   else if (S.resultado && S.resultado.tipo === "victoria") rivales = (S.resultado.rivales || [S.resultado.enemigo]).map(k => ({ tipo: "enemigo", clave: k, derrotado: true }));
   else if (sc && sc.pnj) rivales = [{ tipo: tipoRival(sc.pnj), clave: sc.pnj, flota: sc.pnj === "fantasma" }];
@@ -52485,7 +53573,7 @@ function sincronizarEscenario() {
   escJuego.mostrar({
     lugarMapa, verTodo, sinBarras: !!S.combate, fondo, rivales, niebla: Math.max(niebla, clima === "niebla" ? 0.55 : 0), marcha, clima, hora,
     ruta: Math.max(0, S.acto), cenital,
-    companero: S.companero && COMPANEROS[S.companero.clave] ? { clave: COMPANEROS[S.companero.clave].sprite } : null, mascota: S.mascota ? S.mascota.clave : null, objetivo: S.combate ? miObjetivo() : -1, activo: S.final || S.derrota ? -1 : S.combate ? heroeVista() : S.turno, esperaRival: !!(S.combate && S.combate.enemigoActua), actua: actorQueActua(),
+    companero: S.companero && COMPANEROS[S.companero.clave] ? { clave: COMPANEROS[S.companero.clave].sprite } : null, companeros: typeof COMPANEROS_X !== "undefined" ? COMPANEROS_X.vista(S) : [], mascota: S.mascota ? S.mascota.clave : null, objetivo: S.combate ? miObjetivo() : -1, activo: S.final || S.derrota ? -1 : S.combate ? heroeVista() : S.turno, esperaRival: !!(S.combate && S.combate.enemigoActua), actua: actorQueActua(),
     heroes: S.players.map((p, i) => ({ nombre: p.nombre, fila: filaDe(i), look: lookConGesto(i), caido: p.alma <= 0, aturdido: !!(p.est && (p.est.paralisis || p.est.congelado)), estados: S.combate ? colores(p) : [] }))
   });
 }
@@ -52495,7 +53583,7 @@ function actorQueActua() {
   if (!c || c.fase !== "resolver" || !c.actuando || !c.orden) return null;
   const a = c.orden[c.pos];
   if (!a) return null;
-  return a.t === "e" ? "e" + a.r : a.t === "c" ? "c" : a.t === "m" ? "m" : a.i !== undefined ? "h" + a.i : null;
+  return a.t === "e" ? "e" + a.r : a.t === "c" ? (a.k !== undefined ? "c" + a.k : "c") : a.t === "m" ? "m" : a.i !== undefined ? "h" + a.i : null;
 }
 function renderGrupo() {
   if (!S) return;
@@ -52512,7 +53600,7 @@ function renderGrupo() {
       <span class="barra-pm" title="Maná ${p.pm || 0}/${pmMax(p)}"><i style="width:${Math.round((100 * (p.pm || 0)) / pmMax(p))}%"></i></span>
       <span class="barra-xp"><i style="width:${pctXp(p)}%"></i></span>
       ${p.est && Object.keys(p.est).length ? `<span class="ests">${Object.keys(p.est).filter(k => ESTADOS[k]).map(k => `<i style="--c:${ESTADOS[k].color}" title="${ESTADOS[k].nombre}: ${ESTADOS[k].desc}">${ESTADOS[k].nombre.slice(0, 3)}</i>`).join("")}</span>` : ""}</span></button>`;
-  }).join("");
+  }).join("") + (typeof COMPANEROS_X !== "undefined" ? COMPANEROS_X.htmlGrupo(S) : ""); /* [COMPAÑEROS] */
   pintarRetratos($("#grupo"));
 }
 function pctXp(p) {
@@ -52748,7 +53836,7 @@ function renderEscena() {
   if (S.fase === "resultado" && S.resultado) {
     const r = S.resultado;
     const sello = r.tipo === "victoria" ? "Victoria" : r.tipo === "huida" ? "Huida" : r.tipo === "cofre" ? "¡Botín!" : r.tipo === "enigma" ? (r.ok ? "Correcto" : "Incorrecto") : r.linea ? (r.ok ? "Éxito" : "Fracaso") : "Hecho";
-    const sigue = sc.esJefe ? (S.acto >= ultimoActo() ? "Ver el tesoro" : S.acto === 3 ? "Bajar al Abismo" : "Siguiente acto") : "Volver al mapa";
+    const sigue = sc.esJefe ? (S.acto >= ultimoActo() ? "Ver el tesoro" : S.acto === 3 ? "Bajar al Abismo" : "Siguiente acto") : (typeof MAZMORRA !== "undefined" && MAZMORRA.etiquetaSeguir(S)) || "Volver al mapa";
     el.innerHTML = `${cab}<p class="sello ${r.ok ? "ok" : "ko"}">${sello}</p>${parrafo(r.texto || "")}
       ${r.efectos.length ? `<ul class="efectos">${r.efectos.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       ${S.botin.length ? `<div class="botin">${S.botin.map(tarjetaBotin).join("")}</div>` : ""}
@@ -52789,6 +53877,7 @@ function renderEscena() {
   }
   if (sc.tipo === "tienda") return renderTienda(el, p, mio);
   if (sc.tipo === "combate") return renderCombate(el, sc, p, mio);
+  if (sc.tipo === "mazmorra" && typeof MAZMORRA !== "undefined") return MAZMORRA.render(el, { mio, offV, vot, conVotos, quienV, p }); /* [MAZMORRA] */
 }
 function renderTienda(el, p, mio) {
   const t = TIENDAS[S.tienda.clave];
@@ -52859,7 +53948,7 @@ function renderCombate(el, sc, p0, mio0) {
   const apuntan = k => etiquetas.filter(e => e && (e.t === k || e.t === -2)).length;
   const lista = c.rivales.map((x, k) => `<button type="button" class="riv${k === t ? " sel" : ""}${x.hp <= 0 ? " muerto" : ""}${k === c.actua ? " actua" : ""}" ${varios && x.hp > 0 ? `data-ui="objetivo" data-k="${k}"` : `data-ui="bestia" data-k="${x.clave}"`} ${x.hp <= 0 ? "disabled" : ""}>
       <span class="rn">${plan && varios && apuntan(k) ? `<i class="apuntan" title="Héroes que le atacan esta ronda"><canvas data-icono="fisica" data-tam="12" aria-hidden="true"></canvas>${apuntan(k)}</i>` : ""}${esc(x.nombre)}</span><span class="barra-rival"><i style="width:${Math.round((100 * x.hp) / x.hpMax)}%"></i></span><b>${x.hp}/${x.hpMax}</b></button>`).join("");
-  const orden = c.orden.map((a, k) => `<li class="${k === c.pos ? "ahora" : ""}${a.t === "e" ? " rival" : a.t === "m" ? " mascota" : ""}${(a.t === "h" && S.players[a.i].alma <= 0) || (a.t === "e" && c.rivales[a.r].hp <= 0) ? " caido" : ""}">${esc(a.t === "e" ? c.rivales[a.r].nombre.split(",")[0] : a.t === "m" ? MASCOTAS_DEF[S.mascota.clave].nombre : a.t === "c" ? (COMPANEROS[(S.companero || {}).clave] || { nombre: "Compañero" }).nombre : S.players[a.i].nombre)}</li>`).join("");
+  const orden = c.orden.map((a, k) => `<li class="${k === c.pos ? "ahora" : ""}${a.t === "e" ? " rival" : a.t === "m" ? " mascota" : ""}${(a.t === "h" && S.players[a.i].alma <= 0) || (a.t === "e" && c.rivales[a.r].hp <= 0) ? " caido" : ""}">${esc(a.t === "e" ? c.rivales[a.r].nombre.split(",")[0] : a.t === "m" ? MASCOTAS_DEF[S.mascota.clave].nombre : a.t === "c" ? nombreCompa(a) : S.players[a.i].nombre)}</li>`).join("");
   /* Estado de la ronda: quién ha elegido ya, cuenta atrás y botón del anfitrión para no esperar. */
   const vivosH = S.players.map((x, i) => i).filter(i => S.players[i].alma > 0);
   const fichas = vivosH.map(i => { const x = S.players[i], pl = c.planes && c.planes[i]; return `<span class="${pl ? (pl.tipo === "nada" ? "nada" : "ok") : ""}${(S.online && x.uid === miId) || (mio && i === pi) ? " mio" : ""}"${pl && pl.tipo === "nada" ? ' title="No puede moverse esta ronda"' : ""}>${esc(x.nombre)} ${pl ? (pl.tipo === "nada" ? "✕" : "✓") : "…"}</span>`; }).join("");
@@ -52917,6 +54006,7 @@ function renderModal() {
   let html = "";
   if (modal.tipo === "ficha" && S) html = htmlFicha(S.players[modal.i]);
   if (modal.tipo === "mochila" && S) html = htmlMochila();
+  if (modal.tipo === "compa" && S && typeof COMPANEROS_X !== "undefined") html = COMPANEROS_X.htmlModal(S, turnoMio() && !ocupado && !esperandoHost); /* [COMPAÑEROS] */
   if (modal.tipo === "compendio") html = htmlCompendio(modal.pestana || "bestiario", modal.k);
   if (modal.tipo === "cronica" && S) html = `<h2>Crónica</h2><ol class="cronica-larga">${S.log.slice().reverse().map(l => `<li class="${l.cls}">${esc(l.t)}</li>`).join("")}</ol>`;
   if (modal.tipo === "ayuda") html = htmlAyuda();
@@ -53085,6 +54175,8 @@ function ejecutar(k, v) {
     case "reintentar": return reintentar();
     case "olivo": S.olivoActivo = !S.olivoActivo; guardar(); return render();
     case "usar": { const [id, i] = String(v).split(":"); return usarFuera(id, +i); }
+    case "maz": return typeof MAZMORRA !== "undefined" && MAZMORRA.accion(v); /* [MAZMORRA] */
+    case "comp": return typeof COMPANEROS_X !== "undefined" && COMPANEROS_X.accion(v); /* [COMPAÑEROS] */
   }
 }
 async function volverASeleccion() {
@@ -53142,6 +54234,7 @@ document.addEventListener("click", ev => {
     case "sel-salir": if (sel.online) return salirPartida(); sel.fin = 0; vista = "inicio"; return render();
     case "ficha": return abrirModal({ tipo: "ficha", i: +ds.i });
     case "mochila": return abrirModal({ tipo: "mochila" });
+    case "compania": return abrirModal({ tipo: "compa" }); /* [COMPAÑEROS] */
     case "menu": return abrirModal({ tipo: "menu" });
     case "modal": return abrirModal({ tipo: ds.m });
     case "bestia": return abrirModal({ tipo: "compendio", pestana: "bestiario", k: ds.k });
@@ -53198,6 +54291,14 @@ if (MEC) MEC.conectar({ S: () => S, fx, log, meta, guardarMeta, ganarLogro, fest
 /* [VILLABRUMA] puente: pueblo.js (y con él misiones_heroe.js y legado.js) usa estas piezas de juego.js. */
 if (VB) VB.conectar({ meta, guardarMeta, log, fx, festejar, sonar, esc, lookDe, maxAlma, pmMax, unirCompanero: id => unirCompanero(id), miId: () => miId,
   renderModal: () => { if (modal) renderModal(); }, renderInicio: () => { if (vista === "inicio") renderInicio(); } });
+/* [COMPAÑEROS] y [MAZMORRA] puente: companeros.js y mazmorra.js usan estas piezas de juego.js. */
+{
+  const api = { S: () => S, fx, log, danarRival, ponerEstado, curar, maxAlma, tirar, crearRival, iniciarCombate, aplicarFx, ganarReliquia, sacarBotin, anunciarBotin,
+    procesarSiguiente, volverAlMapa, opcionDeClase, nodoActual, hayClase, guardar, render, rechazar, sonar, esc, boton, pintarIconos, votosDe,
+    vivosR, objetivoValido, ESTADOS, RP, ENEMIGOS, ACTOS, RELIQUIAS, COMPANEROS };
+  if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.conectar(api);
+  if (typeof MAZMORRA !== "undefined") MAZMORRA.conectar(api);
+}
 if (/^#prueba/.test(location.hash)) window.__dym = { mec: () => (MEC ? MEC.contadores() : null), xp: n => { ganarXp(n); render(); }, mini: (t, o) => minijuego(t, o || {}, q => { window.__dym.q = q; }), estado: () => S, H, render: () => render(), siguienteActo: () => siguienteActo(), ir: tipo => { S.siguiente = [{ nodo: tipo }]; procesarSiguiente(); },
   rutas: { reloj, pasarTiempo, subirAmenaza, revelarRumor, cambiarReputacion, lugarDe, volverAlMapa, procesarSiguiente }, reliquia: id => { ganarReliquia(id); render(); }, interno: () => ({ resolviendo, ocupado, tiradaEnCurso, terminar: !!terminarAccion, ventana: !!ventana, certeroActivo, vista, esperandoHost }) };
 render();

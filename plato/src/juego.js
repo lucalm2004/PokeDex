@@ -709,7 +709,7 @@ function permitido(k, uid) {
   return !!p && (p.uid === uid || (!!red.doc && red.doc.host === uid && ausente(p.uid)));
 }
 /* Votaciones: en línea, el camino y las decisiones las vota el grupo (15 s; si hay empate, manda quien tiene el turno). */
-const VOTABLES = new Set(["nodo", "op", "resp", "final"]);
+const VOTABLES = new Set(["nodo", "op", "resp", "final", "maz"]); /* [MAZMORRA] moverse por la mazmorra también se vota */
 const hayVotacion = () => !!(S && S.online && S.players.length > 1);
 const contextoVoto = () => `${S.modo}:${S.mapa ? S.mapa.fila : ""}:${S.esc ? S.esc.titulo : ""}:${S.fase}`;
 function votantes() {
@@ -1328,6 +1328,9 @@ function aplicarFx(f = {}, actor) {
   /* Campañas (campanas.js): efectos campana, cmarca, cquita, cpista y cadios. */
   if (typeof CAMPANAS !== "undefined") CAMPANAS.aplicarFx(S, f, out, actor);
   if (VB) VB.aplicarFx(S, f, actor, out); /* [VILLABRUMA] fx.mh: pasos de la misión personal */
+  /* [COMPAÑEROS] lealtad, cadios y contratos · [MAZMORRA] llaves, salas resueltas y bolsa de la mazmorra. */
+  if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.aplicarFx(S, f, out, actor);
+  if (typeof MAZMORRA !== "undefined") MAZMORRA.aplicarFx(S, f, out);
   out.push(...ganarXp(f.xp));
   return out;
 }
@@ -2038,8 +2041,8 @@ function pistaDe(tipo) {
 }
 /* Caminos que se ven en el mapa sin haberlos pisado: tiendas, élites y hogueras siempre;
    lo demás con la brújula, el mapa del tesoro o la linterna. */
-const conocido = n => !!n && (n.hecho || n.revelado || n.tipo === "jefe" || ["tienda", "elite", "hoguera", "trama", "auxilio", "favor", "secreto"].includes(n.tipo) || !!(S && S.mapa && S.mapa.revelado) || reliquia("linterna"));
-const NOMBRE_NODO = { combate: "Combate", elite: "Élite", evento: "Suceso", misterio: "Misterio", altar: "Altar maldito", tesoro: "Cofre", tienda: "Tienda", hoguera: "Hoguera", jefe: "Jefe", inicio: "Salida", forja: "Forja", santuario: "Santuario", ruinas: "Ruinas", trama: "Trama", auxilio: "¡Auxilio!", favor: "Favor", secreto: "Secreto" };
+const conocido = n => !!n && (n.hecho || n.revelado || n.tipo === "jefe" || ["tienda", "elite", "hoguera", "trama", "auxilio", "favor", "secreto", "mazmorra"].includes(n.tipo) || !!(S && S.mapa && S.mapa.revelado) || reliquia("linterna"));
+const NOMBRE_NODO = { combate: "Combate", elite: "Élite", evento: "Suceso", misterio: "Misterio", altar: "Altar maldito", tesoro: "Cofre", tienda: "Tienda", hoguera: "Hoguera", jefe: "Jefe", inicio: "Salida", forja: "Forja", santuario: "Santuario", ruinas: "Ruinas", trama: "Trama", auxilio: "¡Auxilio!", favor: "Favor", secreto: "Secreto", mazmorra: "Mazmorra", compa: "Compañía" };
 /* Rasgos de los caminos: se ven en la tarjeta y pasan algo al llegar. */
 const RASGOS = {
   trampas: { nombre: "Trampas", desc: "El suelo esconde cepos" },
@@ -2097,6 +2100,9 @@ const VICTORIAS_JEFE = [
 ];
 
 function crearEscena(tipo) {
+  /* [MAZMORRA] y [COMPAÑEROS]: escenas propias (mazmorra.js y companeros.js). */
+  if (tipo === "mazmorra" && typeof MAZMORRA !== "undefined") return MAZMORRA.escena(S);
+  if (tipo === "compa" && typeof COMPANEROS_X !== "undefined") return COMPANEROS_X.escena(S);
   const A = ACTOS[S.acto];
   const nd = nodoActual(), R = rutaDe(nd);
   /* Trama de la campaña (campanas.js); si no hay escena, es un suceso. */
@@ -2343,6 +2349,8 @@ function siguienteActo() {
     S.mapa.filas.slice(1, 3).forEach(f => f.forEach(n => { n.revelado = true; if (n.pistaReal) { n.pista = n.pistaReal; delete n.pistaReal; } }));
     log(`Porque salvasteis a ${conArticulo(AL.nombre)}, sabéis qué os espera en los primeros tramos de este acto.`, "ok");
   });
+  if (typeof MAZMORRA !== "undefined") MAZMORRA.insertar(S.mapa, S.acto); /* [MAZMORRA] un camino opcional con mazmorra desde el Acto II */
+  if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.alEmpezarActo(S); /* [COMPAÑEROS] crecen con el acto y se curan */
   if (!S.vistos.lugares.includes(S.acto)) S.vistos.lugares.push(S.acto);
   /* Los caídos no se levantan solos: hay que descansar (o pasar por una hoguera). */
   S.historia = S.historia || {};
@@ -2432,8 +2440,8 @@ function escenaViaje() {
   const cv = typeof CAMPANAS !== "undefined" && CAMPANAS.escenaViaje(S);
   if (cv) return cv;
   /* A veces alguien se ofrece a acompañaros. */
-  if (!S.companero && Math.random() < 0.28) {
-    const ids = Object.keys(COMPANEROS).filter(k => !(S.vistosComp || []).includes(k));
+  if (hayHuecoCompa() && Math.random() < 0.28) {
+    const ids = Object.keys(COMPANEROS).filter(k => !(S.vistosComp || []).includes(k) && (typeof COMPANEROS_X === "undefined" || COMPANEROS_X.disponible(S, k)));
     if (ids.length) {
       const id = azarDe(ids), C = COMPANEROS[id];
       S.vistosComp = (S.vistosComp || []).concat(id);
@@ -2639,7 +2647,7 @@ function generarGenero(clave) {
   const consumibles = sortear(Object.keys(TIENDA.CONSUMIBLES).concat(["superior", "bendicion", "fuego", "sueno"]), 3 + (reliquia("tasador") ? 1 : 0), peso);
   const servicios = sortear(Object.keys(TIENDA.SERVICIOS).filter(id => {
     const o = OBJETOS[id];
-    return !(o.efecto === "mascota" && S.mascota && S.mascota.clave === o.mascota) && !(o.efecto === "companero" && S.companero);
+    return !(o.efecto === "mascota" && S.mascota && S.mascota.clave === o.mascota) && !(o.efecto === "companero" && (!hayHuecoCompa() || (typeof COMPANEROS_X !== "undefined" && !COMPANEROS_X.disponible(S, o.companero))));
   }), Math.random() < 0.4 ? 2 : 1, peso);
   const propios = T.objetos.filter(id => RANURAS[OBJETOS[id].tipo]);
   const equipo = sortear([...new Set(propios.concat(BOTIN[a] || []))].filter(id => rareza(id) !== "legendario" || a >= 3), 2 + (VB ? VB.articulosExtra(S) : 0), peso); /* [VILLABRUMA] mercado */
@@ -3009,7 +3017,11 @@ const COMPANEROS = {
 };
 /* Campañas: compañeros propios de cada trama (Nieve, Ysolde, Bastian, Rasca, Corvo). */
 if (typeof CAMPANAS !== "undefined") Object.assign(COMPANEROS, CAMPANAS.COMPANEROS);
+/* [COMPAÑEROS] companeros.js: más compañeros, y todos pasan a ser miembros del grupo con PG, lealtad y muerte. */
+if (typeof COMPANEROS_X !== "undefined") Object.assign(COMPANEROS, COMPANEROS_X.NUEVOS);
+const hayHuecoCompa = () => (typeof COMPANEROS_X !== "undefined" ? COMPANEROS_X.hayHueco(S) : !S.companero);
 function unirCompanero(id, out = []) {
+  if (typeof COMPANEROS_X !== "undefined") return COMPANEROS_X.reclutar(S, id, null, out); /* [COMPAÑEROS] */
   const C = COMPANEROS[id];
   if (!C) return;
   S.companero = { clave: id, quedan: C.combates + (VB ? VB.extraCompanero(S) : 0) }; /* [VILLABRUMA] taberna III */
@@ -3017,7 +3029,8 @@ function unirCompanero(id, out = []) {
   log(`${C.nombre} se une al grupo durante ${C.combates} combates.`, "nivel");
   fx({ tipo: "anuncio", texto: `${C.nombre} se une`, sub: C.desc, tono: "turno" });
 }
-function companeroActua() {
+function companeroActua(a) {
+  if (typeof COMPANEROS_X !== "undefined") return COMPANEROS_X.actuar(S, a); /* [COMPAÑEROS] cada uno con su carácter */
   const c = S.combate, A = S.companero, C = A && COMPANEROS[A.clave];
   if (!C) return;
   const bono = Math.max(0, S.acto) * 2 + Math.floor(S.players.reduce((a, p) => a + p.nivel, 0) / S.players.length / 2);
@@ -3089,6 +3102,7 @@ const SELLO_RAZA = {
   semiorco: { sufijo: " brutal", nota: "+30 % de daño", mult: 1.3 }, tiefling: { sufijo: " infernal", nota: "maldice", extra: ["maldito", 3] },
   draconido: { sufijo: " dracónico", nota: "quema", extra: ["quemadura", 2] }, gnomo: { sufijo: " ingenioso", nota: "debilita", extra: ["debil", 3] }
 };
+const nombreCompa = a => (typeof COMPANEROS_X !== "undefined" ? COMPANEROS_X.nombreTurno(S, a) : (COMPANEROS[(S.companero || {}).clave] || { nombre: "Compañero" }).nombre);
 function companero(p) {
   const i = S.players.indexOf(p);
   for (let k = 1; k < S.players.length; k++) { const q = S.players[(i + k) % S.players.length]; if (q.alma > 0) return q; }
@@ -3208,10 +3222,11 @@ function iniciarCombate(sc) {
   const orden = S.players.map((p, i) => ({ t: "h", i, ini: d(20) + iniMod(p) }));
   rivales.forEach((r, k) => orden.push({ t: "e", r: k, ini: d(20) + ENEMIGOS[r.clave].ini }));
   if (S.mascota && MASCOTAS_DEF[S.mascota.clave]) orden.push({ t: "m", ini: d(20) + 2 });
-  if (S.companero && COMPANEROS[S.companero.clave]) orden.push({ t: "c", ini: d(20) + 3 });
+  if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.alIniciarCombate(S, c, orden, sc); /* [COMPAÑEROS] un turno por compañero; traiciones ante el jefe */
+  else if (S.companero && COMPANEROS[S.companero.clave]) orden.push({ t: "c", ini: d(20) + 3 });
   orden.sort((a, b) => b.ini - a.ini || (a.t === "h" ? -1 : 1));
   c.orden = orden;
-  log(`${rivales.length > 1 ? `¡${rivales.length} enemigos! ` : ""}Iniciativa: ${orden.map(x => `${x.t === "e" ? rivales[x.r].nombre : x.t === "m" ? MASCOTAS_DEF[S.mascota.clave].nombre : x.t === "c" ? COMPANEROS[S.companero.clave].nombre : (S.players[x.i] || {}).nombre} ${x.ini}`).join(" · ")}`);
+  log(`${rivales.length > 1 ? `¡${rivales.length} enemigos! ` : ""}Iniciativa: ${orden.map(x => `${x.t === "e" ? (c.rivales[x.r] || {}).nombre : x.t === "m" ? MASCOTAS_DEF[S.mascota.clave].nombre : x.t === "c" ? nombreCompa(x) : (S.players[x.i] || {}).nombre} ${x.ini}`).join(" · ")}`);
   S.players.forEach((p, i) => {
     if (p.raza !== "draconido" || p.alma <= 0) return;
     fx({ tipo: "ataque", actor: "h" + i });
@@ -3390,7 +3405,7 @@ async function resolverRonda(reanudar = false) {
     c.actuando = true;
     const terminar = async ms => { c.hecho = c.pos; guardar(); render(); await esperar(ms); };
     if (a.t === "m") { mascotaActua(); await terminar(600); continue; }
-    if (a.t === "c") { companeroActua(); await terminar(600); continue; }
+    if (a.t === "c") { companeroActua(a); await terminar(600); continue; }
     if (a.t === "e") { if (c.rivales[a.r].hp <= 0) { c.hecho = c.pos; continue; } await turnoEnemigo(a.r, true); if (!sigue()) return salir(); finTurnoEstados(c.rivales[a.r]); await terminar(250); continue; }
     const p = S.players[a.i];
     if (p.alma <= 0) { c.hecho = c.pos; continue; }
@@ -3432,7 +3447,7 @@ function prepararTurno() {
     if (todosCaidos()) return victoria();
     const a = c.orden[c.pos];
     if (a.t === "m") { mascotaActua(); avanzar(); continue; }
-    if (a.t === "c") { companeroActua(); avanzar(); continue; }
+    if (a.t === "c") { companeroActua(a); avanzar(); continue; }
     if (a.t === "e") { if (c.rivales[a.r].hp <= 0) { avanzar(); continue; } return turnoEnemigo(a.r); }
     const p = S.players[a.i];
     if (p.alma <= 0) { avanzar(); continue; }
@@ -3995,11 +4010,14 @@ async function turnoEnemigo(ri, enRonda = false) {
           return tx;
         });
         log(`${sp.nombre}: ${partes.join(", ")}.`, "ko");
+        if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.golpeArea(S, r, Math.max(1, Math.round(tirar(e.dano[0], e.dano[1], e.dano[2]) * (sp.mult || 1)))); /* [COMPAÑEROS] */
         render();
         await esperar(400);
         if (!sigue()) return;
       }
       for (let k = usaEsp && sp.todos ? 1 : 0; k < n; k++) {
+        /* [COMPAÑEROS] a veces el golpe va contra un compañero (no tienen minijuego de defensa). */
+        if (typeof COMPANEROS_X !== "undefined" && !(usaEsp && !sp.todos && k === 0) && COMPANEROS_X.recibeGolpe(S, r, ri, vivos().length)) { render(); await esperar(650); if (!sigue()) return; if (r.hp <= 0) break; continue; }
         const ti = heroeAlAzarVivo();
         if (ti < 0) break;
         const t = S.players[ti];
@@ -4070,6 +4088,7 @@ async function turnoEnemigo(ri, enRonda = false) {
         });
         fx({ tipo: "anuncio", texto: r.area.txt.replace(/^[^ ]+ /, "").replace(/^./, x => x.toUpperCase()), sub: r.nombre, tono: "ko" });
         if (partes.length) { fx({ tipo: "destello", color: "rgba(255,120,60,0.35)" }); log(`${r.area.txt}: ${partes.join(", ")}.`, "ko"); }
+        if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.golpeArea(S, r, d(r.area.dado)); /* [COMPAÑEROS] */
       }
       if (r.hp > 0 && r.estado && cada(r.estado.cada)) {
         const ti = heroeAlAzarVivo();
@@ -4151,7 +4170,8 @@ function victoria() {
   if (reliquia("cuerno") && Math.random() < 0.4) { const id = sortear(TIENDA.USO_COMBATE.concat(TIENDA.USO_MAPA), 1)[0]; if (id) { S.zurron[id] = (S.zurron[id] || 0) + 1; extra.push(`Cuerno de la abundancia: ${OBJETOS[id].nombre}`); } }
   if (c.combos) extra.push(`${c.combos} combo${c.combos > 1 ? "s" : ""}`);
   avanzarEncargo("sobrevivir", c.jefe ? "jefe" : c.elite ? "elite" : "combate");
-  if (S.companero && COMPANEROS[S.companero.clave]) { S.companero.quedan--; if (S.companero.quedan <= 0) { extra.push(`${COMPANEROS[S.companero.clave].nombre} se despide`); log(`${COMPANEROS[S.companero.clave].nombre} se despide y sigue su camino.`, "esc"); S.companero = null; } }
+  if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.trasCombate(S, c, sc, extra); /* [COMPAÑEROS] curas, lealtad, contratos y deserciones */
+  else if (S.companero && COMPANEROS[S.companero.clave]) { S.companero.quedan--; if (S.companero.quedan <= 0) { extra.push(`${COMPANEROS[S.companero.clave].nombre} se despide`); log(`${COMPANEROS[S.companero.clave].nombre} se despide y sigue su camino.`, "esc"); S.companero = null; } }
   if (S.players.some(p => p.raza === "satiro" && p.alma > 0)) { S.players.forEach(p => { if (p.alma > 0) p.pm = Math.min(pmMax(p), (p.pm || 0) + 2); }); extra.push("Alegría salvaje: +2 PM al grupo"); }
   const oroT = S.players.reduce((a, p) => a + pasivas(p).oro, 0);
   if (oroT) { S.players.forEach(p => { p.oro += oroT; }); extra.push(`Bolsillos hondos: +${oroT} po c/u`); }
@@ -4582,7 +4602,8 @@ function renderHudTurnos() {
     const ahora = c.fase === "resolver" && k === c.pos;
     const hecho = c.fase === "resolver" && k < c.pos;
     const cara = a.t === "h" ? `<canvas class="retrato" data-tam="22" data-look='${esc(JSON.stringify(lookConGesto(a.i)))}'></canvas>`
-      : a.t === "e" ? `<canvas data-tam="22" data-rival="enemigo:${c.rivales[a.r].clave}"></canvas>` : `<b>🐾</b>`;
+      : a.t === "e" ? (c.rivales[a.r].look ? `<canvas class="retrato" data-tam="22" data-look='${esc(JSON.stringify(c.rivales[a.r].look))}'></canvas>` : `<canvas data-tam="22" data-rival="enemigo:${c.rivales[a.r].clave}"></canvas>`)
+      : a.t === "c" && typeof COMPANEROS_X !== "undefined" ? COMPANEROS_X.cara(S, a) : `<b>🐾</b>`;
     return `<li class="${a.t === "e" ? "enemigo" : "aliado"}${muerto ? " muerto" : ""}${ahora ? " ahora" : ""}${hecho ? " hecho" : ""}">${cara}</li>`;
   }).join("");
   const clave = items + c.fase + c.pos;
@@ -4649,13 +4670,14 @@ document.addEventListener("click", ev => {
     objetivoLocal = k; if (!S.online) S.combate.objetivo = k;
     sonar("clic"); renderEscena(); sincronizarEscenario(); renderHudObjetivo();
   } else if (id[0] === "h") abrirModal({ tipo: "ficha", i: +id.slice(1) });
+  else if (id[0] === "c" && typeof COMPANEROS_X !== "undefined") abrirModal({ tipo: "compa" }); /* [COMPAÑEROS] */
 });
 function tipoRival(clave) { return typeof PNJ !== "undefined" && PNJ[clave] ? "pnj" : "enemigo"; }
 function sincronizarEscenario() {
   const sc = S.esc;
   let rivales = [];
   const colores = o => Object.keys((o && o.est) || {}).filter(k => ESTADOS[k]).map(k => ESTADOS[k].color);
-  if (S.combate) rivales = S.combate.rivales.map(r => ({ tipo: "enemigo", clave: r.clave, nombre: r.nombre, hp: r.hp, max: r.hpMax, estados: colores(r), aturdido: !!(r.est.paralisis || r.est.congelado), congelado: !!r.est.congelado,
+  if (S.combate) rivales = S.combate.rivales.map(r => ({ tipo: "enemigo", clave: r.clave, look: r.look || null /* [COMPAÑEROS] un traidor conserva su aspecto */, nombre: r.nombre, hp: r.hp, max: r.hpMax, estados: colores(r), aturdido: !!(r.est.paralisis || r.est.congelado), congelado: !!r.est.congelado,
     flota: r.clave === "elemental" || (r.clave === "dragon" && r.fase === 2), derrotado: r.hp <= 0 }));
   else if (S.resultado && S.resultado.tipo === "victoria") rivales = (S.resultado.rivales || [S.resultado.enemigo]).map(k => ({ tipo: "enemigo", clave: k, derrotado: true }));
   else if (sc && sc.pnj) rivales = [{ tipo: tipoRival(sc.pnj), clave: sc.pnj, flota: sc.pnj === "fantasma" }];
@@ -4693,7 +4715,7 @@ function sincronizarEscenario() {
   escJuego.mostrar({
     lugarMapa, verTodo, sinBarras: !!S.combate, fondo, rivales, niebla: Math.max(niebla, clima === "niebla" ? 0.55 : 0), marcha, clima, hora,
     ruta: Math.max(0, S.acto), cenital,
-    companero: S.companero && COMPANEROS[S.companero.clave] ? { clave: COMPANEROS[S.companero.clave].sprite } : null, mascota: S.mascota ? S.mascota.clave : null, objetivo: S.combate ? miObjetivo() : -1, activo: S.final || S.derrota ? -1 : S.combate ? heroeVista() : S.turno, esperaRival: !!(S.combate && S.combate.enemigoActua), actua: actorQueActua(),
+    companero: S.companero && COMPANEROS[S.companero.clave] ? { clave: COMPANEROS[S.companero.clave].sprite } : null, companeros: typeof COMPANEROS_X !== "undefined" ? COMPANEROS_X.vista(S) : [], mascota: S.mascota ? S.mascota.clave : null, objetivo: S.combate ? miObjetivo() : -1, activo: S.final || S.derrota ? -1 : S.combate ? heroeVista() : S.turno, esperaRival: !!(S.combate && S.combate.enemigoActua), actua: actorQueActua(),
     heroes: S.players.map((p, i) => ({ nombre: p.nombre, fila: filaDe(i), look: lookConGesto(i), caido: p.alma <= 0, aturdido: !!(p.est && (p.est.paralisis || p.est.congelado)), estados: S.combate ? colores(p) : [] }))
   });
 }
@@ -4703,7 +4725,7 @@ function actorQueActua() {
   if (!c || c.fase !== "resolver" || !c.actuando || !c.orden) return null;
   const a = c.orden[c.pos];
   if (!a) return null;
-  return a.t === "e" ? "e" + a.r : a.t === "c" ? "c" : a.t === "m" ? "m" : a.i !== undefined ? "h" + a.i : null;
+  return a.t === "e" ? "e" + a.r : a.t === "c" ? (a.k !== undefined ? "c" + a.k : "c") : a.t === "m" ? "m" : a.i !== undefined ? "h" + a.i : null;
 }
 function renderGrupo() {
   if (!S) return;
@@ -4720,7 +4742,7 @@ function renderGrupo() {
       <span class="barra-pm" title="Maná ${p.pm || 0}/${pmMax(p)}"><i style="width:${Math.round((100 * (p.pm || 0)) / pmMax(p))}%"></i></span>
       <span class="barra-xp"><i style="width:${pctXp(p)}%"></i></span>
       ${p.est && Object.keys(p.est).length ? `<span class="ests">${Object.keys(p.est).filter(k => ESTADOS[k]).map(k => `<i style="--c:${ESTADOS[k].color}" title="${ESTADOS[k].nombre}: ${ESTADOS[k].desc}">${ESTADOS[k].nombre.slice(0, 3)}</i>`).join("")}</span>` : ""}</span></button>`;
-  }).join("");
+  }).join("") + (typeof COMPANEROS_X !== "undefined" ? COMPANEROS_X.htmlGrupo(S) : ""); /* [COMPAÑEROS] */
   pintarRetratos($("#grupo"));
 }
 function pctXp(p) {
@@ -4956,7 +4978,7 @@ function renderEscena() {
   if (S.fase === "resultado" && S.resultado) {
     const r = S.resultado;
     const sello = r.tipo === "victoria" ? "Victoria" : r.tipo === "huida" ? "Huida" : r.tipo === "cofre" ? "¡Botín!" : r.tipo === "enigma" ? (r.ok ? "Correcto" : "Incorrecto") : r.linea ? (r.ok ? "Éxito" : "Fracaso") : "Hecho";
-    const sigue = sc.esJefe ? (S.acto >= ultimoActo() ? "Ver el tesoro" : S.acto === 3 ? "Bajar al Abismo" : "Siguiente acto") : "Volver al mapa";
+    const sigue = sc.esJefe ? (S.acto >= ultimoActo() ? "Ver el tesoro" : S.acto === 3 ? "Bajar al Abismo" : "Siguiente acto") : (typeof MAZMORRA !== "undefined" && MAZMORRA.etiquetaSeguir(S)) || "Volver al mapa";
     el.innerHTML = `${cab}<p class="sello ${r.ok ? "ok" : "ko"}">${sello}</p>${parrafo(r.texto || "")}
       ${r.efectos.length ? `<ul class="efectos">${r.efectos.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       ${S.botin.length ? `<div class="botin">${S.botin.map(tarjetaBotin).join("")}</div>` : ""}
@@ -4997,6 +5019,7 @@ function renderEscena() {
   }
   if (sc.tipo === "tienda") return renderTienda(el, p, mio);
   if (sc.tipo === "combate") return renderCombate(el, sc, p, mio);
+  if (sc.tipo === "mazmorra" && typeof MAZMORRA !== "undefined") return MAZMORRA.render(el, { mio, offV, vot, conVotos, quienV, p }); /* [MAZMORRA] */
 }
 function renderTienda(el, p, mio) {
   const t = TIENDAS[S.tienda.clave];
@@ -5067,7 +5090,7 @@ function renderCombate(el, sc, p0, mio0) {
   const apuntan = k => etiquetas.filter(e => e && (e.t === k || e.t === -2)).length;
   const lista = c.rivales.map((x, k) => `<button type="button" class="riv${k === t ? " sel" : ""}${x.hp <= 0 ? " muerto" : ""}${k === c.actua ? " actua" : ""}" ${varios && x.hp > 0 ? `data-ui="objetivo" data-k="${k}"` : `data-ui="bestia" data-k="${x.clave}"`} ${x.hp <= 0 ? "disabled" : ""}>
       <span class="rn">${plan && varios && apuntan(k) ? `<i class="apuntan" title="Héroes que le atacan esta ronda"><canvas data-icono="fisica" data-tam="12" aria-hidden="true"></canvas>${apuntan(k)}</i>` : ""}${esc(x.nombre)}</span><span class="barra-rival"><i style="width:${Math.round((100 * x.hp) / x.hpMax)}%"></i></span><b>${x.hp}/${x.hpMax}</b></button>`).join("");
-  const orden = c.orden.map((a, k) => `<li class="${k === c.pos ? "ahora" : ""}${a.t === "e" ? " rival" : a.t === "m" ? " mascota" : ""}${(a.t === "h" && S.players[a.i].alma <= 0) || (a.t === "e" && c.rivales[a.r].hp <= 0) ? " caido" : ""}">${esc(a.t === "e" ? c.rivales[a.r].nombre.split(",")[0] : a.t === "m" ? MASCOTAS_DEF[S.mascota.clave].nombre : a.t === "c" ? (COMPANEROS[(S.companero || {}).clave] || { nombre: "Compañero" }).nombre : S.players[a.i].nombre)}</li>`).join("");
+  const orden = c.orden.map((a, k) => `<li class="${k === c.pos ? "ahora" : ""}${a.t === "e" ? " rival" : a.t === "m" ? " mascota" : ""}${(a.t === "h" && S.players[a.i].alma <= 0) || (a.t === "e" && c.rivales[a.r].hp <= 0) ? " caido" : ""}">${esc(a.t === "e" ? c.rivales[a.r].nombre.split(",")[0] : a.t === "m" ? MASCOTAS_DEF[S.mascota.clave].nombre : a.t === "c" ? nombreCompa(a) : S.players[a.i].nombre)}</li>`).join("");
   /* Estado de la ronda: quién ha elegido ya, cuenta atrás y botón del anfitrión para no esperar. */
   const vivosH = S.players.map((x, i) => i).filter(i => S.players[i].alma > 0);
   const fichas = vivosH.map(i => { const x = S.players[i], pl = c.planes && c.planes[i]; return `<span class="${pl ? (pl.tipo === "nada" ? "nada" : "ok") : ""}${(S.online && x.uid === miId) || (mio && i === pi) ? " mio" : ""}"${pl && pl.tipo === "nada" ? ' title="No puede moverse esta ronda"' : ""}>${esc(x.nombre)} ${pl ? (pl.tipo === "nada" ? "✕" : "✓") : "…"}</span>`; }).join("");
@@ -5125,6 +5148,7 @@ function renderModal() {
   let html = "";
   if (modal.tipo === "ficha" && S) html = htmlFicha(S.players[modal.i]);
   if (modal.tipo === "mochila" && S) html = htmlMochila();
+  if (modal.tipo === "compa" && S && typeof COMPANEROS_X !== "undefined") html = COMPANEROS_X.htmlModal(S, turnoMio() && !ocupado && !esperandoHost); /* [COMPAÑEROS] */
   if (modal.tipo === "compendio") html = htmlCompendio(modal.pestana || "bestiario", modal.k);
   if (modal.tipo === "cronica" && S) html = `<h2>Crónica</h2><ol class="cronica-larga">${S.log.slice().reverse().map(l => `<li class="${l.cls}">${esc(l.t)}</li>`).join("")}</ol>`;
   if (modal.tipo === "ayuda") html = htmlAyuda();
@@ -5293,6 +5317,8 @@ function ejecutar(k, v) {
     case "reintentar": return reintentar();
     case "olivo": S.olivoActivo = !S.olivoActivo; guardar(); return render();
     case "usar": { const [id, i] = String(v).split(":"); return usarFuera(id, +i); }
+    case "maz": return typeof MAZMORRA !== "undefined" && MAZMORRA.accion(v); /* [MAZMORRA] */
+    case "comp": return typeof COMPANEROS_X !== "undefined" && COMPANEROS_X.accion(v); /* [COMPAÑEROS] */
   }
 }
 async function volverASeleccion() {
@@ -5350,6 +5376,7 @@ document.addEventListener("click", ev => {
     case "sel-salir": if (sel.online) return salirPartida(); sel.fin = 0; vista = "inicio"; return render();
     case "ficha": return abrirModal({ tipo: "ficha", i: +ds.i });
     case "mochila": return abrirModal({ tipo: "mochila" });
+    case "compania": return abrirModal({ tipo: "compa" }); /* [COMPAÑEROS] */
     case "menu": return abrirModal({ tipo: "menu" });
     case "modal": return abrirModal({ tipo: ds.m });
     case "bestia": return abrirModal({ tipo: "compendio", pestana: "bestiario", k: ds.k });
@@ -5406,6 +5433,14 @@ if (MEC) MEC.conectar({ S: () => S, fx, log, meta, guardarMeta, ganarLogro, fest
 /* [VILLABRUMA] puente: pueblo.js (y con él misiones_heroe.js y legado.js) usa estas piezas de juego.js. */
 if (VB) VB.conectar({ meta, guardarMeta, log, fx, festejar, sonar, esc, lookDe, maxAlma, pmMax, unirCompanero: id => unirCompanero(id), miId: () => miId,
   renderModal: () => { if (modal) renderModal(); }, renderInicio: () => { if (vista === "inicio") renderInicio(); } });
+/* [COMPAÑEROS] y [MAZMORRA] puente: companeros.js y mazmorra.js usan estas piezas de juego.js. */
+{
+  const api = { S: () => S, fx, log, danarRival, ponerEstado, curar, maxAlma, tirar, crearRival, iniciarCombate, aplicarFx, ganarReliquia, sacarBotin, anunciarBotin,
+    procesarSiguiente, volverAlMapa, opcionDeClase, nodoActual, hayClase, guardar, render, rechazar, sonar, esc, boton, pintarIconos, votosDe,
+    vivosR, objetivoValido, ESTADOS, RP, ENEMIGOS, ACTOS, RELIQUIAS, COMPANEROS };
+  if (typeof COMPANEROS_X !== "undefined") COMPANEROS_X.conectar(api);
+  if (typeof MAZMORRA !== "undefined") MAZMORRA.conectar(api);
+}
 if (/^#prueba/.test(location.hash)) window.__dym = { mec: () => (MEC ? MEC.contadores() : null), xp: n => { ganarXp(n); render(); }, mini: (t, o) => minijuego(t, o || {}, q => { window.__dym.q = q; }), estado: () => S, H, render: () => render(), siguienteActo: () => siguienteActo(), ir: tipo => { S.siguiente = [{ nodo: tipo }]; procesarSiguiente(); },
   rutas: { reloj, pasarTiempo, subirAmenaza, revelarRumor, cambiarReputacion, lugarDe, volverAlMapa, procesarSiguiente }, reliquia: id => { ganarReliquia(id); render(); }, interno: () => ({ resolviendo, ocupado, tiradaEnCurso, terminar: !!terminarAccion, ventana: !!ventana, certeroActivo, vista, esperandoHost }) };
 render();
