@@ -32704,7 +32704,7 @@ const FONDOS = (() => {
   }
 
   /* ================= Construcción de un mapa ================= */
-  const FORM = [[0, 0], [-16, 7], [16, 7], [0, 15]];
+  const FORM = [[0, 0], [-20, 3], [20, 3], [-9, 16]];
   function nuevoMapa(tipo, semilla, opts) {
     const acto = lim((opts.acto | 0), 0, 4);
     const s = ((semilla | 0) * 7919 + tipo.length * 131 + acto * 17 + 3) | 0;
@@ -34546,9 +34546,9 @@ const FONDOS = (() => {
     const reunion = cercano(D, d.reunion);
     const ruta = trazar(c, D, [d.entrada].concat(d.pasos || [], [reunion]));
     const puestos = [];
-    for (const [fx, fy] of FORM) puestos.push(cercano(D, [reunion[0] + fx, reunion[1] + fy], puestos, 12));
+    for (const [fx, fy] of FORM) puestos.push(cercano(D, [reunion[0] + fx, reunion[1] + fy], puestos, 16));
     let pnj = d.pnj ? [Math.round(d.pnj[0]), Math.round(d.pnj[1])] : null;
-    if (pnj && D[pnj[1] * W + pnj[0]]) { const q = cercano(D, pnj, puestos, 12); if (Math.hypot(q[0] - pnj[0], q[1] - pnj[1]) < 12) pnj = q; }
+    if (pnj && D[pnj[1] * W + pnj[0]]) { const q = cercano(D, pnj, puestos, 16); if (Math.hypot(q[0] - pnj[0], q[1] - pnj[1]) < 14) pnj = q; }
     const ocupados = puestos.concat(pnj ? [pnj] : []);
     const enemigos = (d.enemigos || []).slice(0, 3).map(e => { const q = cercano(D, e, ocupados, 18); ocupados.push(q); return q; });
     return {
@@ -36704,6 +36704,9 @@ const FONDOS = (() => {
     pnj: s => TIPOS.aldeano(s)
   };
   function TT(n) { const T = RAMP().tela; return T[n] || R0.tela[n] || T.marron || R0.tela.terracota; }
+  /* Variantes: la mercadera (Brunilda y compañía) y el herrero enano, bajo y ancho. */
+  TIPOS.mercadera = sd => Object.assign(TIPOS.mercader(sd), { cuerpo: "normal", barba: "ninguna", peinado: elegir(["trenzas", "recogido", "coleta"], sd, 1), pelo: elegir(["cobrizo", "castano", "negro", "miel"], sd, 8), boca: FLOR, sombrero: "panuelo", panueloRam: TT(elegir(["purpura", "granate", "turquesa"], sd, 4)) });
+  TIPOS.herrero_enano = sd => Object.assign(TIPOS.herrero(sd), { cuerpo: "ancho", raza: "enano", barba: "larga", pelo: elegir(["cobrizo", "rojo", "castano"], sd, 8) });
   const TIPOS_PNJ = Object.keys(TIPOS);
   function descripcionPnj(tipo, semilla) {
     const R = RAMP();
@@ -36738,14 +36741,18 @@ const FONDOS = (() => {
     [/tabernera|posadera|camarera|mesonera/, "tabernera"], [/tabernero|posadero|mesonero|cervecer/, "tabernero"],
     [/encapuchada|hechicera|vidente|adivina|profetisa|sacerdotisa/, "encapuchada"], [/encapuchado|forastero|desconocido|extra[nñ]o|vigia|vigía|tiz[oó]n/, "encapuchado"],
     [/guardia|centinela|soldado|alguacil|carcelero/, "guardia"], [/caballero|escudero|paladin|paladín|capit[aá]n/, "caballero"],
-    [/mercader|buhoner|comerciante|tendero|vendedor|tesorero|cambista/, "mercader"], [/monje|fraile|sacerdote|cl[eé]rigo|abad|ermita[nñ]o|enterrador|sabio/, "monje"],
+    [/brunilda|mercadera|tendera|vendedora|buhonera|comerciante de/, "mercadera"], [/mercader|buhoner|comerciante|tendero|vendedor|tesorero|cambista/, "mercader"], [/monje|fraile|sacerdote|cl[eé]rigo|abad|ermita[nñ]o|enterrador|sabio/, "monje"],
     [/herrera|forjadora/, "herrera"], [/herrero|forjador|minero|mineros|picapedrero/, "herrero"], [/bruja|curandera|herbolaria/, "bruja"],
     [/anciana|abuela|vieja/, "anciana"], [/anciano|abuelo|viejo/, "anciano"], [/ni[nñ]o|ni[nñ]a|chico|chica|cr[ií]o|muchach|hija|hijo/, "nino"],
     [/bardo|juglar|trovador|m[uú]sico|laud|laúd|canci[oó]n|vals|dama/, "bardo"], [/explorador|cartograf|cart[oó]graf|cazador|guia|guía|rastreador|pescador/, "explorador"],
     [/aldeana|granjera|campesina|pastora|lechera|reina|aldara/, "aldeana"], [/aldeano|granjero|campesino|pastor|labrador|padre/, "aldeano"],
     [/dr[ií]ada|ninfa/, "driada"], [/gnomo|fizwick|inventor/, "gnomo"], [/planar|otro plano/, "planar"]
   ];
-  function tipoDe(clave = "", nombre = "") {
+  function tipoDe(clave = "", nombre = "", texto = "") {
+    const t = tipoBase(clave, nombre), x = (String(nombre || "") + " " + String(texto || "")).toLowerCase();
+    return /\benan[oa]s?\b/.test(x) && TIPOS[t + "_enano"] ? t + "_enano" : t;
+  }
+  function tipoBase(clave = "", nombre = "") {
     const n = String(nombre || "").toLowerCase();
     for (const [re, tipo] of PALABRAS) if (n && re.test(n)) return tipo;
     const c = String(clave || "").toLowerCase();
@@ -40074,7 +40081,7 @@ const ESCENARIO = (() => {
       const { e, cv } = L, MH = cv.height, total = H + ext.arriba + ext.abajo;
       /* El punto de reunión queda justo encima de la interfaz (que tapa la parte de abajo). */
       const fin = ext.arriba + H;
-      const y0 = vista.verTodo ? Math.round((total - MH) / 2) : Math.round(Math.max(-(MH - 60), Math.min(fin - 44 - e.reunion[1], total - MH > 0 ? (total - MH) / 2 : 0)));
+      const y0 = vista.verTodo ? Math.round((total - MH) / 2) : Math.round(Math.max(-(MH - 60), Math.min(fin - 58 - e.reunion[1], total - MH > 0 ? (total - MH) / 2 : 0)));
       /* Fuera del mapa: se repite en espejo, oscurecido, para que no quede nada vacío. */
       for (let k = 1; y0 - (k - 1) * MH > 0; k++) { const yy = y0 - k * MH; b.save(); if (k % 2) { b.translate(0, yy + MH); b.scale(1, -1); } else b.translate(0, yy); b.drawImage(cv, 0, 0); b.restore(); }
       for (let k = 1; y0 + k * MH < total; k++) { const yy = y0 + k * MH; b.save(); if (k % 2) { b.translate(0, yy + MH); b.scale(1, -1); } else b.translate(0, yy); b.drawImage(cv, 0, 0); b.restore(); }
@@ -40092,7 +40099,8 @@ const ESCENARIO = (() => {
           const P = PJC(), clave = v.pnj.clave || "";
           let nombre = v.pnj.nombre || v.titulo || "";
           if (!nombre) try { nombre = (typeof S !== "undefined" && S && S.esc && S.esc.titulo) || ""; } catch (er) { nombre = ""; }
-          const tipo = P.tipoDe(clave, nombre), esp = clave === "fantasma";
+          let texto = ""; try { texto = (typeof S !== "undefined" && S && S.esc && S.esc.texto) || ""; } catch (er) { texto = ""; }
+          const tipo = P.tipoDe(clave, nombre, texto), esp = clave === "fantasma";
           let sem = 0; for (const ch of String(v.lugar || "") + clave + nombre) sem = (sem * 31 + ch.charCodeAt(0)) | 0;
           sem = Math.abs(sem) % 997;
           cosas.push({ y: e.pnj[1], pinta: () => {
@@ -45834,7 +45842,7 @@ function siguienteActo() {
   /* Campañas: en el Acto I se elige trama; en cada acto, su relato y lo que se encadena después. */
   if (typeof CAMPANAS !== "undefined") CAMPANAS.alEmpezarActo(S);
   S.guardadoActo = null; S.guardadoActo = JSON.stringify(S);
-  log(`Acto ${ROMANOS[S.acto]} · ${ACTOS[S.acto].nombre}`, "esc");
+  log(`Acto ${ROMANOS[S.acto]} · ${typeof CAMPANAS !== "undefined" && S.campana && S.campana.elegida ? CAMPANAS.nombreActo(S, S.acto) : ACTOS[S.acto].nombre}`, "esc");
   guardar(); render();
 }
 /* Acampar: gasta comida; cura la mitad, levanta a los caídos, quita estados y recarga el maná. Una vez por tramo. */
@@ -45982,7 +45990,7 @@ function procesarSiguiente() {
     guardar(); return render();
   }
   /* Campañas: elección de trama, relato del acto, escena de origen y acusación del traidor. */
-  if (sig.campana) { const e = typeof CAMPANAS !== "undefined" && CAMPANAS.escena(S, sig.campana); if (!e) return procesarSiguiente(); S.esc = e; if (!e.fondo) e.fondo = paisaje; log(`Historia · ${e.titulo}`, "esc"); guardar(); return render(); }
+  if (sig.campana) { const e = typeof CAMPANAS !== "undefined" && CAMPANAS.escena(S, sig.campana); if (!e) return procesarSiguiente(); S.esc = e; if (!e.fondo) e.fondo = paisaje; if (sig.campana === "relato" && S.campana && S.campana.elegida) log(`Acto ${ROMANOS[S.acto]} · ${CAMPANAS.nombreActo(S, S.acto)}`, "esc"); log(`Historia · ${e.titulo}`, "esc"); guardar(); return render(); }
   if (sig.historia) { S.esc = escenaHistoria(sig.historia); S.esc.fondo = paisaje; log(`Historia · ${S.esc.titulo}`, "esc"); }
   else if (sig.viaje) { const e = escenaViaje(); if (!e) return procesarSiguiente(); S.esc = opcionDeClase(e); e.fondo = paisaje; log(`Por el camino · ${e.titulo}`, "esc"); }
   else {

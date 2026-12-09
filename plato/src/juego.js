@@ -1765,7 +1765,7 @@ function siguienteActo() {
   /* Campañas: en el Acto I se elige trama; en cada acto, su relato y lo que se encadena después. */
   if (typeof CAMPANAS !== "undefined") CAMPANAS.alEmpezarActo(S);
   S.guardadoActo = null; S.guardadoActo = JSON.stringify(S);
-  log(`Acto ${ROMANOS[S.acto]} · ${ACTOS[S.acto].nombre}`, "esc");
+  log(`Acto ${ROMANOS[S.acto]} · ${typeof CAMPANAS !== "undefined" && S.campana && S.campana.elegida ? CAMPANAS.nombreActo(S, S.acto) : ACTOS[S.acto].nombre}`, "esc");
   guardar(); render();
 }
 /* Acampar: gasta comida; cura la mitad, levanta a los caídos, quita estados y recarga el maná. Una vez por tramo. */
@@ -1913,7 +1913,7 @@ function procesarSiguiente() {
     guardar(); return render();
   }
   /* Campañas: elección de trama, relato del acto, escena de origen y acusación del traidor. */
-  if (sig.campana) { const e = typeof CAMPANAS !== "undefined" && CAMPANAS.escena(S, sig.campana); if (!e) return procesarSiguiente(); S.esc = e; if (!e.fondo) e.fondo = paisaje; log(`Historia · ${e.titulo}`, "esc"); guardar(); return render(); }
+  if (sig.campana) { const e = typeof CAMPANAS !== "undefined" && CAMPANAS.escena(S, sig.campana); if (!e) return procesarSiguiente(); S.esc = e; if (!e.fondo) e.fondo = paisaje; if (sig.campana === "relato" && S.campana && S.campana.elegida) log(`Acto ${ROMANOS[S.acto]} · ${CAMPANAS.nombreActo(S, S.acto)}`, "esc"); log(`Historia · ${e.titulo}`, "esc"); guardar(); return render(); }
   if (sig.historia) { S.esc = escenaHistoria(sig.historia); S.esc.fondo = paisaje; log(`Historia · ${S.esc.titulo}`, "esc"); }
   else if (sig.viaje) { const e = escenaViaje(); if (!e) return procesarSiguiente(); S.esc = opcionDeClase(e); e.fondo = paisaje; log(`Por el camino · ${e.titulo}`, "esc"); }
   else {

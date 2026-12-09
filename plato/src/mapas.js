@@ -695,7 +695,7 @@
   }
 
   /* ================= Construcción de un mapa ================= */
-  const FORM = [[0, 0], [-16, 7], [16, 7], [0, 15]];
+  const FORM = [[0, 0], [-20, 3], [20, 3], [-9, 16]];
   function nuevoMapa(tipo, semilla, opts) {
     const acto = lim((opts.acto | 0), 0, 4);
     const s = ((semilla | 0) * 7919 + tipo.length * 131 + acto * 17 + 3) | 0;
@@ -2537,9 +2537,9 @@
     const reunion = cercano(D, d.reunion);
     const ruta = trazar(c, D, [d.entrada].concat(d.pasos || [], [reunion]));
     const puestos = [];
-    for (const [fx, fy] of FORM) puestos.push(cercano(D, [reunion[0] + fx, reunion[1] + fy], puestos, 12));
+    for (const [fx, fy] of FORM) puestos.push(cercano(D, [reunion[0] + fx, reunion[1] + fy], puestos, 16));
     let pnj = d.pnj ? [Math.round(d.pnj[0]), Math.round(d.pnj[1])] : null;
-    if (pnj && D[pnj[1] * W + pnj[0]]) { const q = cercano(D, pnj, puestos, 12); if (Math.hypot(q[0] - pnj[0], q[1] - pnj[1]) < 12) pnj = q; }
+    if (pnj && D[pnj[1] * W + pnj[0]]) { const q = cercano(D, pnj, puestos, 16); if (Math.hypot(q[0] - pnj[0], q[1] - pnj[1]) < 14) pnj = q; }
     const ocupados = puestos.concat(pnj ? [pnj] : []);
     const enemigos = (d.enemigos || []).slice(0, 3).map(e => { const q = cercano(D, e, ocupados, 18); ocupados.push(q); return q; });
     return {

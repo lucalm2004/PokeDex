@@ -1319,6 +1319,9 @@
     pnj: s => TIPOS.aldeano(s)
   };
   function TT(n) { const T = RAMP().tela; return T[n] || R0.tela[n] || T.marron || R0.tela.terracota; }
+  /* Variantes: la mercadera (Brunilda y compañía) y el herrero enano, bajo y ancho. */
+  TIPOS.mercadera = sd => Object.assign(TIPOS.mercader(sd), { cuerpo: "normal", barba: "ninguna", peinado: elegir(["trenzas", "recogido", "coleta"], sd, 1), pelo: elegir(["cobrizo", "castano", "negro", "miel"], sd, 8), boca: FLOR, sombrero: "panuelo", panueloRam: TT(elegir(["purpura", "granate", "turquesa"], sd, 4)) });
+  TIPOS.herrero_enano = sd => Object.assign(TIPOS.herrero(sd), { cuerpo: "ancho", raza: "enano", barba: "larga", pelo: elegir(["cobrizo", "rojo", "castano"], sd, 8) });
   const TIPOS_PNJ = Object.keys(TIPOS);
   function descripcionPnj(tipo, semilla) {
     const R = RAMP();
@@ -1353,14 +1356,18 @@
     [/tabernera|posadera|camarera|mesonera/, "tabernera"], [/tabernero|posadero|mesonero|cervecer/, "tabernero"],
     [/encapuchada|hechicera|vidente|adivina|profetisa|sacerdotisa/, "encapuchada"], [/encapuchado|forastero|desconocido|extra[nñ]o|vigia|vigía|tiz[oó]n/, "encapuchado"],
     [/guardia|centinela|soldado|alguacil|carcelero/, "guardia"], [/caballero|escudero|paladin|paladín|capit[aá]n/, "caballero"],
-    [/mercader|buhoner|comerciante|tendero|vendedor|tesorero|cambista/, "mercader"], [/monje|fraile|sacerdote|cl[eé]rigo|abad|ermita[nñ]o|enterrador|sabio/, "monje"],
+    [/brunilda|mercadera|tendera|vendedora|buhonera|comerciante de/, "mercadera"], [/mercader|buhoner|comerciante|tendero|vendedor|tesorero|cambista/, "mercader"], [/monje|fraile|sacerdote|cl[eé]rigo|abad|ermita[nñ]o|enterrador|sabio/, "monje"],
     [/herrera|forjadora/, "herrera"], [/herrero|forjador|minero|mineros|picapedrero/, "herrero"], [/bruja|curandera|herbolaria/, "bruja"],
     [/anciana|abuela|vieja/, "anciana"], [/anciano|abuelo|viejo/, "anciano"], [/ni[nñ]o|ni[nñ]a|chico|chica|cr[ií]o|muchach|hija|hijo/, "nino"],
     [/bardo|juglar|trovador|m[uú]sico|laud|laúd|canci[oó]n|vals|dama/, "bardo"], [/explorador|cartograf|cart[oó]graf|cazador|guia|guía|rastreador|pescador/, "explorador"],
     [/aldeana|granjera|campesina|pastora|lechera|reina|aldara/, "aldeana"], [/aldeano|granjero|campesino|pastor|labrador|padre/, "aldeano"],
     [/dr[ií]ada|ninfa/, "driada"], [/gnomo|fizwick|inventor/, "gnomo"], [/planar|otro plano/, "planar"]
   ];
-  function tipoDe(clave = "", nombre = "") {
+  function tipoDe(clave = "", nombre = "", texto = "") {
+    const t = tipoBase(clave, nombre), x = (String(nombre || "") + " " + String(texto || "")).toLowerCase();
+    return /\benan[oa]s?\b/.test(x) && TIPOS[t + "_enano"] ? t + "_enano" : t;
+  }
+  function tipoBase(clave = "", nombre = "") {
     const n = String(nombre || "").toLowerCase();
     for (const [re, tipo] of PALABRAS) if (n && re.test(n)) return tipo;
     const c = String(clave || "").toLowerCase();
