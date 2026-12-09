@@ -1579,6 +1579,90 @@ li.vinculo.v1 { border-left-color: #7fb4ff; } li.vinculo.v2 { border-left-color:
 .c-tipo.t-favor.f-alba { color: #ffd36a; }
 .c-tipo.t-favor.f-circulo { color: #6fdc8c; }
 .camino.secreto { box-shadow: inset 0 0 0 1px #c8a2ff66; }
+/* =====================================================================
+   Diario de viaje, modo Cuento y Desafío diario (diario.js, modos.js).
+   Ventanas JRPG: fondo azul, borde crema y sombra dura.
+   ===================================================================== */
+/* Selector de dificultad con Cuento: cuatro botones (más el de leyenda si lo hay). */
+#sel-dif { grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); }
+#sel-dif button[data-k="cuento"] { color: #9fe6b8; }
+#sel-dif button[data-k="cuento"].sel { background: linear-gradient(180deg, #1f5a3a, #0f2e1e) !important; color: #d9ffe6; box-shadow: inset 0 0 0 1px #6fd59a !important; }
+#sel-dif button[data-k="cuento"]::before { content: "★ "; color: #ffd36a; }
+
+/* Diario */
+.modal .dia-pest { font-family: var(--f-px); }
+.modal .dia-pest { overflow: visible; }
+.modal .dia-pest button { font-family: var(--f-px); font-size: 12.5px; padding: 9px 2px; position: relative; white-space: nowrap; overflow: visible; }
+.modal .dia-pest sup { position: absolute; top: -5px; right: 1px; min-width: 16px; padding: 0 4px; border-radius: 3px; background: #ffd36a; color: #1a1208; box-shadow: 0 0 0 2px var(--win-sombra); font-size: 10px; font-weight: 700; line-height: 15px; }
+.diario { display: grid; gap: 8px; font-family: var(--f-px); max-height: min(58vh, 480px); overflow-y: auto; padding-right: 2px; }
+.diario h3 { margin: 6px 0 0; font-family: var(--f-px); font-size: 13px; letter-spacing: .04em; color: #ffd36a !important; text-shadow: 0 1px 0 #000; }
+.dia-vacio { margin: 4px 0; padding: 10px 12px; border-radius: 6px; background: rgba(0, 0, 0, .28); color: rgba(233, 225, 198, .75); font-size: 13px; line-height: 1.4; }
+.dia-pie { font-size: 12.5px; color: #e9e1c6; }
+.dia-trama { display: grid; gap: 3px; padding: 10px 12px; border-radius: 6px; background: rgba(0, 0, 0, .32); box-shadow: inset 3px 0 0 #ffd36a; font-size: 13px; line-height: 1.4; color: #e9e1c6; }
+.dia-trama b { font-size: 15px; color: #fff3cf; }
+.dia-trama i { font-style: normal; color: #ffd36a; }
+.dia-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dia-lista li { display: grid; gap: 2px; padding: 8px 10px; border-radius: 6px; background: rgba(0, 0, 0, .3); box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .14); font-size: 13px; line-height: 1.35; color: #e9e1c6; }
+.dia-lista li b { color: #fff3cf; font-weight: 600; }
+.dia-lista li small { font-size: 11px; color: rgba(233, 225, 198, .6); letter-spacing: .02em; }
+.dia-lista.pistas li { font-style: italic; box-shadow: inset 3px 0 0 #b98448, inset 0 0 0 1px rgba(233, 225, 198, .14); }
+.dia-lista.sospechosos li span { font-size: 12px; color: rgba(233, 225, 198, .75); }
+.dia-lista.pnj li { grid-template-columns: 42px 1fr; align-items: start; gap: 8px; }
+.dia-lista.pnj li > div { display: grid; gap: 1px; min-width: 0; }
+.dia-fig { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 6px; background: radial-gradient(circle at 50% 70%, #2a3266, #0c0f28); box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .3); color: #ffd36a; font-weight: 700; font-size: 18px; overflow: hidden; }
+.dia-fig canvas { image-rendering: pixelated; }
+.dia-lista.dec li { box-shadow: inset 3px 0 0 #6fd59a, inset 0 0 0 1px rgba(233, 225, 198, .14); }
+.dia-lista.dec li.ko { box-shadow: inset 3px 0 0 #ff6b81, inset 0 0 0 1px rgba(233, 225, 198, .14); }
+.dia-lista.dec li span { color: rgba(233, 225, 198, .85); font-size: 12.5px; }
+.dia-lista.dec li em { font-style: normal; font-size: 11px; color: #ffd36a; }
+.dia-lista .etq { font-style: normal; display: inline-block; padding: 0 5px; margin-right: 3px; border-radius: 3px; background: rgba(255, 255, 255, .1); color: #fff3cf; font-size: 10px; letter-spacing: .05em; text-transform: uppercase; }
+.dia-lista .etq.trama, .dia-lista .etq.acusacion { background: #6b1f2a; }
+.dia-lista .etq.historia { background: #2e3b80; }
+.dia-lista .etq.encargo { background: #6a4a12; }
+.dia-lista.mis li.abierta { box-shadow: inset 3px 0 0 #ffd36a, inset 0 0 0 1px rgba(233, 225, 198, .14); }
+.dia-lista.mis li.hecha { opacity: .72; }
+.dia-lista.mis li.hecha b { color: #9fe6b8; }
+.dia-lista .prog { position: relative; display: block; height: 12px; margin-top: 4px; border-radius: 2px; background: #05060c; box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .3); overflow: hidden; }
+.dia-lista .prog b { position: absolute; inset: 0 auto 0 0; background: linear-gradient(180deg, #ffe08a, #c48a2c); }
+.dia-lista .prog em { position: relative; display: block; text-align: center; font-style: normal; font-size: 10px; line-height: 12px; color: #fff; text-shadow: 0 1px 0 #000; }
+.dia-bestiario { width: 100%; display: flex; align-items: center; gap: 8px; margin-top: 2px; padding: 10px 12px; border: 2px solid var(--win-borde); border-radius: 6px; background: rgba(0, 0, 0, .35); box-shadow: 0 0 0 2px var(--win-sombra); color: #fff3cf; font-family: var(--f-px); font-size: 14px; font-weight: 700; }
+.dia-bestiario small { font-weight: 400; font-size: 12px; color: rgba(233, 225, 198, .7); margin-left: auto; }
+.dia-bestiario::after { content: "›"; font-size: 20px; color: #ffd36a; }
+
+/* Desafío diario: tarjeta en la portada */
+.reto-card { display: grid; gap: 7px; padding: 9px 11px 10px; font-family: var(--f-px); background: var(--win-bg); border: 2px solid var(--win-borde); border-radius: 8px; box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra); }
+.reto-card header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.reto-card header b { color: #ffd36a; font-size: 14px; letter-spacing: .03em; text-shadow: 0 1px 0 #000; }
+.reto-card header span { color: rgba(233, 225, 198, .7); font-size: 11.5px; }
+.reto-grupo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.reto-grupo span { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 4px; border-radius: 5px; background: rgba(0, 0, 0, .3); }
+.reto-grupo canvas { flex: none; image-rendering: pixelated; }
+.reto-grupo small { display: grid; min-width: 0; font-size: 11.5px; color: #fff3cf; line-height: 1.15; }
+.reto-grupo small i { font-style: normal; font-size: 10px; color: rgba(233, 225, 198, .65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reto-grupo.grande { margin: 4px 0; }
+.reto-grupo.grande small { font-size: 13px; }
+.reto-pie { display: flex; align-items: center; gap: 6px; }
+.reto-pie > span { flex: 1; min-width: 0; font-size: 12px; line-height: 1.2; color: #e9e1c6; }
+.reto-pie > span b { color: #ffd36a; }
+.reto-pie .boton.mini, .botones-inicio .reto-pie .boton { width: auto; flex: none; padding: 8px 12px; font-size: 12.5px; font-family: var(--f-px); border-radius: 6px; }
+/* Desafío diario: clasificación */
+.reto-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-family: var(--f-px); }
+.reto-lista li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(0, 0, 0, .3); }
+.reto-lista li:nth-child(-n+3) .pos { background: #ffd36a; color: #1a1208; }
+.reto-lista li.yo { box-shadow: inset 0 0 0 2px #6fd59a; }
+.reto-lista .pos { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 4px; background: rgba(255, 255, 255, .1); font-weight: 700; font-size: 12px; color: #fff3cf; }
+.reto-lista .quien { display: grid; min-width: 0; color: #fff3cf; font-size: 13.5px; }
+.reto-lista .quien small { font-size: 11px; color: rgba(233, 225, 198, .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reto-lista b { color: #ffd36a; font-size: 15px; }
+.reto-vacio { padding: 10px 12px; border-radius: 6px; background: rgba(0, 0, 0, .28); color: #e9e1c6; font-size: 13px; line-height: 1.4; }
+.reto-vacio b { color: #ffd36a; }
+.modal .reto-nota { font-size: 11.5px; color: rgba(233, 225, 198, .6); }
+.reto-podio { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.reto-podio li { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 6px; border-radius: 5px; background: rgba(0, 0, 0, .3); font-size: 11.5px; color: #fff3cf; }
+.reto-podio li.yo { box-shadow: inset 0 0 0 1px #6fd59a; }
+.reto-podio .pos { flex: none; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 3px; background: #ffd36a; color: #1a1208; font-size: 10px; font-weight: 700; }
+.reto-podio .quien { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reto-podio b { color: #ffd36a; font-size: 11.5px; }
 
 </style>
 </head>
@@ -1650,6 +1734,7 @@ li.vinculo.v1 { border-left-color: #7fb4ff; } li.vinculo.v2 { border-left-color:
 <section id="p-juego" class="pantalla juego" hidden>
   <header class="cabecera barra">
     <p class="barra-titulo" id="barra-titulo"></p>
+    <button type="button" class="icono" data-ui="diario" aria-label="Diario de viaje"><canvas data-pxicono="diario" data-tam="30" aria-hidden="true"></canvas></button>
     <button type="button" class="icono" data-ui="mochila" aria-label="Mochila"><canvas data-pxicono="mochila" data-tam="30" aria-hidden="true"></canvas></button>
     <button type="button" class="icono" data-ui="menu" aria-label="Menú"><canvas data-pxicono="menu" data-tam="30" aria-hidden="true"></canvas></button>
   </header>
@@ -44549,6 +44634,434 @@ const CAMPANAS = (() => {
   };
 })();
 
+/* Dados y Mazmorras · diario de viaje: lo que el grupo ha visto, sabe y ha decidido.
+   Se carga antes de juego.js; juego.js lo llama con ganchos marcados [DIARIO] y le da sus piezas con DIARIO.conectar(api).
+
+   Pestañas:
+   · Pistas: la trama (S.campana), el presagio, las pistas del traidor (semillas.vistas), los sospechosos y la acusación.
+   · Personajes: PNJ con los que os habéis cruzado (escenas con pnj, tiendas, compañeros y el rival de la trama).
+   · Decisiones: elecciones con peso (historia, trama, acusación, marcas, encargos, compañeros) y lo que pasó.
+   · Misiones: el jefe del acto, los encargos (abiertos y cumplidos) y el compañero de viaje.
+   · Bestiario: enlace al compendio.
+   Lo que se apunta vive en S.diario = { pnj: [{ k, n, f, nota, a }], dec: [{ a, t, o, r, ok, fx, tipo }], op }
+   (JSON plano). Solo escribe quien manda (local o anfitrión); los invitados lo leen de S. Pistas y misiones se
+   calculan al vuelo desde S, así que las partidas guardadas antes del diario también las enseñan. */
+const DIARIO = (() => {
+  "use strict";
+  let A = null;
+  const D = DATOS;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const MAX_PNJ = 40, MAX_DEC = 60;
+  /* Nombre genérico de cada figura de PNJ (el título de la escena dice el resto). */
+  const FIGURA = { tabernero: "Tabernero", gnomo: "Gnomo", herrero: "Herrero enano", driada: "Dríada", fantasma: "Fantasma", forastero: "Forastero",
+    mercader: "Mercadera", planar: "Mercader de los Planos", sacerdotisa: "Sacerdotisa", bardo: "Juglar", guardia: "Guardia", noble: "Noble", campesina: "Campesina", nino: "Niño" };
+  const nombreFigura = k => FIGURA[k] || (k ? k[0].toUpperCase() + k.slice(1) : "Desconocido");
+  const hayFig = f => !!f && !!(((window.PNJ_64 || {})[f]) || ((window.PNJ_HD || {})[f]));
+  const ROM = i => D.ROMANOS[Math.max(0, i || 0)];
+  /* Primera frase del texto de una escena, sin etiquetas y como mucho 120 caracteres. */
+  function nota(t) {
+    const s = String(t || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+    const f = (s.match(/^.+?[.!?…»](?=\s|$)/) || [s])[0];
+    return f.length > 120 ? f.slice(0, 117).replace(/\s+\S*$/, "") + "…" : f;
+  }
+  function estado(S) {
+    if (!S.diario || typeof S.diario !== "object") S.diario = { pnj: [], dec: [] };
+    S.diario.pnj = S.diario.pnj || []; S.diario.dec = S.diario.dec || [];
+    return S.diario;
+  }
+  function apuntarPnj(S, e) {
+    const d = estado(S);
+    if (d.pnj.some(x => x.k === e.k)) return;
+    d.pnj.push(Object.assign({ a: Math.max(0, S.acto) }, e));
+    if (d.pnj.length > MAX_PNJ) d.pnj.shift();
+  }
+
+  /* ---------- Ganchos ---------- */
+  /* En cada render de quien manda: apunta a quien aparece en la escena y al compañero de viaje. */
+  let ultima = "";
+  function observar(S) {
+    if (!S) return;
+    const e = S.esc, clave = `${S.acto}|${e ? e.titulo : ""}|${e ? e.pnj : ""}|${S.companero ? S.companero.clave : ""}`;
+    if (clave === ultima && S.diario) return;
+    ultima = clave;
+    if (e && e.pnj && e.titulo) {
+      if (e.tipo === "tienda") apuntarPnj(S, { k: `tienda:${e.tienda || e.titulo}`, n: e.titulo, f: e.pnj, nota: `${nombreFigura(e.pnj)}. Os vendió de todo en el camino.` });
+      else apuntarPnj(S, { k: `${e.pnj}:${e.titulo}`, n: e.titulo, f: e.pnj, nota: nota(e.texto) });
+    }
+    const CP = A && A.companeros();
+    if (S.companero && CP && CP[S.companero.clave]) {
+      const C = CP[S.companero.clave];
+      apuntarPnj(S, { k: `comp:${S.companero.clave}`, n: C.nombre, f: C.sprite || "forastero", nota: `${C.desc} Viajó con vosotros.` });
+    }
+    estado(S);
+  }
+  /* Se elige una opción en una escena: se recuerda el texto hasta que se resuelva (la tirada tarda). */
+  function alElegir(S, txt) { if (S) estado(S).op = String(txt || "").replace(/<[^>]*>/g, "").slice(0, 140); }
+  const PESO = ["marca", "quita", "cmarca", "cquita", "campana", "cpista", "encargo", "companero", "cadios", "mascota", "moral", "combate", "anillo"];
+  /* Se resuelve: si la escena o el efecto tienen peso en la historia, queda como decisión. */
+  function alResolver(S, ok, rama, efectos) {
+    if (!S || !S.esc) return;
+    const d = estado(S), sc = S.esc, op = d.op;
+    delete d.op;
+    if (!op) return;
+    const fx = (rama && rama.fx) || {};
+    const pesa = sc.historia || sc.eleccionTrama || sc.acusacion || sc.origen || sc.trama || PESO.some(k => fx[k] !== undefined && fx[k] !== 0);
+    if (!pesa) return;
+    const tipo = sc.acusacion ? "acusacion" : sc.eleccionTrama ? "trama" : sc.historia || sc.origen ? "historia" : fx.encargo ? "encargo" : "suceso";
+    d.dec.push({ a: Math.max(0, S.acto), t: String(sc.titulo || "").slice(0, 80), o: op, r: nota(rama && rama.t), ok: !!ok, fx: (efectos || []).filter(x => typeof x === "string").slice(0, 4), tipo });
+    if (d.dec.length > MAX_DEC) d.dec.shift();
+  }
+
+  /* ---------- Pestañas ---------- */
+  function htmlPistas(S) {
+    const c = S.campana;
+    if (typeof CAMPANAS === "undefined" || !c || !c.elegida) return `<p class="dia-vacio">Todavía no sabéis qué os ha traído al camino. La historia empieza en el Grifo Tuerto.</p>`;
+    const C = CAMPANAS.campana(S), sem = c.semillas || {}, flags = c.flags || {};
+    const P = (CAMPANAS.PRESAGIOS || []).find(p => p.id === sem.presagio);
+    let h = `<div class="dia-trama"><b>${esc(C.titulo)}</b>${C.crimen ? `<span>Investigáis ${esc(C.crimen)}.</span>` : ""}${P ? `<span><i>Presagio · ${esc(P.nombre)}:</i> ${esc(nota(P.texto))}</span>` : ""}</div>`;
+    if (!C.sospechosos) return h + `<p class="dia-vacio">En esta trama no hay un traidor que desenmascarar: lo que importa es lo que decidáis.</p>`;
+    const vistas = sem.vistas || [];
+    h += `<h3>Pistas · ${vistas.length}/3</h3>`;
+    h += vistas.length ? `<ul class="dia-lista pistas">${vistas.map(v => `<li>«${esc(v)}»</li>`).join("")}</ul>` : `<p class="dia-vacio">Aún no habéis encontrado ninguna pista. Mirad bien en los sucesos del camino.</p>`;
+    const acusado = flags.acusado ? (flags.acierto ? "Acusasteis al culpable." : flags.error ? "Acusasteis a quien no era." : flags.huido ? "El culpable se os escapó." : "No acusasteis a nadie.") : `Antes del Acto ${ROM(C.acusarEn === undefined ? 3 : C.acusarEn)} habrá que señalar a alguien.`;
+    h += `<h3>Sospechosos</h3><ul class="dia-lista sospechosos">${C.sospechosos.map(s => `<li><b>${esc(s.nombre)}</b><span>${esc(s.desc)}</span></li>`).join("")}</ul><p class="dia-pie">${esc(acusado)}</p>`;
+    return h;
+  }
+  function htmlPersonajes(S) {
+    const d = estado(S), lista = d.pnj.slice();
+    if (typeof CAMPANAS !== "undefined" && S.campana && S.campana.elegida) {
+      const C = CAMPANAS.campana(S);
+      if (C.rival && C.rival.nombre) lista.unshift({ k: "rival", n: C.rival.nombre, f: "forastero", nota: "Se cruza en vuestro camino acto tras acto y recuerda lo que hacéis.", a: -1 });
+    }
+    if (!lista.length) return `<p class="dia-vacio">Aún no os habéis cruzado con nadie digno de mención.</p>`;
+    return `<ul class="dia-lista pnj">${lista.slice().reverse().map(x => `<li><span class="dia-fig">${hayFig(x.f) ? `<canvas data-rival="pnj:${esc(x.f)}" data-tam="34" aria-hidden="true"></canvas>` : esc(nombreFigura(x.f).slice(0, 1))}</span><div><b>${esc(x.n)}</b><small>${x.a >= 0 ? `Acto ${ROM(x.a)} · ` : "Vuestro rival · "}${esc(nombreFigura(x.f))}</small><span>${esc(x.nota || "")}</span></div></li>`).join("")}</ul>`;
+  }
+  const ETQ = { trama: "Trama", historia: "Historia", acusacion: "Acusación", encargo: "Encargo", suceso: "Suceso" };
+  function htmlDecisiones(S) {
+    const dec = estado(S).dec;
+    if (!dec.length) return `<p class="dia-vacio">Todavía no habéis tomado ninguna decisión importante.</p>`;
+    return `<ol class="dia-lista dec">${dec.slice().reverse().map(x => `<li class="${x.ok ? "ok" : "ko"}"><small><i class="etq ${x.tipo}">${ETQ[x.tipo] || "Suceso"}</i> Acto ${ROM(x.a)} · ${esc(x.t)}</small><b>${esc(x.o)}</b>${x.r ? `<span>→ ${esc(x.r)}</span>` : ""}${x.fx && x.fx.length ? `<em>${x.fx.map(esc).join(" · ")}</em>` : ""}</li>`).join("")}</ol>`;
+  }
+  function htmlMisiones(S) {
+    const E = D.ENCARGOS || [], mis = S.encargos || [];
+    let h = "";
+    if (S.acto >= 0 && !S.final) {
+      const J = typeof CAMPANAS !== "undefined" ? CAMPANAS.jefeDelActo(S) : { nombre: D.ENEMIGOS[D.ACTOS[S.acto].jefe].nombre };
+      h += `<h3>Misión principal</h3><ul class="dia-lista mis"><li class="abierta"><b>Derrotar a ${esc(J.nombre)}</b><span>Os espera al final del Acto ${ROM(S.acto)}.</span></li></ul>`;
+    }
+    const abiertas = mis.filter(m => !m.hecho), hechas = mis.filter(m => m.hecho);
+    const fila = (m, abierta) => {
+      const e = E.find(x => x.id === m.id);
+      if (!e) return "";
+      const tot = e.n || 1;
+      return `<li class="${abierta ? "abierta" : "hecha"}"><b>${abierta ? "" : "✓ "}${esc(e.titulo)}</b><span>${esc(abierta ? e.desc : e.texto || e.desc)}</span>${abierta ? `<i class="prog"><b style="width:${Math.round((100 * Math.min(tot, m.n || 0)) / tot)}%"></b><em>${Math.min(tot, m.n || 0)}/${tot}</em></i>` : ""}</li>`;
+    };
+    h += `<h3>Encargos · ${abiertas.length} abierto${abiertas.length === 1 ? "" : "s"}</h3>`;
+    h += abiertas.length ? `<ul class="dia-lista mis">${abiertas.map(m => fila(m, true)).join("")}</ul>` : `<p class="dia-vacio">Ningún encargo pendiente. Los dan en tabernas, bosques y caminos.</p>`;
+    if (hechas.length) h += `<h3>Cumplidos · ${hechas.length}</h3><ul class="dia-lista mis">${hechas.map(m => fila(m, false)).join("")}</ul>`;
+    const CP = A && A.companeros();
+    if (S.companero && CP && CP[S.companero.clave]) h += `<h3>De viaje con vosotros</h3><ul class="dia-lista mis"><li class="abierta"><b>${esc(CP[S.companero.clave].nombre)}</b><span>Os acompaña ${S.companero.quedan} combate${S.companero.quedan === 1 ? "" : "s"} más.</span></li></ul>`;
+    return h;
+  }
+  const PESTANAS = { pistas: "Pistas", personajes: "Personajes", decisiones: "Decisiones", misiones: "Misiones" };
+  function html(S, pestana) {
+    if (!S) return "<h2>Diario de viaje</h2>";
+    if (!PESTANAS[pestana]) pestana = "pistas";
+    const d = estado(S);
+    const cuenta = { pistas: ((S.campana && S.campana.semillas && S.campana.semillas.vistas) || []).length, personajes: d.pnj.length, decisiones: d.dec.length, misiones: (S.encargos || []).filter(m => !m.hecho).length };
+    const cuerpo = { pistas: htmlPistas, personajes: htmlPersonajes, decisiones: htmlDecisiones, misiones: htmlMisiones }[pestana](S);
+    const bestias = (S.vistos && S.vistos.bestias || []).length;
+    return `<h2 class="dia-tit">Diario de viaje</h2>
+      <div class="pestanas dia-pest">${Object.keys(PESTANAS).map(t => `<button type="button" data-ui="pestana" data-p="${t}" aria-selected="${t === pestana}">${PESTANAS[t]}${cuenta[t] ? `<sup>${cuenta[t]}</sup>` : ""}</button>`).join("")}</div>
+      <div class="diario">${cuerpo}</div>
+      <button type="button" class="dia-bestiario" data-ui="bestia"><span>Bestiario</span><small>${bestias} criatura${bestias === 1 ? "" : "s"} vista${bestias === 1 ? "" : "s"}</small></button>`;
+  }
+
+  /* ---------- Icono de la barra: libro de viaje con cinta y pluma ---------- */
+  if (typeof INTERFAZ !== "undefined" && typeof PX !== "undefined") INTERFAZ.ICONOS.diario = () => {
+    const N = 36, g = new PX.Rejilla(N, N), C = PX.Capa, R = PX.RAMPAS;
+    const ORO = ["#4a2c0e", "#8a5a1c", "#c48a2c", "#f0c25a", "#fff0b0"];
+    const CUERO = ["#2a160c", "#4a2a14", "#6e4020", "#93592c", "#b9763c"];
+    new C(N, N).rect(7, 7, 19, 24).pintar(g, CUERO, { relieve: 3 });
+    for (let y = 9; y < 30; y++) { g.set(26, y, R.hueso[y % 2 ? 3 : 4]); g.set(27, y, R.hueso[2]); }
+    new C(N, N).rect(9, 9, 15, 20).pintar(g, CUERO, { relieve: 2, min: 2, max: 4 });
+    new C(N, N).rect(12, 13, 9, 7).pintar(g, ORO, { relieve: 1, min: 1, max: 3 });
+    new C(N, N).rect(13, 14, 7, 5).pintar(g, CUERO, { plano: 1 });
+    g.set(16, 16, ORO[4]).set(15, 17, ORO[3]).set(17, 17, ORO[3]).set(16, 15, ORO[3]);
+    [[8, 8], [8, 29], [24, 8], [24, 29]].forEach(([x, y]) => g.set(x, y, ORO[3]));
+    new C(N, N).rect(20, 28, 3, 6).pintar(g, (R.tela && R.tela.granate) || ORO, { plano: 2 });
+    g.set(21, 33, PX.CONTORNO);
+    new C(N, N).linea(23, 22, 31, 4, 2).pintar(g, R.hueso, { relieve: 1 });
+    g.set(22, 23, PX.CONTORNO).set(23, 24, PX.CONTORNO);
+    return g.contorno();
+  };
+
+  return { conectar: api => { A = api; }, observar, alElegir, alResolver, html, nota };
+})();
+
+/* Dados y Mazmorras · modos de juego: Cuento (sin muerte permanente) y Desafío diario.
+   Se carga antes de juego.js; juego.js lo llama con ganchos marcados [MODOS] y le da sus piezas con MODOS.conectar(api).
+
+   · Cuento: una dificultad más («cuento» en DIFICULTADES de juego.js). Los caídos se levantan con 1 PG al
+     terminar cada combate y, si cae todo el grupo, la pelea se repite desde el principio con el grupo curado
+     en vez de acabar la partida. Enemigos algo más blandos, acampar barato y una poción extra. Pensado para
+     jugar en familia; funciona en línea porque todo lo decide el anfitrión y vive en S (S.dificultad, S.cuento).
+
+   · Desafío diario: la misma partida para todo el mundo cada día. Grupo fijo de tres héroes sacado de la fecha,
+     dificultad Héroe, sin mejoras del altar ni grado de leyenda y sin Acto V. Mientras se juega (solo en este
+     móvil), Math.random se cambia por un generador con semilla (mulberry32). La semilla se «ancla» de nuevo
+     en puntos fijos: al empezar, al empezar cada acto (antes de generar el mapa), al pisar cada casilla, antes de
+     cada escena encadenada, al elegir una opción (misma opción, misma tirada) y al ganar un combate (mismo botín). Así el mapa de cada acto y lo que hay en cada casilla son iguales para todos
+     aunque las animaciones también tiren de Math.random entre medias.
+     Límites (aceptados): los dados de combate dependen de cuántas veces se llamó a Math.random desde el último
+     ancla (animaciones, minijuegos, velocidad del móvil), así que dos personas que pisan la misma casilla ven
+     el mismo encuentro pero los golpes pueden caer distinto. Las tiendas y premios de la casilla sí coinciden.
+     La fecha es la local del móvil (como el augurio del día).
+     Puntuación = puntuacion() de juego.js. Se guarda el mejor resultado del día en este móvil (dym-reto) y,
+     si hay base de datos (claude.ai), en retos/<fecha>/puntos/<id del jugador>. Sin window.claude solo se ve
+     el récord local. S.reto = { fecha, semilla } (JSON plano). */
+const MODOS = (() => {
+  "use strict";
+  let A = null;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const leerLS = (k, def) => { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; } };
+  const escribirLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  /* =========================== Cuento =========================== */
+  const esCuento = S => !!S && S.dificultad === "cuento";
+  /* Al empezar: una poción de regalo. */
+  function alEmpezarCuento(S) {
+    if (!esCuento(S)) return;
+    S.cuento = { reintentos: 0 };
+    S.zurron.pocion += 1;
+    A.log("Modo cuento: aquí nadie muere de verdad. Los caídos se levantan tras cada pelea y, si caéis todos, se vuelve a intentar.", "esc");
+  }
+  /* Tras ganar un combate, los caídos se levantan con 1 PG (antes de curas de bardo, raíces, etc.). */
+  function alVencer(S) {
+    /* Desafío: el botín de cada casilla es el mismo para todos aunque el combate haya ido distinto. */
+    if (S.reto && S.mapa) anclar("victoria", S.acto, S.mapa.fila, S.mapa.col);
+    if (!esCuento(S)) return;
+    const levantados = S.players.filter(p => p.alma <= 0);
+    if (!levantados.length) return;
+    levantados.forEach(p => { p.alma = 1; p.est = {}; });
+    A.log(`${levantados.map(p => p.nombre).join(" y ")} se levanta${levantados.length > 1 ? "n" : ""} con un susto y 1 PG.`, "ok");
+  }
+  /* Cae todo el grupo en combate: en vez de perder, el cuento vuelve atrás y la pelea se repite. */
+  function alCaerGrupo(S) {
+    if (!esCuento(S) || !S.combate || !S.esc) return false;
+    const pelea = JSON.parse(JSON.stringify(S.esc));
+    S.combate = null; S.bloqueo = null;
+    A.soltar();
+    S.players.forEach(p => { p.alma = A.maxAlma(p); p.pm = A.pmMax(p); p.est = {}; });
+    S.cuento = S.cuento || { reintentos: 0 };
+    S.cuento.reintentos++;
+    S.modo = "escena"; S.fase = "elegir"; S.resultado = null;
+    S.esc = { tipo: "relato", fondo: pelea.fondo, titulo: "El cuento no acaba así",
+      texto: `«…y cuando parecía que todo estaba perdido», dice el narrador, «los héroes se levantaron.» Pasa la página hacia atrás: la pelea contra <b>${esc(pelea.titulo || "el enemigo")}</b> vuelve a empezar y estáis curados del todo.`,
+      boton: "Volver a intentarlo" };
+    S.siguiente = [{ cuento: pelea }].concat(S.siguiente || []);
+    A.log("Todo el grupo ha caído… pero esto es un cuento. Volvéis a intentarlo.", "esc");
+    A.fx({ tipo: "anuncio", texto: "¡Otra vez!", sub: "El cuento no acaba así", tono: "turno" });
+    A.guardar(); A.render();
+    return true;
+  }
+
+  /* =========================== Generador con semilla =========================== */
+  /* FNV-1a de 32 bits para pasar textos a semillas. */
+  function hash(s) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const RNG = { original: Math.random, gen: null, fecha: null, activo: false };
+  function instalar(fecha, clave) {
+    RNG.fecha = fecha;
+    RNG.gen = mulberry32(hash(`${fecha}|${clave}`));
+    if (!RNG.activo) { RNG.original = Math.random; Math.random = () => RNG.gen(); RNG.activo = true; }
+  }
+  function desinstalar() {
+    if (!RNG.activo) return;
+    Math.random = RNG.original; RNG.activo = false; RNG.gen = null;
+  }
+  /* Punto fijo de la partida: desde aquí la secuencia es la misma para todos. */
+  function anclar(...partes) { if (RNG.activo && RNG.fecha) RNG.gen = mulberry32(hash(`${RNG.fecha}|${partes.join(":")}`)); }
+
+  /* =========================== Desafío diario =========================== */
+  const hoy = () => { const f = new Date(); return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`; };
+  const fechaBonita = f => { const [y, m, d] = f.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }); };
+  let empezando = false;
+  /* Grupo del día: tres clases distintas y razas sin desbloqueo, sacados de la fecha. */
+  function grupoDelDia(fecha = hoy()) {
+    const r = mulberry32(hash(fecha + "|grupo"));
+    const D = DATOS, pick = a => a[Math.floor(r() * a.length)];
+    const clases = Object.keys(D.CLASES).slice();
+    for (let i = clases.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [clases[i], clases[j]] = [clases[j], clases[i]]; }
+    const razas = Object.keys(D.RAZAS).filter(k => !D.RAZAS[k].bloqueada && HEROES.RAZAS[k]);
+    const nombres = D.NOMBRES.slice();
+    return clases.slice(0, 3).map(clase => {
+      const raza = pick(razas), vis = HEROES.RAZAS[raza];
+      const nombre = nombres.splice(Math.floor(r() * nombres.length), 1)[0];
+      return { nombre, raza, clase, alin: "N",
+        look: { piel: pick(vis.pieles), pelo: vis.pelos.length ? pick(vis.pelos) : null, tela: HEROES.TELA_CLASE[clase], peinado: pick(["corto", "largo", "recogido", "rizado"]), barba: r() < 0.3 } };
+    });
+  }
+  /* El botón «Jugar el desafío»: la partida empieza con el generador ya puesto. */
+  function empezarReto() {
+    const fecha = hoy();
+    empezando = true;
+    instalar(fecha, "inicio");
+    try { A.nuevaPartida(grupoDelDia(fecha), null, "normal"); }
+    finally { empezando = false; }
+  }
+  /* nuevaPartida pregunta esto para no aplicar mejoras del altar ni leyenda (cada móvil tiene las suyas). */
+  const sinMejoras = () => empezando;
+  function alEmpezar(S) {
+    alEmpezarCuento(S);
+    if (!empezando) return;
+    S.reto = { fecha: RNG.fecha || hoy(), semilla: hash(RNG.fecha || hoy()) };
+    S.abismo = false;
+    S.leyenda = 0;
+    A.log(`Desafío del ${fechaBonita(S.reto.fecha)}: el mismo mapa y los mismos encuentros para todo el mundo.`, "esc");
+  }
+  /* Se llama en cada render: el generador solo está puesto mientras se juega un desafío en este móvil. */
+  function sincronizar(S, mando) {
+    if (empezando) return;
+    const quiere = !!(S && S.reto && !S.online && mando && !S.final && !S.derrota);
+    if (quiere && !RNG.activo) instalar(S.reto.fecha, `carga:${S.acto}:${S.mapa ? S.mapa.fila : -1}:${S.rev || 0}`);
+    else if (!quiere && RNG.activo) desinstalar();
+  }
+
+  /* ---------- Récords: local y en la base de datos ---------- */
+  const tabla = { fecha: null, filas: null, cargando: false, error: false, nombres: {}, yo: null, t: 0 };
+  const local = () => { try { return JSON.parse(leerLS("dym-reto", "{}")) || {}; } catch (e) { return {}; } };
+  const mejorLocal = (fecha = hoy()) => { const l = local(); return l.fecha === fecha ? l : null; };
+  async function usuario() {
+    if (tabla.yo !== null) return tabla.yo;
+    try {
+      const u = window.claude && window.claude.use ? await window.claude.use("user") : null;
+      const yo = u ? await u.me() : null;
+      tabla.usuario = u;
+      tabla.yo = yo && yo.id ? yo : false;
+    } catch (e) { tabla.yo = false; }
+    return tabla.yo;
+  }
+  const coleccion = fecha => `retos/${fecha}/puntos`;
+  function alTerminar(S, fin) {
+    if (!S || !S.reto || S.reto.enviado) return;
+    S.reto.enviado = true;
+    const puntos = S.puntos || 0, fecha = S.reto.fecha;
+    const l = local(), previo = l.fecha === fecha ? l : { fecha, mejor: 0, partidas: 0 };
+    previo.partidas = (previo.partidas || 0) + 1;
+    if (puntos >= (previo.mejor || 0)) { previo.mejor = puntos; previo.acto = S.acto; previo.fin = fin; }
+    escribirLS("dym-reto", JSON.stringify(previo));
+    A.log(`Desafío del día: ${puntos} puntos${puntos >= previo.mejor ? " (tu mejor marca de hoy)" : ` (tu mejor: ${previo.mejor})`}.`, "nivel");
+    enviar(fecha, { puntos, acto: S.acto, fin, grupo: S.players.map(p => p.nombre).join(", ") });
+  }
+  async function enviar(fecha, fila) {
+    const db = A && A.db();
+    if (!db) return;
+    const yo = await usuario();
+    if (!yo) return;
+    try {
+      const ref = db.doc(`${coleccion(fecha)}/${yo.id}`);
+      const ya = await ref.get();
+      const antes = ya.exists ? ya.data() : null;
+      if (antes && (antes.puntos || 0) >= fila.puntos) return;
+      await ref.set(Object.assign({ uid: yo.id, t: Date.now() }, fila));
+      tabla.t = 0; cargarTabla(true);
+    } catch (e) { /* sin permiso o sin conexión: queda el récord local */ }
+  }
+  /* Top 10 del día (una consulta cada minuto como mucho, con tiempo límite de 10 s). */
+  async function cargarTabla(forzar) {
+    const fecha = hoy(), db = A && A.db();
+    if (!db || tabla.cargando) return;
+    if (!forzar && tabla.fecha === fecha && Date.now() - tabla.t < 60000) return;
+    tabla.cargando = true; tabla.fecha = fecha; tabla.t = Date.now();
+    const reloj = setTimeout(() => { if (tabla.cargando) { tabla.cargando = false; tabla.error = true; repintar(); } }, 10000);
+    try {
+      const snap = await db.collection(coleccion(fecha)).orderBy("puntos", "desc").limit(10).get();
+      tabla.filas = snap.docs.map(d => d.data()).filter(x => x && typeof x.puntos === "number");
+      tabla.error = false;
+      await usuario();
+      const ids = tabla.filas.map(f => f.uid).filter(Boolean);
+      if (ids.length && tabla.usuario && tabla.usuario.profiles) {
+        try { const ps = await tabla.usuario.profiles(ids); Object.keys(ps || {}).forEach(id => { tabla.nombres[id] = (ps[id] && ps[id].name) || ""; }); } catch (e) {}
+      }
+    } catch (e) { tabla.error = true; }
+    clearTimeout(reloj);
+    tabla.cargando = false;
+    repintar();
+  }
+  function repintar() {
+    const el = document.getElementById("reto-tabla"); if (el) el.innerHTML = htmlTabla();
+    const po = document.getElementById("reto-podio"); if (po) po.innerHTML = htmlPodio();
+  }
+  /* Los tres primeros, en pequeño, para la tarjeta de la portada. */
+  function htmlPodio() {
+    if (!tabla.filas || !tabla.filas.length) return "";
+    const yo = tabla.yo && tabla.yo.id;
+    return `<ol class="reto-podio">${tabla.filas.slice(0, 3).map((f, i) => `<li class="${f.uid === yo ? "yo" : ""}"><span class="pos">${i + 1}</span><span class="quien">${esc(tabla.nombres[f.uid] || (f.uid === yo && tabla.yo.name) || "Aventurero")}</span><b>${f.puntos}</b></li>`).join("")}</ol>`;
+  }
+  function htmlTabla() {
+    const ml = mejorLocal();
+    const db = A && A.db();
+    if (!db) return `<p class="reto-vacio">${ml ? `Tu mejor marca de hoy: <b>${ml.mejor}</b> puntos.` : "Aún no has jugado el desafío de hoy."} La clasificación se ve al abrir el juego en claude.ai.</p>`;
+    if (!tabla.filas) return `<p class="reto-vacio">${tabla.error ? "No se pudo cargar la clasificación." : "Cargando la clasificación…"}</p>`;
+    if (!tabla.filas.length) return `<p class="reto-vacio">Nadie ha jugado aún el desafío de hoy. ¡Sé el primero!</p>`;
+    const yo = tabla.yo && tabla.yo.id;
+    return `<ol class="reto-lista">${tabla.filas.map((f, i) => `<li class="${f.uid === yo ? "yo" : ""}"><span class="pos">${i + 1}</span><span class="quien">${esc(tabla.nombres[f.uid] || (f.uid === yo && tabla.yo.name) || "Aventurero")}<small>${esc(f.grupo || "")} · ${f.fin === "derrota" ? `cayó en el acto ${DATOS.ROMANOS[Math.max(0, f.acto || 0)]}` : f.fin ? "¡lo terminó!" : `acto ${DATOS.ROMANOS[Math.max(0, f.acto || 0)]}`}</small></span><b>${f.puntos}</b></li>`).join("")}</ol>`;
+  }
+  /* Tarjeta de la portada: grupo del día, tu marca y el podio. */
+  function htmlInicio() {
+    cargarTabla();
+    const fecha = hoy(), ml = mejorLocal(fecha), g = grupoDelDia(fecha), C = DATOS.CLASES;
+    return `<section class="reto-card" aria-label="Desafío de hoy">
+      <header><b>Desafío de hoy</b><span>${esc(fechaBonita(fecha))}</span></header>
+      <div class="reto-grupo">${g.map(h => `<span><canvas class="mini" data-tam="26" data-look='${esc(JSON.stringify(Object.assign({ raza: h.raza, clase: h.clase }, h.look)))}'></canvas><small>${esc(h.nombre)}<i>${esc(C[h.clase].nombre)}</i></small></span>`).join("")}</div>
+      <div id="reto-podio">${htmlPodio()}</div>
+      <div class="reto-pie"><span>${ml ? `Tu mejor: <b>${ml.mejor}</b>` : "Mismo mapa para todos"}</span>
+        <button type="button" class="boton sec mini" data-ui="reto-tabla">Clasificación</button>
+        <button type="button" class="boton mini" data-ui="reto-jugar">Jugar</button></div>
+    </section>`;
+  }
+  /* Ventana con el top 10 y las reglas. */
+  function htmlModal() {
+    cargarTabla();
+    const fecha = hoy(), g = grupoDelDia(fecha), C = DATOS.CLASES, R = DATOS.RAZAS;
+    return `<h2>Desafío de hoy</h2>
+      <p class="quien">${esc(fechaBonita(fecha))} · dificultad Héroe · grupo fijo · sin mejoras del altar</p>
+      <div class="reto-grupo grande">${g.map(h => `<span><canvas class="mini" data-tam="34" data-look='${esc(JSON.stringify(Object.assign({ raza: h.raza, clase: h.clase }, h.look)))}'></canvas><small>${esc(h.nombre)}<i>${esc(C[h.clase].nombre)}</i><i>${esc(R[h.raza].nombre)}</i></small></span>`).join("")}</div>
+      <h3>Los diez mejores</h3>
+      <div id="reto-tabla">${htmlTabla()}</div>
+      <p class="reto-nota">Todos jugáis el mismo mapa, con los mismos encuentros en cada casilla. Los dados de los combates pueden caer distinto.</p>
+      <button type="button" class="boton" data-ui="reto-jugar">Jugar el desafío</button>`;
+  }
+
+  /* =========================== Interfaz =========================== */
+  /* Clics propios (los de juego.js no los conocen). */
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest && ev.target.closest("button[data-ui]");
+    if (!b || b.disabled || !A) return;
+    if (b.dataset.ui === "reto-jugar") { A.cerrarModal(); empezarReto(); }
+    else if (b.dataset.ui === "reto-tabla") { tabla.t = 0; A.abrirModal({ tipo: "reto" }); }
+  });
+
+  return {
+    conectar: api => { A = api; },
+    esCuento, alVencer, alCaerGrupo, anclar, sincronizar, sinMejoras, alEmpezar, alTerminar,
+    htmlInicio, htmlModal, cargarTabla, grupoDelDia, hoy,
+    /* Para las pruebas: */ _rng: RNG, _hash: hash, _mulberry32: mulberry32
+  };
+})();
+
 /* Dados y Mazmorras · el juego: selección de personajes con cuenta atrás, mapa de caminos por actos,
    combates por iniciativa, sucesos, tiendas y jefes. En línea, el móvil del anfitrión lleva la partida:
    guarda el estado en db y los demás le mandan sus jugadas por la presencia de la sala (room). */
@@ -44676,7 +45189,7 @@ function puntuacion() {
   if (!S) return 0;
   const m = S.marcador || {}, a = Math.max(0, S.acto) + (S.final ? 1 : 0);
   const base = (m.bajas || 0) * 10 + (m.elites || 0) * 40 + (m.jefes || 0) * 150 + Math.floor((m.oro || 0) / 2) + (S.reliquias || []).length * 25 + (m.rachaMax || 0) * 20 + a * 100 + (S.final ? 300 : 0) - (S.intentos || 0) * 75;
-  return Math.max(0, Math.round(base * ({ facil: 0.6, normal: 1, dificil: 1.6 }[S.dificultad] || 1) * (MEC ? MEC.multPuntos() : 1))); /* [MECÁNICAS] leyenda */
+  return Math.max(0, Math.round(base * ({ cuento: 0.4, facil: 0.6, normal: 1, dificil: 1.6 }[S.dificultad] || 1) /* [MODOS] cuento puntúa menos */ * (MEC ? MEC.multPuntos() : 1))); /* [MECÁNICAS] leyenda */
 }
 function htmlPuntos() {
   if (!S || S.puntos === undefined) return "";
@@ -44704,6 +45217,7 @@ function registrarAventura(fin) {
   R_.puntos = Math.max(R_.puntos || 0, S.puntos);
   guardarMeta(m);
   if (MEC) MEC.alTerminar(fin); /* [MECÁNICAS] desbloquea el siguiente grado de leyenda */
+  if (typeof MODOS !== "undefined") MODOS.alTerminar(S, fin); /* [MODOS] marca del desafío diario */
 }
 function meta() {
   const base = { runas: 0, logros: {}, mejoras: {}, bloqueos: 0, historial: [], records: {} };
@@ -46836,7 +47350,8 @@ function nuevaPartida(defs, codigo, dificultad = "normal") {
   };
   S.players.forEach(p => { p.pm = pmMax(p); });
   /* Mejoras compradas con runas en el altar de este móvil. */
-  const mj = meta().mejoras;
+  /* [MODOS] El desafío diario se juega sin las mejoras del altar de este móvil. */
+  const mj = typeof MODOS !== "undefined" && MODOS.sinMejoras() ? {} : meta().mejoras;
   S.zurron.pocion += mj.alforjas || 0;
   S.players.forEach(p => { p.oro += 10 * (mj.herencia || 0); p.almaBase += 2 * (mj.linaje || 0); p.alma = p.almaBase; });
   if (mj.abanico) S.opcionesB = 4;
@@ -46853,7 +47368,8 @@ function nuevaPartida(defs, codigo, dificultad = "normal") {
   if (AG) log(`Augurio del día · ${AG.nombre}: ${AG.desc}`, "esc");
   log(`Comienza la aventura (${DIFICULTADES[S.dificultad].nombre}): ${S.players.map(p => `${p.nombre} (${nombreRazaClase(p)})`).join(", ")}.`);
   if (S.players.length === 1) { const p = S.players[0]; p.almaBase += 4; p.alma += 4; }
-  if (MEC) MEC.iniciarPartida(sel.leyenda); /* [MECÁNICAS] grado de leyenda y vínculos */
+  if (MEC) MEC.iniciarPartida(typeof MODOS !== "undefined" && MODOS.sinMejoras() ? 0 : sel.leyenda); /* [MECÁNICAS] grado de leyenda y vínculos */
+  if (typeof MODOS !== "undefined") MODOS.alEmpezar(S); /* [MODOS] cuento y desafío diario */
   submenu = null; modal = null; vista = "juego";
   siguienteActo();
   if (AG && S.esc && S.esc.tipo === "relato") { S.esc.texto += ` <b>Augurio del día · ${AG.nombre}:</b> ${AG.desc}`; guardar(); render(); }
@@ -46875,6 +47391,7 @@ function siguienteActo() {
   S.acto++;
   S.descanso = null;
   { const A = ACTOS[S.acto]; ESCENARIO.precalentar([...A.fondos.map(f => ["fondo", f]), ["fondo", A.fondoJefe], ...A.enemigos.map(e => ["enemigo", e]), ["enemigo", A.jefe], ...S.players.map(p => ["heroe", lookDe(p)])]); }
+  if (typeof MODOS !== "undefined") MODOS.anclar("acto", S.acto); /* [MODOS] desafío: mismo mapa para todos */
   S.mapa = generarMapa();
   /* Rutas: quien salvasteis en el acto anterior os cuenta qué hay al principio de este. */
   if (S.mundo && S.acto > 0) (S.mundo.aliados || []).forEach(a => {
@@ -46897,7 +47414,7 @@ function siguienteActo() {
 }
 /* Acampar: gasta comida; cura la mitad, levanta a los caídos, quita estados y recarga el maná. Una vez por tramo. */
 /* La comida escasea: acampar cuesta raciones y hay que dejar pasar tres tramos entre descansos. */
-const costeAcampar = () => (S.dificultad === "dificil" ? 3 : S.dificultad === "facil" ? 1 : 2);
+const costeAcampar = () => (S.dificultad === "dificil" ? 3 : S.dificultad === "facil" || S.dificultad === "cuento" ? 1 : 2);
 const tramosParaAcampar = () => (S.descanso === null || S.descanso === undefined ? 0 : Math.max(0, 3 - (S.mapa.fila - S.descanso)));
 const puedeAcampar = () => !!S && S.modo === "mapa" && !S.combate && tramosParaAcampar() === 0 && (S.zurron.racion || 0) >= costeAcampar();
 function acampar() {
@@ -46932,6 +47449,7 @@ function elegirNodo(j) {
     return;
   }
   m.fila++; m.col = j;
+  if (typeof MODOS !== "undefined") MODOS.anclar("nodo", S.acto, m.fila, j); /* [MODOS] desafío: misma casilla, mismo encuentro */
   const nodo = m.filas[m.fila][j];
   nodo.hecho = true;
   const cola = [];
@@ -47027,6 +47545,7 @@ function fondoNodo(f, j) {
   return (n && n.fondo) || A.fondos[(f + j) % A.fondos.length];
 }
 function procesarSiguiente() {
+  if (typeof MODOS !== "undefined" && S.mapa) MODOS.anclar("sig", S.acto, S.mapa.fila, S.mapa.col, (S.siguiente || []).length); /* [MODOS] desafío */
   const sig = (S.siguiente || []).shift();
   if (!sig) return volverAlMapa();
   S.modo = "escena"; S.fase = "elegir"; S.resultado = null; S.botin = [];
@@ -47042,6 +47561,8 @@ function procesarSiguiente() {
     log(`¡Pelea! · ${S.esc.titulo || ENEMIGOS[k].nombre}`, "ko");
     return iniciarCombate(S.esc);
   }
+  /* [MODOS] Cuento: la pelea perdida se repite tal cual. */
+  if (sig.cuento) { S.esc = sig.cuento; log(`¡Otra vez! · ${S.esc.titulo}`, "ko"); return iniciarCombate(S.esc); }
   if (sig.tienda) {
     const T = TIENDAS[sig.tienda];
     S.esc = { tipo: "tienda", tienda: sig.tienda, fondo: paisaje, pnj: T.pnj, titulo: T.nombre };
@@ -47076,6 +47597,8 @@ function elegirOpcion(i) {
   if (ocupado) return;
   const sc = S.esc, op = sc.opciones[i], p = S.players[S.turno];
   if (!op) return;
+  if (typeof DIARIO !== "undefined") DIARIO.alElegir(S, op.txt); /* [DIARIO] */
+  if (typeof MODOS !== "undefined") MODOS.anclar("op", S.acto, S.mapa ? S.mapa.fila : -1, sc.titulo, i); /* [MODOS] desafío: misma opción, misma tirada */
   const pago = op.ok && op.ok.fx && op.ok.fx.oro < 0 ? -op.ok.fx.oro : 0;
   if (pago && S.players.some(x => x.alma > 0 && x.oro < pago)) return rechazar("No tenéis oro suficiente para eso.");
   if (!op.stat) return resolver(op.ok, op.ok, true, null, false);
@@ -47106,6 +47629,7 @@ function respuestaTachada(sc) {
 function responder(i) {
   if (ocupado) return;
   const sc = S.esc, ok = i === sc.correcta;
+  if (typeof DIARIO !== "undefined") DIARIO.alElegir(S, `«${sc.respuestas[i]}»`); /* [DIARIO] */
   resolver(sc.ok, sc.ko, ok, `${S.players[S.turno].nombre}: «${sc.respuestas[i]}»`, false, "enigma");
 }
 function resolver(okRama, koRama, ok, linea, critico, tipo = "prueba") {
@@ -47114,6 +47638,7 @@ function resolver(okRama, koRama, ok, linea, critico, tipo = "prueba") {
   if (critico) efectos.push(...ganarXp(1));
   S.fase = "resultado";
   S.resultado = { ok, tipo, linea, texto: rama.t, efectos };
+  if (typeof DIARIO !== "undefined") DIARIO.alResolver(S, ok, rama, efectos); /* [DIARIO] decisiones con peso */
   log(linea ? `${linea} → ${ok ? "éxito" : "fracaso"}` : `${p.nombre}: ${rama.t}`, ok ? "ok" : "ko");
   guardar(); render();
 }
@@ -47491,6 +48016,8 @@ function tickEstados(obj, esHeroe, id) {
   return pierde;
 }
 const DIFICULTADES = {
+  /* [MODOS] Cuento: sin muerte permanente (modos.js levanta a los caídos y repite la pelea perdida). */
+  cuento: { nombre: "Cuento", desc: "Para jugar en familia: nadie muere. Los caídos se levantan tras cada pelea y, si caéis todos, se vuelve a intentar.", hp: 0.85, dano: 0, atk: 0, jefe: 1, runas: 0.3 },
   facil: { nombre: "Aventurero", desc: "Para disfrutar de la historia.", hp: 1.1, dano: 0, atk: 0, jefe: 1.2, runas: 0.5 },
   normal: { nombre: "Héroe", desc: "El reto pensado para el juego.", hp: 1.35, dano: 2, atk: 1, jefe: 1.45, runas: 1 },
   dificil: { nombre: "Pesadilla", desc: "Enemigos más duros y acampar cuesta el doble de comida.", hp: 1.8, dano: 3, atk: 2, jefe: 1.6, runas: 2 }
@@ -48659,6 +49186,7 @@ function elegirPremio(k) {
 }
 function victoria() {
   const sc = S.esc, c = S.combate, principal = c.rivales[0];
+  if (typeof MODOS !== "undefined") MODOS.alVencer(S); /* [MODOS] cuento: los caídos se levantan con 1 PG */
   S.equipoGuardado = Math.floor((c.equipo || 0) / 2);
   fx({ tipo: "victoria" });
   fx({ tipo: "salto", actor: "h*" });
@@ -48717,6 +49245,7 @@ function victoria() {
 }
 function derrota() {
   if (S.derrota) return;
+  if (typeof MODOS !== "undefined" && MODOS.alCaerGrupo(S)) return; /* [MODOS] cuento: se repite la pelea */
   S.derrota = true;
   if (S.combate) { S.combate.fase = "fin"; S.combate.enemigoActua = false; }
   S.bloqueo = null;
@@ -48819,6 +49348,9 @@ function renderBloqueo() {
 }
 function render() {
   if (S) vista = "juego";
+  /* [MODOS] generador con semilla solo durante el desafío; [DIARIO] apunta PNJ (solo quien manda). */
+  if (typeof MODOS !== "undefined") MODOS.sincronizar(S, !S || !S.online || esHost());
+  if (typeof DIARIO !== "undefined" && S && (!S.online || esHost())) DIARIO.observar(S);
   if (SONIDO.ctx) musica(pistaActual());
   renderBloqueo();
   for (const id of ["inicio", "unirse", "seleccion", "juego"]) $("#p-" + id).hidden = vista !== id;
@@ -48917,6 +49449,8 @@ function renderInicio() {
     </div>
     <button type="button" class="altar" data-ui="altar"><span>ᚱ</span> Altar de runas <b>${meta().runas}</b><em>${Object.keys(meta().logros).length}/${Object.keys(LOGROS).length} logros</em></button>
     ${online ? "" : `<p class="nota">Para jugar en línea, abre el juego en claude.ai con tu cuenta.</p>`}`;
+  /* [MODOS] tarjeta del desafío de hoy */
+  if (typeof MODOS !== "undefined") { $("#inicio-botones").insertAdjacentHTML("beforeend", MODOS.htmlInicio()); pintarRetratos($("#inicio-botones")); }
 }
 function renderUnirse() {
   const i = $("#codigo-mesa");
@@ -49642,6 +50176,8 @@ function renderModal() {
   if (modal.tipo === "compendio") html = htmlCompendio(modal.pestana || "bestiario", modal.k);
   if (modal.tipo === "cronica" && S) html = `<h2>Crónica</h2><ol class="cronica-larga">${S.log.slice().reverse().map(l => `<li class="${l.cls}">${esc(l.t)}</li>`).join("")}</ol>`;
   if (modal.tipo === "ayuda") html = htmlAyuda();
+  if (modal.tipo === "diario" && typeof DIARIO !== "undefined") html = DIARIO.html(S, modal.pestana); /* [DIARIO] */
+  if (modal.tipo === "reto" && typeof MODOS !== "undefined") html = MODOS.htmlModal(); /* [MODOS] */
   if (modal.tipo === "altar") html = htmlAltar();
   if (modal.tipo === "aspecto") {
     const h = heroeEditado(), look = Object.assign({ raza: h.raza, clase: h.clase }, h.look);
@@ -49658,6 +50194,7 @@ function renderModal() {
     </ol><button type="button" class="boton" data-ui="cerrar">¡A jugar!</button>`;
   if (modal.tipo === "menu") html = `<h2>Menú</h2><div class="menu">
       ${S ? boton('data-ui="modal" data-m="cronica"', "Crónica", "", "Todo lo que ha pasado", false) : ""}
+      ${S && typeof DIARIO !== "undefined" ? boton('data-ui="diario"', "Diario de viaje", "", "Pistas, personajes, decisiones y misiones", false) : ""}
       ${boton('data-ui="modal" data-m="compendio"', "Compendio", "", "Bestiario, razas, clases y el mundo", false)}
       ${boton('data-ui="modal" data-m="ayuda"', "Cómo se juega", "", "", false)}
       ${boton('data-ui="velocidad"', `Velocidad del combate: ${{ 1: "normal", 1.6: "rápida", 2.4: "turbo" }[VEL] || "rápida"}`, "", "Menos espera entre acciones", false)}
@@ -49861,8 +50398,9 @@ document.addEventListener("click", ev => {
     case "menu": return abrirModal({ tipo: "menu" });
     case "modal": return abrirModal({ tipo: ds.m });
     case "bestia": return abrirModal({ tipo: "compendio", pestana: "bestiario", k: ds.k });
-    case "pestana": modal.pestana = ds.p; return renderModal();
+    case "pestana": modal.pestana = ds.p; if (modal.tipo === "diario") diarioPestana = ds.p; return renderModal();
     case "cronica": return abrirModal({ tipo: "cronica" });
+    case "diario": return abrirModal({ tipo: "diario", pestana: (modal && modal.tipo === "diario" && modal.pestana) || diarioPestana }); /* [DIARIO] */
     case "ver-todo": verTodo = !verTodo; $("#p-juego").classList.toggle("viendo-todo", verTodo); $("#ver-todo .vt-txt").textContent = verTodo ? "Volver" : "Ver"; sonar("clic"); return render();
     case "ver-camino": caminoMirado(); caminoVisto = +ds.v; verGrafo = false; sonar("clic"); return render();
     case "grafo": verGrafo = !verGrafo; return render();
@@ -49901,6 +50439,11 @@ document.addEventListener("submit", ev => {
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && modal) cerrarModal(); });
 window.addEventListener("resize", () => { if (S && S.modo === "mapa") requestAnimationFrame(dibujarLineas); });
 
+/* [DIARIO] y [MODOS] puente: piezas de juego.js que usan diario.js y modos.js. */
+let diarioPestana = "pistas";
+if (typeof DIARIO !== "undefined") DIARIO.conectar({ companeros: () => COMPANEROS });
+if (typeof MODOS !== "undefined") MODOS.conectar({ log, fx, guardar, render, maxAlma, pmMax, soltar: soltarCombateLocal, db: () => red.db, abrirModal, cerrarModal,
+  nuevaPartida: (defs, codigo, dif) => { sel.fin = 0; nuevaPartida(defs, codigo, dif); } });
 /* [MECÁNICAS] puente: mecanicas.js lee el estado y usa estas piezas de juego.js. */
 if (MEC) MEC.conectar({ S: () => S, fx, log, meta, guardarMeta, ganarLogro, festejar, anunciarLocal: anunciar, danarRival, ponerEstado, curar, maxAlma, aplicarFx, ganarReliquia, sacarBotin, rareza, elemDe, nodoActual,
   fondoActual: () => (S && S.mapa ? fondoNodo(S.mapa.fila, S.mapa.col) : ACTOS[Math.max(0, S ? S.acto : 0)].fondos[0]), tirar, esc, RP, OBJETOS, RELIQUIAS, ENEMIGOS, MODS_ELITE, USO_COMBATE: TIENDA.USO_COMBATE });
