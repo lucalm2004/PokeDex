@@ -1597,13 +1597,21 @@
       for (let x = 3; x < 13; x++) g.set(x, 8, ORO[x % 2 ? 3 : 4], ORO);
     },
     tesoro(g) {
-      new Capa(16, 16).rect(2, 7, 12, 7).pintar(g, MADERA, { relieve: 2 });
-      new Capa(16, 16).ell(8, 6, 6, 3).rect(2, 6, 12, 2).pintar(g, MADERA, { relieve: 3, separar: true });
-      for (const x of [3, 12]) for (let y = 4; y < 14; y++) g.set(x, y, ORO[3], ORO);
-      for (let x = 2; x < 14; x++) g.set(x, 8, ORO[x % 2 ? 2 : 3], ORO);
-      new Capa(16, 16).rect(7, 8, 2, 3).pintar(g, ORO, { relieve: 1, min: 3 });
-      g.set(7, 9, OJOS);
-      g.set(5, 3, ORO[4], ORO).set(10, 2, "#ffffff");
+      /* Cofre rojo con bandas y cerradura de oro, al estilo Dragon Quest. */
+      const P = { r: ["#ff9478"], R: ["#f0443c"], m: ["#cc1428"], d: ["#8c0420"], G: [ORO[4], ORO], O: [ORO[3], ORO], o: [ORO[2], ORO], k: [OJOS] };
+      const F = [
+        "..rrGrrrrrrGrr..",
+        ".RRROGRRRRROGRR.",
+        ".RRROmRRRRROmRR.",
+        ".mmmOmmGGmmOmmm.",
+        ".mmmOmmOOmmOmmm.",
+        ".GGGGGGOkGGGGGG.",
+        ".RRROmmOkmmOmRR.",
+        ".mmmOmmoommOmmm.",
+        ".mmmOmmmmmmOmmm.",
+        ".dddoddddddoddd."];
+      F.forEach((f, y) => { for (let x = 0; x < f.length; x++) { const p = P[f[x]]; if (p) g.set(x, y + 4, p[0], p[1]); } });
+      g.set(2, 2, "#ffffff").set(13, 1, ORO[4], ORO);
     },
     tienda(g) {
       /* Bolsa de monedas. */

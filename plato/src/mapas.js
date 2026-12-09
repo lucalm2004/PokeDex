@@ -284,6 +284,61 @@
     }
   }
 
+  /* Dibujo por filas de caracteres: cada letra es un color de la paleta (punto = vacío). */
+  function mapaPx(g, x0, y0, filas, pal) {
+    filas.forEach((f, j) => { for (let i = 0; i < f.length; i++) { const p = pal[f[i]]; if (p) g.set(x0 + i, y0 + j, p[0], p[1]); } });
+  }
+  const ICONOS = {
+    espada: { f: [
+      ".........WW",
+      "........WWs",
+      ".......WWs.",
+      "......WWs..",
+      ".....WWs...",
+      ".gg.WWs....",
+      "..gWWs.....",
+      "...gs......",
+      "..b.gg.....",
+      ".b.........",
+      "o.........."], pal: () => ({ W: [HIERRO[4], HIERRO], s: [HIERRO[2], HIERRO], g: [ORO[3], ORO], b: [MADERA[1], MADERA], o: [ORO[2], ORO] }) },
+    posada: { f: [
+      "M...........",
+      "Mhh.........",
+      "MhhhRRRRRRR.",
+      "MRRRRRRRRRRM",
+      "MrrrrrrrrrrM",
+      "MMMMMMMMMMMM",
+      "M..........M"], pal: () => ({ M: [MADERA[4], MADERA], h: [BLANCO], R: [ALFOMBRA[3], ALFOMBRA], r: [ALFOMBRA[2], ALFOMBRA] }) },
+    objetos: { f: [
+      "...RRRR...",
+      "....RR....",
+      "...cccc...",
+      "..cCcccc..",
+      ".cCcccccs.",
+      ".cCccccss.",
+      ".cccccsss.",
+      "..cssssss.",
+      "...ssss..."], pal: () => ({ R: [ALFOMBRA[3], ALFOMBRA], c: [HUESO[3], HUESO], C: [HUESO[4], HUESO], s: [HUESO[2], HUESO] }) },
+    iglesia: { f: [
+      "...GO...",
+      "...GO...",
+      ".GGGOOO.",
+      ".oooooo.",
+      "...Go...",
+      "...Go...",
+      "...Go...",
+      "...oo..."], pal: () => ({ G: [ORO[4], ORO], O: [ORO[3], ORO], o: [ORO[2], ORO] }) },
+    jarra: { f: [
+      ".hhhhh..",
+      "hhhhhhh.",
+      "cOOOOOcc",
+      "cOOOOOc.c",
+      "cOooOOc.c",
+      "cOooOOcc.",
+      "cOOOOOc..",
+      ".ccccc..."], pal: () => ({ h: [BLANCO], c: [HIERRO[3], HIERRO], O: [ORO[3], ORO], o: [ORO[2], ORO] }) }
+  };
+
   const SPR = {
     barril(v = 0, tumbado = false) {
       if (tumbado) return sprite(16, 12, (g) => {
@@ -563,20 +618,53 @@
         for (let j = 1; j < 12; j++) for (let i = 6; i < 36; i++) {
           const dx = (i - 21) / 16, dy = (j - 9) / 8;
           if (dx * dx + dy * dy > 1) continue;
-          g.set(i, j, PAJA[lim(Math.round(2.4 + (hash(i, j, 3) - 0.5) * 1.6 - dy * 1.2 + (i % 3 === 0 ? -0.6 : 0)), 0, 4)], PAJA);
+          g.set(i, j, PAJA[j % 3 === 2 ? 1 : dx < -0.2 && dy < 0 ? 3 : dx > 0.5 ? 1 : 2], PAJA);
         }
         rueda(g, 30, 21, 7);
         for (let i = 38; i < 46; i++) { g.set(i, 17 + (i - 38) * 0.3, MADERA[3], MADERA); g.set(i, 13 + (i - 38) * 0.3, MADERA[2], MADERA); }
       });
     },
+    /* Cofre rojo de bandas doradas (el clásico de Dragon Quest). Abierto: tapa levantada y oro dentro. */
+    /* Almiar: cúpula de paja en franjas horizontales, luz arriba a la izquierda. */
+    almiar() {
+      return sprite(26, 24, (g) => {
+        for (let y = 2; y < 23; y++) for (let x = 1; x < 25; x++) {
+          const dx = (x - 12.5) / 12, dy = (y - 22) / 20;
+          if (dx * dx + dy * dy > 1) continue;
+          let t = dx > 0.45 || y > 19 ? 1 : dx < -0.2 && y < 12 ? 3 : 2;
+          if ((y - 2) % 5 === 4) t = Math.max(0, t - 1);
+          else if ((y - 2) % 5 === 0 && t === 2 && (x + y) % 4 === 0) t = 3;
+          g.set(x, y, PAJA[t], PAJA);
+        }
+        g.set(9, 3, PAJA[4], PAJA).set(10, 3, PAJA[4], PAJA).set(8, 4, PAJA[4], PAJA);
+        for (let x = 11; x < 15; x++) g.set(x, 1, MADERA[2], MADERA);
+      });
+    },
     cofre(abierto = false) {
-      return sprite(16, 14, (g) => {
-        caja3(g, 1, 3, 14, 4, 6, MADERA, MADERA);
-        for (let i = 1; i < 15; i++) g.set(i, 7, ORO[3], ORO);
-        for (let j = 3; j < 13; j++) { g.set(3, j, ORO[j < 7 ? 4 : 2], ORO); g.set(12, j, ORO[j < 7 ? 3 : 2], ORO); }
-        g.set(7, 8, ORO[4], ORO).set(8, 8, ORO[3], ORO).set(7, 9, OSC).set(8, 9, ORO[1], ORO);
-        for (let i = 2; i < 14; i++) g.set(i, 2, MADERA[4], MADERA);
-        if (abierto) for (let i = 3; i < 13; i++) g.set(i, 4, ORO[4], ORO).set(i, 5, ORO[3], ORO);
+      const RJ = ALFOMBRA;
+      return sprite(18, 16, (g) => {
+        const banda = i => i === 3 || i === 4 || i === 13 || i === 14;
+        if (!abierto) {
+          for (let j = 2; j < 8; j++) for (let i = (j === 2 ? 2 : 1); i < (j === 2 ? 16 : 17); i++) {
+            if (banda(i)) g.set(i, j, ORO[j === 2 ? 4 : i === 3 || i === 13 ? 3 : 2], ORO);
+            else g.set(i, j, RJ[j === 2 ? 4 : j < 5 ? 3 : 2], RJ);
+          }
+        } else {
+          for (let j = 0; j < 4; j++) for (let i = (j === 0 ? 2 : 1); i < (j === 0 ? 16 : 17); i++) {
+            if (banda(i)) g.set(i, j, ORO[i === 3 || i === 13 ? 3 : 2], ORO);
+            else g.set(i, j, RJ[j === 0 ? 2 : 1], RJ);
+          }
+          for (let j = 4; j < 8; j++) for (let i = 1; i < 17; i++) g.set(i, j, i === 1 || i === 16 ? ORO[2] : j === 4 ? VACIO[0] : ORO[(i + j) % 3 === 0 ? 4 : 3], ORO);
+        }
+        for (let i = 1; i < 17; i++) g.set(i, 8, ORO[i < 9 ? 4 : 3], ORO);
+        for (let j = 9; j < 15; j++) for (let i = 1; i < 17; i++) {
+          if (banda(i)) g.set(i, j, ORO[i === 3 || i === 13 ? 3 : 2], ORO);
+          else g.set(i, j, RJ[j === 14 ? 1 : j < 11 ? 3 : 2], RJ);
+        }
+        for (let i = 1; i < 17; i++) g.set(i, 14, banda(i) ? ORO[1] : RJ[1], banda(i) ? ORO : RJ);
+        /* cerradura */
+        if (!abierto) mapaPx(g, 7, 6, ["GGGG", "GOOo", "GkkO", "GOko", ".oo."], { G: [ORO[4], ORO], O: [ORO[3], ORO], o: [ORO[2], ORO], k: [OSC] });
+        else mapaPx(g, 7, 8, ["GGOo", "GooO", "Gkko"], { G: [ORO[4], ORO], O: [ORO[3], ORO], o: [ORO[2], ORO], k: [OSC] });
       });
     },
     estatua(ram = MARMOL, v = 0, rota = false) {
@@ -699,8 +787,8 @@
     capullo(v = 0) {
       return sprite(10, 18, (g, C) => {
         for (let j = 0; j < 4; j++) g.set(5, j, SEDA[3], SEDA);
-        C().ell(5, 10, 3.6, 6.6).pintar(g, SEDA, { relieve: 3 });
-        for (let j = 5; j < 16; j += 2) for (let i = 2; i < 9; i++) if (g.get(i, j) && (i + j) % 3 === 0) g.set(i, j, SEDA[1], SEDA);
+        bola(g, [[5, 10, 3.4, 6.4]], SEDA, 6, 10, 5);
+        for (let j = 6; j < 16; j += 3) for (let i = 2; i < 9; i++) if (g.get(i, j)) g.set(i, j + (i % 2), SEDA[i < 6 ? 2 : 1], SEDA);
       });
     },
     oro(w = 30, h = 14, v = 0) {
@@ -708,9 +796,12 @@
         for (let y = 0; y < h + 4; y++) for (let x = 0; x < w; x++) {
           const dx = (x - w / 2) / (w / 2), dy = (y - (h + 3)) / (h + 1);
           if (dx * dx + dy * dy > 1 || y > h + 2) continue;
-          let t = 2.6 - (dx + dy) * 0.9 + (hash(x, y, 3 + v) - 0.5) * 1.6;
-          if ((x + y * 3) % 7 === 0) t = 4;
-          g.set(x, y, ORO[lim(Math.round(t), 1, 4)], ORO);
+          /* monedas apiladas al tresbolillo: hilera de 3 px, canto oscuro, brillo arriba */
+          const fila = Math.floor(y / 3), lx = md(x + (fila % 2) * 2, 4), ly = y % 3;
+          let t = dx < -0.25 && dy < -0.35 ? 3 : dx > 0.4 ? 2 : 3;
+          if (lx === 3 || ly === 2) t -= 1;
+          else if (ly === 0 && lx === 1) t = 4;
+          g.set(x, y, ORO[lim(t, 1, 4)], ORO);
         }
         for (let k = 0; k < 5; k++) {
           const x = 4 + Math.floor(hash(k, 1, v) * (w - 8)), y = 4 + Math.floor(hash(k, 2, v) * (h - 2));
@@ -720,16 +811,20 @@
         }
       });
     },
+    /* Letrero colgante de tienda, como en Dragon Quest: tablero con marco y el icono del oficio
+       (espada = armas, cama = posada, saco = objetos, cruz = iglesia, jarra = taberna). */
     cartelPared(icono) {
-      return sprite(14, 16, (g) => {
-        for (let i = 0; i < 12; i++) g.set(i + 1, 1, HIERRO[2], HIERRO);
-        for (const x of [3, 10]) for (let j = 1; j < 4; j++) g.set(x, j, HIERRO[1], HIERRO);
-        caja3(g, 1, 4, 12, 1, 10, MADERA, MADERA);
-        for (let j = 6; j < 13; j++) for (let i = 3; i < 11; i++) {
-          const m = icono === "jarra" ? (i >= 4 && i <= 8 && j >= 7 && j <= 12) || (i === 9 && j >= 8 && j <= 10) : (Math.abs(i - 6.5) + Math.abs(j - 9.5) < 3.5);
-          if (m) g.set(i, j, ORO[(j < 9 ? 4 : 3)], ORO);
+      return sprite(20, 20, (g) => {
+        for (let i = 1; i < 19; i++) g.set(i, 1, HIERRO[i === 1 ? 3 : 2], HIERRO);
+        for (const x of [4, 15]) for (let j = 2; j < 5; j++) g.set(x, j, HIERRO[1], HIERRO);
+        for (let j = 5; j < 19; j++) for (let i = 1; i < 19; i++) {
+          const borde = i === 1 || i === 18 || j === 5 || j === 18;
+          g.set(i, j, borde ? MADERA[j === 5 || i === 1 ? 4 : 2] : MADERA[1], MADERA);
         }
-        if (icono === "jarra") for (let i = 4; i <= 8; i++) g.set(i, 7, BLANCO);
+        for (let i = 2; i < 18; i++) g.set(i, 17, MADERA[3], MADERA);
+        const ic = ICONOS[icono] || ICONOS.jarra;
+        const w = Math.max(...ic.f.map(f => f.length)), h = ic.f.length;
+        mapaPx(g, 10 - Math.ceil(w / 2), 11 - Math.ceil(h / 2) + 1, ic.f, ic.pal());
       });
     },
     urna(v = 0) {
@@ -1044,7 +1139,7 @@
     for (let y = yBase - h - 3; y <= yBase; y++) for (let x = Math.floor(cx - r - 3); x <= cx + r + 3; x++) {
       if (dentro(x, y, r, h)) {
         if (op.puertaMadera) {
-          const v = (Math.round(x - cx + 50) % 4 === 0 ? 1 : 2.2) + (y - (yBase - h)) / h * -0.6 + (hash(x, y >> 1, 3) - 0.5) * 0.5;
+          const v = Math.round(x - cx + 50) % 4 === 0 ? 1 : Math.round(x - cx + 50) % 4 === 1 ? 3 : 2;
           g.set(x, y, MADERA[suave(v, x, y)], MADERA);
         } else {
           const v = 0.2 + Math.max(0, (y - (yBase - h * 0.5)) / h) * 1.2;
@@ -1272,7 +1367,7 @@
       c.luz(pX + dx, yBase - altoP + 1, 30, "#ffb050", 1, 0.7);
     }
     if (op.estandartes) for (const dx of op.estandartes) estandarte(g, Math.round(pX + dx - 5), yU + 4, 11, hA + 6, op.colEst || R.tela.oliva, R.tela.blanco);
-    if (op.cartel) { const cs = SPR.cartelPared(op.cartel); g.pegar(cs, pX - 7, yU + 4); }
+    if (op.cartel) { const cs = SPR.cartelPared(op.cartel); g.pegar(cs, pX - 10 + (op.cartelDx || 0), yU + 2); }
     if (op.escudo) escudoCruzado(g, pX, yU + 10);
     sombraBanda(g, x0 - 2, yBase, w + 4, 5, 2);
     c.bloq(x0 - ov, Math.max(0, yR - 8), w + 2 * ov, yBase - Math.max(0, yR - 8));
@@ -1397,13 +1492,13 @@
     arboleda(c, 128);
     const tav = v === 1 ? 92 : 128, techo = v === 2 ? TEJA_R : TEJA_V;
     const anchoT = 150;
-    const puertaT = edificio(c, tav - anchoT / 2, anchoT, 134, { hBajo: 40, hAlto: 32, hTecho: 40, techo, hastial: 34, estandartes: [-44, 44], escudo: true, chimenea: v === 1 ? 20 : anchoT - 26, ventanas: [-40, 40], colEst: v === 2 ? R.tela.granate : R.tela.oliva, panelTipo: (k, n) => (k === 0 || k === n - 1 ? "v" : k % 2 ? "x" : "d") });
+    const puertaT = edificio(c, tav - anchoT / 2, anchoT, 134, { hBajo: 40, hAlto: 32, hTecho: 40, techo, hastial: 34, estandartes: [-44, 44], chimenea: v === 1 ? 20 : anchoT - 26, ventanas: [-40, 40], colEst: v === 2 ? R.tela.granate : R.tela.oliva, cartel: "posada", panelTipo: (k, n) => (k === 0 || k === n - 1 ? "v" : k % 2 ? "x" : "d") });
     /* casas vecinas a los lados */
     if (v === 1) {
-      edificio(c, 178, 100, 128, { hBajo: 30, hAlto: 26, hTecho: 36, techo: PAJA, chimenea: 30, ventanas: [-26], puertaDx: 10, antorchas: false, panelTipo: k => (k % 2 ? "v" : "d") });
+      edificio(c, 178, 100, 128, { hBajo: 30, hAlto: 26, hTecho: 36, techo: PAJA, chimenea: 30, ventanas: [-26], puertaDx: 10, antorchas: false, cartel: "espada", panelTipo: k => (k % 2 ? "v" : "d") });
     } else {
-      edificio(c, -40, 70, 126, { hBajo: 30, hAlto: 24, hTecho: 34, techo: v === 2 ? TEJA_V : TEJA_R, ventanas: [-22], puertaDx: 18, antorchas: false, panelTipo: k => (k % 2 ? "v" : "x") });
-      edificio(c, 220, 76, 126, { hBajo: 30, hAlto: 24, hTecho: 34, techo: v === 2 ? PAJA : TEJA_A, chimenea: 40, ventanas: [24], puertaDx: -20, antorchas: false, panelTipo: k => (k % 2 ? "x" : "v") });
+      edificio(c, -40, 70, 126, { hBajo: 30, hAlto: 24, hTecho: 34, techo: v === 2 ? TEJA_V : TEJA_R, ventanas: [-22], puertaDx: 18, antorchas: false, cartel: v === 2 ? "iglesia" : "objetos", panelTipo: k => (k % 2 ? "v" : "x") });
+      edificio(c, 220, 76, 126, { hBajo: 30, hAlto: 24, hTecho: 34, techo: v === 2 ? PAJA : TEJA_A, chimenea: 40, ventanas: [24], puertaDx: -20, antorchas: false, cartel: "espada", panelTipo: k => (k % 2 ? "x" : "v") });
     }
     /* barandilla abajo con hueco para entrar */
     const hx = v === 1 ? 150 : 128;
@@ -1601,10 +1696,18 @@
         const r = 32, ox = 40, oy = 34;
         for (let j = oy + 14; j < oy + 40; j++) for (let i = -6; i <= 6; i++) g2.set(ox + i, j, MADERA[CIL((i + 6.5) / 13)], MADERA);
         C().curva(ox - 6, oy + 38, ox - 14, oy + 40, ox - 22, oy + 41, 3, 1.5).curva(ox + 6, oy + 38, ox + 14, oy + 39, ox + 24, oy + 41, 3, 1.5).pintar(g2, MADERA, { relieve: 1 });
-        const cpa = C().ell(ox, oy, r, r - 6);
-        for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; cpa.ell(ox + Math.cos(a) * (r - 6), oy + Math.sin(a) * (r - 10), 7, 6); }
-        cpa.pintar(g2, ARBOL, { relieve: 20, fuerza: 2.4 });
-        for (let k = 0; k < 140; k++) { const a = hash(k, 1, 7) * Math.PI * 2, d = Math.sqrt(hash(k, 2, 7)) * (r - 4); const x = Math.round(ox + Math.cos(a) * d), y = Math.round(oy + Math.sin(a) * d * 0.8); const i = ARBOL.indexOf(g2.get(x, y)); if (i >= 0) { g2.set(x, y, ARBOL[Math.min(4, i + 1)], ARBOL); g2.set(x + 1, y + 1, ARBOL[Math.max(0, i - 1)], ARBOL); } }
+        const lob = [[ox, oy, r - 7, r - 11]];
+        for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; lob.push([ox + Math.cos(a) * (r - 9), oy + Math.sin(a) * (r - 13), 8, 7]); }
+        bola(g2, lob, ARBOL, r, oy - 2, ox);
+        /* racimos de hojas en rejilla al tresbolillo: arcos claros en la luz, oscuros en la sombra */
+        for (let j = 0; j < 7; j++) for (let i = 0; i < 9; i++) {
+          const x = ox - 30 + i * 7 + (j % 2) * 3, y = oy - 22 + j * 7;
+          const t = ARBOL.indexOf(g2.get(x, y));
+          if (t < 1 || ARBOL.indexOf(g2.get(x - 3, y + 2)) < 1 || ARBOL.indexOf(g2.get(x + 4, y + 2)) < 1) continue;
+          const col = t >= 3 ? ARBOL[2] : t === 2 ? ARBOL[1] : ARBOL[0];
+          g2.set(x - 2, y + 1, col, ARBOL).set(x - 1, y, col, ARBOL).set(x, y, col, ARBOL).set(x + 1, y, col, ARBOL).set(x + 2, y + 1, col, ARBOL);
+          if (t === 2 && j < 4) g2.set(x - 1, y - 1, ARBOL[3], ARBOL).set(x, y - 1, ARBOL[3], ARBOL);
+        }
       });
       c.pon(roble, cx, cy - 6, { som: 28 });
       for (const [dx, dy] of [[-44, 18], [44, 16]]) c.pon(sprite(10, 16, (g2) => { caja3(g2, 1, 2, 8, 3, 11, PIEDRA, PIEDRA); g2.set(4, 8, MUSGO_AB[4], MUSGO_AB).set(5, 9, MUSGO_AB[3], MUSGO_AB).set(4, 10, MUSGO_AB[4], MUSGO_AB); }), cx + dx, cy + dy);
@@ -1811,7 +1914,7 @@
     c.pon(SPR.carro(), carroX, carroY, { som: 18 });
     c.pon(SPR.saco(0.4), carroX - 28, carroY + 6); c.pon(SPR.saco(0.8), carroX - 20, carroY + 10);
     /* almiares, poste indicador, setos y árboles */
-    c.pon(sprite(26, 24, (g2, C) => { C().ell(13, 13, 12, 10).pintar(g2, PAJA, { relieve: 7 }); for (let k = 0; k < 40; k++) { const x = 3 + Math.floor(hash(k, 1, 3) * 20), y = 4 + Math.floor(hash(k, 2, 3) * 17); if (g2.get(x, y)) g2.set(x, y, PAJA[1], PAJA); } }), izq ? 60 : 210, 140, { som: 12 });
+    c.pon(SPR.almiar(), izq ? 60 : 210, 140, { som: 12 });
     const px = 128 + ox + (izq ? 22 : -22);
     c.pon(SPR.poste(2), px, 180, { som: 4 });
     for (const [x, y] of sembrar(c, 14, (x, y) => E[y * W + x] > 16 && (y < 140 || y > 300 || x < 4 || x > 250) && !c.B[y * W + x], 22)) c.pon(SPR.arbol(hash(x, y, s)), x, y + 14, { som: 11 });
@@ -1930,7 +2033,7 @@
     arboleda(c, 122);
     const techos = [TEJA_R, TEJA_V, TEJA_A, PAJA];
     const ed = [[-10, 92], [86, 84], [174, 92]];
-    const puertas = ed.map(([x, w], k) => edificio(c, x, w, 120, { hBajo: 30, hAlto: 26, hTecho: 34, techo: techos[(k + v) % 4], chimenea: k === 1 ? 60 : undefined, ventanas: [k % 2 ? 24 : -24], puertaDx: k === 0 ? 14 : k === 2 ? -14 : 0, antorchas: k === 1, estandartes: k === 1 ? [-30] : null, colEst: R.tela.granate, cartel: k === 1 ? "jarra" : null, panelTipo: (i) => (i % 2 ? "v" : "x") }));
+    const puertas = ed.map(([x, w], k) => edificio(c, x, w, 120, { hBajo: 30, hAlto: 26, hTecho: 34, techo: techos[(k + v) % 4], chimenea: k === 1 ? 60 : undefined, ventanas: [k % 2 ? 24 : -24], puertaDx: k === 0 ? 14 : k === 2 ? -14 : 0, antorchas: k === 1, estandartes: k === 1 ? [-30] : null, colEst: R.tela.granate, cartel: ["espada", "jarra", v === 1 ? "iglesia" : "objetos"][k], panelTipo: (i) => (i % 2 ? "v" : "x") }));
     manchasTierra(c, 20, (x, y) => y > 124);
     /* fila de puestos a ambos lados de la calle */
     const toldos = [ALFOMBRA, ALF_AZUL, TEJA_V, R.tela.ocre, R.tela.violeta];
@@ -2129,7 +2232,7 @@
       for (const dx of [-24, 24]) { g.pegar(SPR.antorchaPared(), 128 + dx - 3, 56); c.luz(128 + dx, 59, 30, "#ffb050", 1, 0.7); }
       c.pon(SPR.maniqui(), 54, 150); c.pon(SPR.maniqui(), 84, 168); c.pon(SPR.armero(4), 210, 120, { som: 0 }); c.pon(SPR.armero(3), 40, 112, { som: 0 });
       c.pon(SPR.pozo(TEJA_A), 200, 210, { som: 14 });
-      c.pon(sprite(26, 20, (g2, C) => { C().ell(13, 11, 12, 8).pintar(g2, PAJA, { relieve: 5 }); }), 46, 236);
+      c.pon(SPR.almiar(), 46, 236, { som: 12 });
       c.pon(SPR.barril(0.3), 30, 270); c.pon(SPR.barril(0.7), 44, 276); c.pon(SPR.caja(0.4, 14), 226, 272); c.pon(SPR.caja(0.2, 12), 214, 282);
       muro(c, 0, 18, 320, 260, SILLAR, { tapa: 18 });
       muro(c, 238, 18, 320, 260, SILLAR, { tapa: 18 });
@@ -2241,7 +2344,7 @@
     }
     for (let x = fx - 32; x <= fx + 32; x++) { g.set(x, yc + 18, HIERRO[4], HIERRO); g.set(x, yc + 19, HIERRO[2], HIERRO); g.set(x, yc + 20, HIERRO[1], HIERRO); }
     arco(g, fx, yp + 6, 40, 28, SILLAR_C, VACIO);
-    for (let y = yp - 18; y < yp + 6; y++) for (let x = fx - 19; x <= fx + 19; x++) { const d = Math.hypot((x - fx) / 19, (y - yp - 6) / 18); if (d < 1 && g.rampa(x, y) === VACIO) g.set(x, y, FUEGO[lim(Math.round(4.4 - d * 4 + (hash(x, y, 4) - 0.5)), 0, 4)], FUEGO); }
+    for (let y = yp - 18; y < yp + 6; y++) for (let x = fx - 19; x <= fx + 19; x++) { const d = Math.hypot((x - fx) / 19, (y - yp - 6) / 18); if (d < 1 && g.rampa(x, y) === VACIO) g.set(x, y, FUEGO[d < 0.3 ? 4 : d < 0.55 ? 3 : d < 0.8 ? 2 : 1], FUEGO); }
     c.bloq(fx - 30, yp - 2, 61, 10);
     c.luz(fx, yp - 6, 110, "#ff8a30", 1, 1.6); c.chispas.push([fx, yp - 10]); c.humo.push([fx, yc + 2]);
     /* fuelle */
@@ -2252,7 +2355,7 @@
     /* herramientas en la pared, armeros, lingotes, carbón */
     for (let k = 0; k < 6; k++) { const x = (fx < 128 ? 150 : 40) + k * 12; for (let j = 0; j < 14; j++) g.set(x, yc + 24 + j, MADERA[2], MADERA); for (let i = -2; i <= 2; i++) g.set(x + i, yc + 22 + (k % 2), HIERRO[3], HIERRO); g.set(x, yc + 21, OSC); }
     c.pon(SPR.armero(4), fx < 128 ? 206 : 50, yp + 28, { som: 0 }); c.pon(SPR.armero(3), fx < 128 ? 176 : 80, yp + 28, { som: 0 });
-    const carbon = sprite(26, 12, (g2) => { for (let y = 0; y < 12; y++) for (let x = 0; x < 26; x++) { const d = Math.hypot((x - 13) / 13, (y - 11) / 11); if (d < 1) g2.set(x, y, BASALTO[lim(Math.round(2.4 - d - (hash(x, y, 2) - 0.5) * 2), 0, 4)], BASALTO); } });
+    const carbon = sprite(26, 12, (g2) => { for (let y = 0; y < 12; y++) for (let x = 0; x < 26; x++) { const d = Math.hypot((x - 13) / 13, (y - 11) / 11); if (d < 1) { const fila = Math.floor(y / 3), lx = md(x + (fila % 2) * 2, 4), ly = y % 3; let t = x < 11 && y < 7 ? 3 : x > 18 ? 1 : 2; if (lx === 3 || ly === 2) t -= 1; else if (ly === 0 && lx === 1) t = Math.min(4, t + 1); g2.set(x, y, BASALTO[lim(t, 0, 4)], BASALTO); } } });
     c.pon(carbon, fx + 48, yp + 40, { som: 0 });
     c.pon(sprite(20, 10, (g2) => { for (let k = 0; k < 3; k++) caja3(g2, 1 + k * 6, 2 + (k === 1 ? -1 : 0), 6, 2, 3, ORO, ORO); for (let k = 0; k < 2; k++) caja3(g2, 4 + k * 6, 4, 6, 2, 3, HIERRO, HIERRO); }), 60, 240);
     arrimar(c, 196, 150, 228, 290, 4, (k, r) => (r < 0.5 ? SPR.barril(r) : SPR.caja(r, 12)));
@@ -2426,10 +2529,10 @@
       for (let rr = 5; rr < r; rr += 5) for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2, x = Math.round(cx + Math.cos(a) * rr), y = Math.round(cy + Math.sin(a) * rr * 0.8); if (g.dentro(x, y)) g.set(x, y, SEDA[k % 4 ? 2 : 1], SEDA); }
     };
     red(128, 60, 50); red(40, 120, 30); red(220, 170, 34); red(30, 260, 26);
-    for (let k = 0; k < 30; k++) { const x0 = Math.floor(hash(k, 1, s) * W), y0 = Math.floor(hash(k, 2, s) * H); for (let m = 0; m < 30; m++) { const x = x0 + m, y = y0 + Math.round(Math.sin(m / 6 + k) * 3 + m * 0.3); if (g.dentro(x, y) && hash(x, y, 7) > 0.3) g.set(x, y, SEDA[1], SEDA); } }
+    for (let k = 0; k < 14; k++) { const x0 = Math.floor(hash(k, 1, s) * W), y0 = Math.floor(hash(k, 2, s) * H); for (let m = 0; m < 24; m++) { const x = x0 + m, y = y0 + Math.round(Math.sin(m / 6 + k) * 3 + m * 0.3); if (g.dentro(x, y)) g.set(x, y, SEDA[1], SEDA); } }
     /* capullos colgando y sacos de huevos */
     for (const [x, y] of sembrar(c, 9, (x, y) => F[y * W + x] && y > 80 && y < 260 && Math.abs(x - 128) > 24, 22)) c.pon(SPR.capullo(hash(x, y, s)), x, y, { som: 4 });
-    for (const [x, y] of sembrar(c, 5, (x, y) => F[y * W + x] && y < 150, 20)) c.pon(sprite(16, 12, (g2, C) => { for (let k = 0; k < 4; k++) C().ell(4 + k * 3, 7 - (k % 2) * 2, 3, 2.6).pintar(g2, ["#2a3020", "#4a5636", "#748a50", "#a4c070", "#e0f0b0"], { relieve: 2 }); }), x, y, { som: 3 });
+    for (const [x, y] of sembrar(c, 5, (x, y) => F[y * W + x] && y < 150, 20)) c.pon(sprite(16, 12, (g2) => { const HV = ["#2a3020", "#4a5636", "#748a50", "#a4c070", "#e0f0b0"]; for (let k = 0; k < 4; k++) { const ex = 4 + k * 3, ey = 7 - (k % 2) * 2; bola(g2, [[ex, ey, 2.4, 2.2]], HV, 3, ey, ex); } }), x, y, { som: 3 });
     for (const [x, y] of sembrar(c, 14, (x, y) => F[y * W + x] && y > 120, 12)) c.pon(SPR.hueso(hash(x, y, s)), x, y, { som: 0, pisable: true });
     /* setas que brillan */
     const setasL = [];
