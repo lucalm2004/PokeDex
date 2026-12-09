@@ -1579,8 +1579,7 @@ li.vinculo.v1 { border-left-color: #7fb4ff; } li.vinculo.v2 { border-left-color:
 .c-tipo.t-favor.f-alba { color: #ffd36a; }
 .c-tipo.t-favor.f-circulo { color: #6fdc8c; }
 .camino.secreto { box-shadow: inset 0 0 0 1px #c8a2ff66; }
-/* =====================================================================
-   Diario de viaje, modo Cuento y Desafío diario (diario.js, modos.js).
+/* ==============================================================   Diario de viaje, modo Cuento y Desafío diario (diario.js, modos.js).
    Ventanas JRPG: fondo azul, borde crema y sombra dura.
    ===================================================================== */
 /* Selector de dificultad con Cuento: cuatro botones (más el de leyenda si lo hay). */
@@ -1663,6 +1662,57 @@ li.vinculo.v1 { border-left-color: #7fb4ff; } li.vinculo.v2 { border-left-color:
 .reto-podio .pos { flex: none; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 3px; background: #ffd36a; color: #1a1208; font-size: 10px; font-weight: 700; }
 .reto-podio .quien { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .reto-podio b { color: #ffd36a; font-size: 11.5px; }
+=======
+/* ---------- Villabruma: pueblo entre partidas, misiones personales y legado ---------- */
+.inicio .pueblo-boton { color: var(--muted) !important; }
+.inicio .pueblo-boton .pb-casa { width: 14px; height: 12px; flex: none; position: relative; background: linear-gradient(#ffd36a, #ffd36a) 3px 5px / 8px 7px no-repeat; }
+.inicio .pueblo-boton .pb-casa::before { content: ""; position: absolute; left: 0; top: 0; border: 7px solid transparent; border-bottom: 6px solid #e9a93a; border-top: 0; }
+.pueblo-vista { position: relative; margin: 2px -4px 0; border: 2px solid var(--win-borde); border-radius: 6px; box-shadow: 0 0 0 2px var(--win-sombra), inset 0 0 0 2px var(--win-sombra); overflow: hidden; background: #141634; }
+.pueblo-lienzo { display: block; width: 100%; height: auto; aspect-ratio: 200 / 124; image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; }
+.pueblo-arcas { display: flex; justify-content: space-between; gap: 8px; font-family: var(--f-px); font-size: 14px; color: #e9e1c6; }
+.pueblo-arcas span { flex: 1; text-align: center; padding: 6px 8px; border-radius: 6px; background: rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .25); }
+.pueblo-arcas b { color: #ffd36a; font-size: 17px; margin-left: 4px; }
+.pueblo-edif { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.edif { display: flex; flex-direction: column; gap: 4px; padding: 8px 9px; border-radius: 6px; background: rgba(10, 12, 28, .55); border: 1px solid rgba(233, 225, 198, .3); font-family: var(--f-px); transition: border-color .2s, box-shadow .2s; }
+.edif.ruina { background: rgba(30, 24, 20, .55); }
+.edif.sel { border-color: #ffd36a; box-shadow: 0 0 10px -2px rgba(255, 211, 106, .6); }
+.edif-cab { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.edif-cab b { color: #fff3cf; font-size: 13.5px; line-height: 1.1; }
+.edif-pips { display: inline-flex; gap: 2px; flex: none; }
+.edif-pips i { width: 7px; height: 7px; background: #2a2640; box-shadow: inset 0 0 0 1px rgba(233, 225, 198, .35); }
+.edif-pips i.ok { background: #ffd36a; box-shadow: inset 0 -2px 0 #c88a2a; }
+.edif small { font-size: 11.5px; line-height: 1.25; color: #b9b2a0; }
+.edif .edif-ya { color: #d9d2bb; }
+.edif.ruina .edif-ya { color: #8f887a; font-style: italic; }
+.edif .edif-sig b { color: #9fd4ff; font-weight: 600; }
+.edif .edif-sig.hecho { color: #ffd36a; }
+.edif .boton.mini { margin-top: auto; width: 100%; min-height: 34px; padding: 6px 4px; font-size: 12.5px; }
+.rumor-taberna { font-family: var(--f-px); font-size: 13px; line-height: 1.35; color: #f2e6c4; padding: 8px 10px; border-left: 3px solid #e9a93a; background: rgba(60, 34, 10, .45); border-radius: 0 6px 6px 0; }
+.rumor-taberna b { color: #ffd36a; }
+ul.leyendas { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+ul.leyendas li { padding: 6px 10px; border-radius: 6px; background: rgba(10, 12, 28, .5); border-left: 3px solid #ffd36a; display: grid; gap: 2px; }
+ul.leyendas li.cae { border-left-color: #8a7f9e; }
+ul.leyendas p { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 13px; }
+ul.leyendas b { color: #fff3cf; } ul.leyendas span { color: #ffd36a; font-size: 12px; } ul.leyendas li.cae span { color: #b4aac8; }
+ul.leyendas small { font-size: 11.5px; color: var(--muted); }
+.sel-pueblo { margin: -2px 0 0; font-family: var(--f-px); font-size: 11.5px; line-height: 1.3; text-align: center; color: #e9e1c6; text-shadow: 0 1px 2px #000;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sel-pueblo b { color: #ffd36a; }
+@media (max-height: 700px) { .sel-pueblo { -webkit-line-clamp: 1; } }
+.pueblo-fin { font-family: var(--f-px); font-size: 13px; color: #e9e1c6; padding: 7px 10px; border-radius: 6px; background: rgba(60, 40, 10, .45); box-shadow: inset 0 0 0 1px rgba(255, 211, 106, .35); }
+.pueblo-fin b { color: #ffd36a; }
+.texto .rumor { display: block; margin-top: 8px; font-style: italic; color: #f2e6c4; }
+.sello.historia.mision { color: #ffd36a; background: rgba(255, 211, 106, .14); }
+.mision-cab canvas { box-shadow: inset 0 0 0 2px rgba(255, 211, 106, .55); background: radial-gradient(circle at 50% 35%, #3a3460, #1a1830) !important; }
+.texto .mh-poder { display: block; margin-top: 8px; padding: 6px 9px; border-radius: 6px; font-style: normal; font-size: 12.5px; color: #d9d2bb; background: rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 1px rgba(255, 211, 106, .35); }
+.texto .mh-poder b { color: #ffd36a; }
+.mh-ficha { display: grid; gap: 3px; padding: 8px 12px; border-radius: 8px; background: rgba(10, 12, 28, .5); border-left: 3px solid #ffd36a; }
+.mh-ficha p { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.mh-ficha b { color: #fff3cf; } .mh-ficha small { font-size: 12px; color: var(--muted); } .mh-ficha small b { color: #ffd36a; }
+.mh-pasos { display: inline-flex; gap: 3px; }
+.mh-pasos i { width: 16px; height: 16px; display: grid; place-items: center; font-style: normal; font-size: 10px; color: #8f887a; background: #2a2640; border-radius: 3px; }
+.mh-pasos i.ok { background: #ffd36a; color: #2a1606; font-weight: 700; }
+.pueblo-edif .edif:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 </style>
 </head>
@@ -42905,7 +42955,8 @@ const MECANICAS = (() => {
       c.clima = n.clima;
       A.log(`${n.clima === "lluvia" ? "La lluvia" : "La tormenta"} lo empapa todo: el rayo hace más daño y salta solo; el fuego flojea.`, "esc");
     }
-    if (!sc.esJefe && (sc.esElite || Math.random() < 0.3)) {
+    const VBp = typeof PUEBLO !== "undefined" ? PUEBLO : null; /* [VILLABRUMA] el gremio del pueblo trae más contratos */
+    if (!sc.esJefe && (sc.esElite || Math.random() < 0.3 + (VBp ? VBp.extraContratos(S) : 0))) {
       const ks = Object.keys(CONTRATOS).filter(k => CONTRATOS[k].vale(S));
       const id = azar(ks);
       c.contrato = { id, elite: !!sc.esElite };
@@ -42928,7 +42979,8 @@ const MECANICAS = (() => {
     if (!C || !C.ok(c, S)) { out.push("Contrato fallido"); A.log(`Contrato fallido: ${C ? C.txt.toLowerCase() : ""}.`, "ko"); return out; }
     const a = Math.max(0, S.acto);
     out.push("¡Contrato cumplido!");
-    out.push(...A.aplicarFx({ oro: 8 + 4 * a }));
+    const VBp = typeof PUEBLO !== "undefined" ? PUEBLO : null; /* [VILLABRUMA] gremio II: el doble de oro; III: +5 PX */
+    out.push(...A.aplicarFx({ oro: (8 + 4 * a) * (VBp ? VBp.multOroContrato(S) : 1), xp: VBp ? VBp.pxContrato(S) : 0 }));
     if (c.contrato.elite) {
       const libres = Object.keys(A.RELIQUIAS).filter(k => !(S.reliquias || []).includes(k) && !A.RELIQUIAS[k].maldita && A.rareza(k) !== "legendario");
       if (libres.length) A.ganarReliquia(azar(libres), out); else S.botin.push(A.sacarBotin(true));
@@ -45062,6 +45114,1015 @@ const MODOS = (() => {
   };
 })();
 
+/* Dados y Mazmorras · misiones personales de cada héroe.
+   Cada clase tiene una historia propia en tres pasos (uno por acto: I, II y III). Los pasos salen como escenas
+   en el camino (pueblo.js los programa desde elegirNodo de juego.js) y al terminar el tercero el héroe gana un
+   poder único: una habilidad nueva (formato de DATOS.HABILIDADES) o una pasiva (formato de los talentos).
+   Lo que se elige en el paso II decide qué poder se ofrece; en el paso III se puede aceptar o renunciar a él
+   para que lo disfrute todo el grupo (una bendición).
+
+   Estado (JSON plano en S, lo lleva el anfitrión): p.mision = { paso: 0..3, ruta: ["a"|"b", ...], vistos: [acto...], poder: "a"|"b"|"renuncia" }.
+   Efecto nuevo en fx: mh = { i, paso, v } (avanza la misión del héroe i). */
+const MISIONES_HEROE = (() => {
+  "use strict";
+  const D = DATOS;
+  const INT = "raz", FUE = "ani", CAR = "elo", SAB = "tem";
+  const o = (txt, t, fx, x) => Object.assign({ txt, stat: null, ok: { t, fx: fx || {} } }, x || {});
+  const t = (txt, stat, cd, okT, okFx, koT, koFx, x) => Object.assign({ txt, stat, cd, ok: { t: okT, fx: okFx || {} }, ko: { t: koT, fx: koFx || {} } }, x || {});
+  const copia = x => JSON.parse(JSON.stringify(x));
+  const azar = a => a[Math.floor(Math.random() * a.length)];
+
+  /* En qué tramo del mapa sale el paso de cada héroe (evita el 3, donde va la historia del acto, y el 6, la hoguera). */
+  const FILAS = [2, 4, 5, 1];
+
+  /* Poderes: «a» es una habilidad nueva y «b» una pasiva. Las habilidades se registran en DATOS.HABILIDADES. */
+  const M = {
+    guerrero: {
+      titulo: "El acero del linaje", pnj: "herrero",
+      pasos: [
+        { titulo: "Un escudo en el barro", texto: "Junto al camino, medio enterrado, asoma un escudo con un lobo pintado. {nombre} lo reconoce al instante: es el emblema de su familia, el que su madre llevó a la guerra de la que nunca volvió. Unas huellas recientes se alejan hacia la espesura.",
+          opciones: [
+            t("Seguir las huellas", SAB, 12, "Las huellas llevan a un campamento de saqueadores abandonado. Entre la basura, una nota con el sello de un tal capitán Morn: «La espada del lobo, para mi colección».", { xp: 4, oro: 8 }, "Las huellas se pierden en un arroyo. Al menos el escudo, limpio, vuelve a brillar.", { xp: 2 }),
+            o("Limpiar el escudo y cargar con él", "{nombre} frota el barro hasta que el lobo vuelve a enseñar los dientes. Pesa menos de lo que recordaba.", { alma: 6, xp: 2 })] },
+        { titulo: "El capitán Morn", texto: "En un cruce de caminos acampa una compañía de mercenarios. Su capitán, Morn, luce al cinto una espada con un lobo en la empuñadura. Dice que la ganó a los dados. Miente, y lo sabe todo el campamento.",
+          opciones: [
+            o("Retarle a un duelo de honor", "Morn se ríe y silba. De su carro sale algo que no es un mercenario. «Gánatela, si puedes».", { combate: "@", xp: 3 }, { v: "a", etiqueta: "Camino del honor" }),
+            t("Llevársela mientras duerme la mona", FUE, 12, "Morn ronca abrazado a una jarra. La espada sale de la vaina sin un ruido.", { xp: 4 }, "Morn abre un ojo… y vuelve a cerrarlo. Sus hombres sí os han visto: os cuesta unos golpes salir de allí, pero con la espada.", { xp: 2, almaTodos: -3 }, { v: "b", etiqueta: "Camino del superviviente" })] },
+        { titulo: "La voz del lobo",
+          a: { texto: "Esa noche, la espada del lobo pesa como un juramento. En sueños, la madre de {nombre} le habla junto a un fuego que no quema: «El acero no es nada sin la promesa que lo empuña. ¿La harás tuya?».", txt: "Pronunciar el juramento del lobo", stat: FUE },
+          b: { texto: "Una espada robada pesa distinto. En el filo, {nombre} ve reflejado el lobo… y una manera de pelear que no busca la gloria, sino volver a casa con todos vivos.", txt: "Aprender a pelear para volver a casa", stat: SAB },
+          renuncia: "Clavar la espada ante un altar del camino y pedir por todos" } ],
+      poderes: {
+        a: { tipo: "hab", id: "mh_juramento", hab: { nombre: "Juramento de acero", efecto: "dano", tipo: "fisica", stat: "ani", dado: [3, 8], tirada: true, aplica: ["paralisis", 1, 0.5], usos: 2, desc: "Un tajo con el peso de todo un linaje. Puede paralizar." } },
+        b: { tipo: "pas", nombre: "Escudo del lobo", desc: "+2 CA y recibes 1 de daño menos por golpe.", pas: { ca: 2, reduccion: 1 } } } },
+
+    barbaro: {
+      titulo: "El tótem de la tundra", pnj: "forastero",
+      pasos: [
+        { titulo: "El cuervo blanco", texto: "Un cuervo blanco se posa en el hombro de {nombre} y grazna tres veces. En las tundras del norte eso solo significa una cosa: el espíritu del clan está llamando. Y el clan lleva años sin saber de su hijo pródigo.",
+          opciones: [
+            t("Seguir al cuervo", SAB, 12, "El cuervo os guía hasta un claro con un tótem tallado. Bajo él, una ofrenda olvidada.", { xp: 4, pocion: 1 }, "El cuervo vuela demasiado rápido. Solo os deja una pluma.", { xp: 2 }),
+            o("Gritar el nombre del clan", "El grito retumba en todo el valle. Algo responde, muy lejos. {nombre} sonríe por primera vez en días.", { alma: 6, xp: 2 })] },
+        { titulo: "La prueba del oso", texto: "El cuervo vuelve. Esta vez os lleva ante una cueva marcada con las garras del Gran Oso. La costumbre manda entrar sin armas. El sentido común, no.",
+          opciones: [
+            o("Entrar como manda la costumbre", "Dentro no hay un oso. Hay algo peor, y está despierto.", { combate: "@", xp: 3 }, { v: "a", etiqueta: "Camino de la furia" }),
+            t("Hacer salir a la bestia con humo", INT, 12, "La bestia sale tosiendo y huye monte abajo. En la cueva, el colmillo del Gran Oso espera.", { xp: 4 }, "El humo os ciega a vosotros también, pero al final el colmillo es vuestro.", { xp: 2, almaTodos: -2 }, { v: "b", etiqueta: "Camino del aguante" })] },
+        { titulo: "El tótem despierta",
+          a: { texto: "El colmillo arde en la mano de {nombre}. El espíritu del Gran Oso habla con la voz de todos sus antepasados: «Tu rabia es un fuego. Aprende a soltarlo de golpe y no quedará nada en pie».", txt: "Dejar que la furia del tótem entre", stat: FUE },
+          b: { texto: "El colmillo late como un segundo corazón. El espíritu del Gran Oso gruñe: «Los osos no ganan por pegar más fuerte, sino por no caer nunca. Aguanta, cachorro».", txt: "Abrazar la piel del oso", stat: SAB },
+          renuncia: "Enterrar el colmillo y pedir al tótem que proteja a todos" } ],
+      poderes: {
+        a: { tipo: "hab", id: "mh_totem", hab: { nombre: "Furia del tótem", efecto: "dano", tipo: "fisica", stat: "ani", dado: [2, 10], rabia: true, area: true, aplica: ["sangrado", 2, 0.6], usos: 1, desc: "Un zarpazo de espíritu que alcanza a todos. Cuanto más herido estás, más duele." } },
+        b: { tipo: "pas", nombre: "Sangre del oso", desc: "+8 PG máximos y te curas 3 PG al abatir a un enemigo.", pas: { alma: 8, vampiro: 3 } } } },
+
+    picaro: {
+      titulo: "La deuda con las Sombras", pnj: "forastero",
+      pasos: [
+        { titulo: "Una moneda marcada", texto: "En el bolsillo de {nombre} aparece una moneda que no estaba ahí: lleva grabado un ojo cerrado. El Gremio de las Sombras nunca olvida una deuda, y {nombre} dejó una pendiente hace años.",
+          opciones: [
+            t("Averiguar quién la ha puesto ahí", INT, 12, "Un niño de recados lo confiesa por dos cobres: «Os esperan en las ruinas, más adelante».", { xp: 4, oro: 6 }, "Nadie ha visto nada. Típico del Gremio.", { xp: 2 }),
+            o("Tirarla al río", "La moneda se hunde. A la mañana siguiente vuelve a estar en el bolsillo. Hay un pastelito al lado.", { alma: 4, xp: 2 })] },
+        { titulo: "El encargo del Gremio", texto: "Una figura encapuchada os corta el paso: «La deuda se paga con un trabajo. Hay un cofre que custodia algo muy feo. Lo quiero entero». También deja caer, de pasada, que el Gremio podría olvidarse de todo… si {nombre} desaparece para siempre.",
+          opciones: [
+            o("Hacer el trabajo, a lo grande", "El cofre está donde dijo. Lo que lo custodia, también.", { combate: "@", xp: 3, oro: 10 }, { v: "a", etiqueta: "Camino del filo" }),
+            t("Fingir la propia muerte", CAR, 12, "Una capa ensangrentada, un llanto bien ensayado y una tumba falsa. El Gremio se lo traga.", { xp: 4 }, "El encapuchado no se lo cree del todo, pero se lleva vuestras monedas como pago.", { xp: 2, oro: -5 }, { v: "b", etiqueta: "Camino de la sombra" })] },
+        { titulo: "Lo que enseña el Gremio",
+          a: { texto: "El encapuchado cumple su palabra: la deuda está saldada. Antes de irse, enseña a {nombre} el truco más viejo del Gremio: «No es una cuchillada. Son mil, y todas a la vez».", txt: "Aprender los Mil Puñales", stat: FUE },
+          b: { texto: "Para el mundo, {nombre} está muerto. Y los muertos se mueven sin que nadie los mire. Un viejo maestro de las Sombras le ofrece enseñarle a vivir así para siempre.", txt: "Convertirse en una sombra", stat: CAR },
+          renuncia: "Repartir lo ganado con el grupo y cerrar la cuenta" } ],
+      poderes: {
+        a: { tipo: "hab", id: "mh_punales", hab: { nombre: "Mil puñales", efecto: "dano", tipo: "fisica", stat: "ani", dado: [1, 6], golpes: 4, tirada: true, critico: 18, aplica: ["sangrado", 2, 0.5], usos: 1, desc: "Cuatro cuchilladas con tirada; crítico con 18 o más." } },
+        b: { tipo: "pas", nombre: "Sombra del Gremio", desc: "15 % de esquivar, +2 iniciativa y +4 po para todos tras cada victoria.", pas: { esquivar: 0.15, ini: 2, oro: 4 } } } },
+
+    explorador: {
+      titulo: "La cierva blanca", pnj: "driada",
+      pasos: [
+        { titulo: "Un rastro imposible", texto: "{nombre} se agacha junto al sendero: huellas de cierva, pero brillan como escarcha a mediodía. Dicen en las fronteras que la Cierva Blanca solo se deja ver por quien va a cambiar el mundo… o a perderlo.",
+          opciones: [
+            t("Rastrearla en silencio", SAB, 13, "La veis un instante entre los árboles. Os mira. Luego, nada. Donde estaba crecen hierbas de curar.", { xp: 4, pocion: 1 }, "El rastro se esfuma en una roca. Ha jugado con vosotros.", { xp: 2 }),
+            o("Dejarle una ofrenda de sal", "A la mañana siguiente la sal ha desaparecido y hay una flor blanca en su lugar.", { alma: 5, xp: 2 })] },
+        { titulo: "Cazadores furtivos", texto: "Unos cazadores furtivos tienen acorralada a la Cierva Blanca en un barranco. Han soltado algo para cansarla. {nombre} tiene una flecha en la cuerda y muy poco tiempo.",
+          opciones: [
+            o("Disparar a lo que la acosa", "La flecha silba. Lo que perseguía a la cierva se vuelve hacia vosotros.", { combate: "@", xp: 3 }, { v: "a", etiqueta: "Camino del cazador" }),
+            t("Abrirle un paso para que escape", FUE, 12, "Movéis un tronco y la cierva salta por el hueco. Al pasar junto a {nombre} se detiene un latido.", { xp: 4, moral: 1 }, "El tronco cede tarde y os lleváis algún arañazo, pero la cierva escapa.", { xp: 2, almaTodos: -2, moral: 1 }, { v: "b", etiqueta: "Camino del guardián" })] },
+        { titulo: "El regalo de la cierva",
+          a: { texto: "La Cierva Blanca aparece al alba, en lo alto de una peña. A sus pies hay una flecha de madera pálida que nadie ha tallado. «Que no falle nunca quien protege lo salvaje», parece decir.", txt: "Tomar la flecha del alba", stat: FUE },
+          b: { texto: "La Cierva Blanca camina hasta {nombre} y le toca la frente con el hocico. De pronto el bosque entero suena distinto: cada rama, cada respiración, cada peligro.", txt: "Aceptar el vínculo salvaje", stat: SAB },
+          renuncia: "Pedirle a la cierva que bendiga al grupo entero" } ],
+      poderes: {
+        a: { tipo: "hab", id: "mh_alba", hab: { nombre: "Flecha del alba", efecto: "dano", tipo: "fisica", stat: "ani", dado: [3, 8], tirada: true, critico: 17, ejecuta: 0.35, usos: 2, desc: "Crítico con 17 o más y doble daño a enemigos por debajo del 35 %." } },
+        b: { tipo: "pas", nombre: "Vínculo salvaje", desc: "Recuperas 2 PG cada ronda, +2 iniciativa y +1 al daño físico.", pas: { regen: 2, ini: 2, dano: { fisica: 1 } } } } },
+
+    mago: {
+      titulo: "El grimorio perdido", pnj: "gnomo",
+      pasos: [
+        { titulo: "Una página que arde", texto: "Una página arrancada vuela con el viento y se pega a la cara de {nombre}. La letra es la de su viejo maestro, desaparecido hace diez años junto a su grimorio. La tinta todavía está húmeda.",
+          opciones: [
+            t("Descifrar la página", INT, 13, "Es un mapa en clave: el grimorio sigue en algún lugar del camino. Y la página enseña de paso un truco útil.", { xp: 4, pm: 4 }, "Las letras se mueven si las miras mucho. Solo sacáis dolor de cabeza.", { xp: 2 }),
+            o("Guardarla junto al corazón", "La página está tibia. Por la noche, {nombre} sueña con su maestro riéndose de algo.", { alma: 4, xp: 2 })] },
+        { titulo: "El ladrón de libros", texto: "El grimorio aparece en manos de un gnomo nervioso que jura haberlo comprado «muy legalmente». Pero el libro está encadenado, y algo dentro de él quiere salir.",
+          opciones: [
+            o("Romper el sello y enfrentarse a lo que haya", "El sello estalla. Lo que el maestro encerró en el libro no está contento.", { combate: "@", xp: 3 }, { v: "a", etiqueta: "Camino del poder" }),
+            t("Estudiar el sello antes de abrirlo", INT, 13, "Con paciencia, el sello se desata solo. El gnomo, impresionado, os regala una poción.", { xp: 4, pocion: 1 }, "El sello se resiste y os da un buen calambrazo, pero acaba cediendo.", { xp: 2, almaTodos: -2 }, { v: "b", etiqueta: "Camino del saber" })] },
+        { titulo: "La última lección",
+          a: { texto: "En la última página, el maestro dejó escrita una sola palabra. Pronunciarla cuesta, y no se puede pronunciar dos veces seguidas. «Úsala solo cuando todo lo demás haya fallado», reza la nota.", txt: "Aprender la Palabra de Poder", stat: INT },
+          b: { texto: "El grimorio no tiene conjuros: tiene preguntas. Leerlas cambia la forma en que {nombre} piensa la magia. Ya no la gasta: la deja fluir.", txt: "Abrir la mente al grimorio", stat: SAB },
+          renuncia: "Leer el grimorio en voz alta para el grupo" } ],
+      poderes: {
+        a: { tipo: "hab", id: "mh_palabra", hab: { nombre: "Palabra de poder", efecto: "dano", tipo: "arcana", stat: "raz", dado: [3, 10], aplica: ["paralisis", 1, 0.8], usos: 1, desc: "Una palabra que no se puede oír dos veces. Daño seguro y casi siempre paraliza." } },
+        b: { tipo: "pas", nombre: "Mente del archimago", desc: "+5 PM máximos, recuperas 1 PM por ronda y +1 al daño mágico.", pas: { pm: 5, meditar: 1, dano: { arcana: 1 } } } } },
+
+    brujo: {
+      titulo: "La letra pequeña", pnj: "planar",
+      pasos: [
+        { titulo: "Una visita en sueños", texto: "Esta noche {nombre} sueña con una sala sin paredes y una voz muy educada: «Te escribo por la cláusula catorce de nuestro acuerdo. Ha vencido. Pásate a hablarlo». Al despertar, tiene tinta negra en los dedos.",
+          opciones: [
+            t("Releer el pacto de memoria", INT, 13, "La cláusula catorce existe, y tiene un resquicio. Saberlo da cierta tranquilidad.", { xp: 4, pm: 4 }, "La letra pequeña es, de verdad, muy pequeña.", { xp: 2 }),
+            o("Contárselo al grupo", "Lo escucháis en silencio junto al fuego. Nadie se va a ningún sitio. Eso también cuenta.", { alma: 5, xp: 2 })] },
+        { titulo: "El cobrador", texto: "Un emisario del Príncipe sin Nombre os espera sentado en una piedra, con un libro de cuentas. «La deuda puede renegociarse… con sangre ajena. O puede romperse, si sois capaces de echarme de este mundo».",
+          opciones: [
+            t("Renegociar el pacto", CAR, 13, "Os pasáis la noche discutiendo cláusulas. El emisario acaba admirado y firma.", { xp: 4 }, "El emisario firma, pero se cobra una comisión en carne.", { xp: 2, almaTodos: -3 }, { v: "a", etiqueta: "Camino del pacto" }),
+            o("Romper el pacto a golpes", "El emisario cierra el libro. «Qué poco profesional». Algo sale de entre sus páginas.", { combate: "@", xp: 3, moral: 1 }, { v: "b", etiqueta: "Camino del alma libre" })] },
+        { titulo: "La cláusula final",
+          a: { texto: "El contrato nuevo arde en las manos de {nombre}. Ahora el Príncipe paga en poder lo que cobre en sangre… siempre que la sangre sea del enemigo.", txt: "Firmar la Cláusula de sangre", stat: CAR },
+          b: { texto: "Por primera vez en años, {nombre} no oye una voz en la nuca. Lo que queda dentro es solo suyo, y es más fuerte de lo que pensaba.", txt: "Sentir el alma libre", stat: SAB },
+          renuncia: "Ofrecer lo ganado a todo el grupo" } ],
+      poderes: {
+        a: { tipo: "hab", id: "mh_clausula", hab: { nombre: "Cláusula de sangre", efecto: "dano", tipo: "arcana", stat: "elo", dado: [3, 8], tirada: true, drena: true, maldice: true, usos: 2, desc: "Te curas la mitad del daño y el enemigo queda maldito (+2 daño recibido)." } },
+        b: { tipo: "pas", nombre: "Alma libre", desc: "+6 PG máximos, crítico con 19 o 20 y defensas más fáciles.", pas: { alma: 6, critico: 1, defensa: 1.2 } } } },
+
+    clerigo: {
+      titulo: "La reliquia de Solara", pnj: "fantasma",
+      pasos: [
+        { titulo: "Una luz en las ruinas", texto: "Al anochecer, {nombre} ve una luz dorada entre unas ruinas: un santuario de Solara saqueado hace mucho. En el suelo, el hueco donde estuvo la Lágrima del Alba, la reliquia que la orden lleva siglos buscando.",
+          opciones: [
+            t("Rezar donde estuvo la reliquia", SAB, 12, "Solara contesta con una visión: la Lágrima viaja hacia el este, en manos de alguien que no sabe lo que lleva.", { xp: 4, bendicion: 1 }, "Solo silencio. Pero un silencio cálido.", { xp: 2 }),
+            o("Limpiar el santuario", "Cuando acabáis, el sol entra por la ventana rota justo sobre el altar.", { almaTodos: 3, xp: 2 })] },
+        { titulo: "La Lágrima del Alba", texto: "La reliquia la lleva colgada al cuello una curandera de aldea que la usa para bajar fiebres. Funciona. Los niños del pueblo ya no se mueren. Pero la orden de {nombre} la reclama, y algo oscuro también la ha olido.",
+          opciones: [
+            o("Llevarse la reliquia a la orden", "La curandera llora pero no se resiste. Lo que la seguía a ella ahora os sigue a vosotros.", { combate: "@", xp: 3 }, { v: "a", etiqueta: "Camino de la orden" }),
+            t("Dejársela y enseñarle a usarla", SAB, 12, "La curandera aprende rápido. Antes de iros, os prepara un ungüento con la luz de la Lágrima.", { xp: 4, pocion: 1, moral: 1 }, "Cuesta, pero lo entiende. Los niños os despiden en la puerta.", { xp: 2, moral: 1 }, { v: "b", etiqueta: "Camino de la gente" })] },
+        { titulo: "El alba responde",
+          a: { texto: "La Lágrima del Alba brilla en las manos de {nombre}. Solara no habla con palabras: habla con un amanecer que dura un instante y lo cura todo a su paso.", txt: "Invocar el Alba de Solara", stat: SAB },
+          b: { texto: "La reliquia se quedó en la aldea, pero algo de su luz se vino con {nombre}. Ahora la siente dentro, como una brasa que no se apaga.", txt: "Avivar la llama interior", stat: SAB },
+          renuncia: "Pedir a Solara que bendiga al grupo en lugar de a ti" } ],
+      poderes: {
+        a: { tipo: "hab", id: "mh_alba_solara", hab: { nombre: "Alba de Solara", efecto: "cura", a: "grupo", stat: "tem", dado: [2, 6], regen: 3, limpia: true, usos: 1, desc: "Cura a todo el grupo, levanta a los caídos y quita venenos, quemaduras y maldiciones." } },
+        b: { tipo: "pas", nombre: "Llama interior", desc: "+2 a todas tus curas y +2 al daño sagrado.", pas: { cura: 2, dano: { sagrada: 2 } } } } },
+
+    bardo: {
+      titulo: "La canción inacabada", pnj: "tabernero",
+      pasos: [
+        { titulo: "Una melodía robada", texto: "En una taberna de paso, un juglar canta una canción que {nombre} compuso hace años y nunca terminó. La canta mal. Y encima la cobra.",
+          opciones: [
+            t("Subirse a la mesa y cantarla bien", CAR, 12, "La taberna entera acaba coreando. El juglar, rojo, os paga la cena.", { xp: 4, oro: 8 }, "Os sale un gallo épico. Al menos os invitan a algo por las risas.", { xp: 2, comida: 2 }),
+            o("Preguntarle dónde la aprendió", "«Me la enseñó un fantasma, en un puente», dice el juglar. Lo dice muy en serio.", { alma: 4, xp: 2 })] },
+        { titulo: "El último verso", texto: "Al otro lado de un puente viejo, el fantasma de una cantante espera sentada. «La empezaste tú, pero el final es mío», dice. «Gánatelo… o cántalo conmigo».",
+          opciones: [
+            o("Ganarse el verso a pulso", "El fantasma sonríe y señala detrás de vosotros. «Primero, el público difícil».", { combate: "@", xp: 3 }, { v: "a", etiqueta: "Camino del escenario" }),
+            t("Cantar a dúo con el fantasma", CAR, 13, "Las voces se cruzan y el puente entero vibra. El fantasma llora de alegría, si es que los fantasmas lloran.", { xp: 4, pm: 4 }, "Os perdéis a mitad, pero el fantasma os guía de vuelta al tono.", { xp: 2 }, { v: "b", etiqueta: "Camino de la musa" })] },
+        { titulo: "La canción terminada",
+          a: { texto: "{nombre} ya tiene el último verso. Es tan fuerte que, si se canta a pleno pulmón, hace temblar las piedras… y a quien esté delante.", txt: "Estrenar la Coda final", stat: CAR },
+          b: { texto: "Con la canción terminada, {nombre} entiende por fin lo que el fantasma quería enseñarle: la música no se toca, se respira. Y ahora respira mejor que nunca.", txt: "Dejar que la musa se quede", stat: CAR },
+          renuncia: "Regalarle la canción al grupo como himno" } ],
+      poderes: {
+        a: { tipo: "hab", id: "mh_coda", hab: { nombre: "Coda final", efecto: "dano", tipo: "arcana", stat: "elo", dado: [4, 6], area: true, aplica: ["paralisis", 1, 0.5], usos: 1, desc: "El último verso, a pleno pulmón: daño seguro a todos los enemigos y puede paralizarlos." } },
+        b: { tipo: "pas", nombre: "Musa propia", desc: "+2 iniciativa, racha máxima +1 y minijuegos más fáciles.", pas: { ini: 2, racha: 1, ataqueMini: 1.2, defensa: 1.2 } } } }
+  };
+
+  /* Las habilidades nuevas entran en el catálogo antes de que juego.js lo lea. */
+  for (const k of Object.keys(M)) { const P = M[k].poderes.a; if (P && P.tipo === "hab" && D.HABILIDADES && !D.HABILIDADES[P.id]) D.HABILIDADES[P.id] = Object.assign({ unica: true }, P.hab); }
+
+  let A = null;
+  function conectar(api) { A = api; }
+
+  const estado = p => { if (!p.mision) p.mision = { paso: 0, ruta: [], vistos: [] }; return p.mision; };
+  const rellenar = (s, p) => String(s || "").replace(/\{nombre\}/g, p.nombre);
+  /* Un enemigo del acto para los pasos con pelea («@»). */
+  function enemigoActo(S) {
+    const AC = D.ACTOS[Math.max(0, S.acto)] || D.ACTOS[0];
+    const l = (AC.enemigos || []).filter(k => D.ENEMIGOS[k]);
+    return azar(l.length ? l : ["goblin"]);
+  }
+
+  /* Desde elegirNodo: si toca, mete el paso del héroe antes del nodo. Devuelve true si ha añadido algo. */
+  function programar(S, cola, nodo) {
+    if (!S || !S.mapa || !nodo || ["jefe", "hoguera", "tienda"].includes(nodo.tipo)) return false;
+    const a = S.acto;
+    if (a < 0 || a > 2) return false;
+    let puesto = false;
+    S.players.forEach((p, i) => {
+      if (puesto || !M[p.clase]) return;
+      const m = estado(p);
+      if (m.paso !== a || m.vistos.includes(a) || S.mapa.fila !== FILAS[i % FILAS.length]) return;
+      /* Si ya hay un suceso por el camino, la misión lo sustituye (no apilamos escenas). */
+      const v = cola.findIndex(x => x && x.viaje);
+      if (v >= 0) cola.splice(v, 1);
+      cola.push({ extra: "mision", i });
+      puesto = true;
+    });
+    return puesto;
+  }
+
+  function escena(S, i) {
+    const p = S.players[i];
+    if (!p || !M[p.clase]) return null;
+    const Q = M[p.clase], m = estado(p), k = m.paso;
+    if (k > 2 || m.vistos.includes(S.acto)) return null;
+    m.vistos.push(S.acto);
+    if (p.alma > 0) S.turno = i;
+    const P = Q.pasos[k];
+    const base = { tipo: "prueba", historia: true, mision: { i, paso: k + 1 }, sello: `Misión de ${p.nombre} · ${k + 1}/3`, look: A ? A.lookDe(p) : null,
+      pnj: Q.pnj, titulo: `${Q.titulo}: ${P.titulo}` };
+    const marcar = (op, v) => { [op.ok, op.ko].forEach(r => { if (!r) return; r.t = rellenar(r.t, p); r.fx = Object.assign({}, r.fx, { mh: { i, paso: k + 1, v } }); if (r.fx.combate === "@") r.fx.combate = enemigoActo(S); }); op.txt = rellenar(op.txt, p); return op; };
+    if (k < 2) {
+      const ops = copia(P.opciones).map(op => { const v = op.v || "a"; delete op.v; return marcar(op, v); });
+      return Object.assign(base, { texto: rellenar(P.texto, p), opciones: ops });
+    }
+    /* Paso III: el poder que toca según la ruta del paso II, con tirada (si sale mal, cuesta caro) o renunciar. */
+    const ruta = m.ruta[1] === "b" ? "b" : "a", R = P[ruta], PO = Q.poderes[ruta];
+    const nombrePoder = PO.tipo === "hab" ? PO.hab.nombre : PO.nombre;
+    const ops = [
+      marcar(t(R.txt, R.stat, 13, `{nombre} lo consigue a la primera. Gana ${nombrePoder}.`, { xp: 6 }, `Cuesta sangre y una noche en vela, pero {nombre} lo consigue. Gana ${nombrePoder}.`, { xp: 3, alma: -5 }, { etiqueta: PO.tipo === "hab" ? "Habilidad única" : "Pasiva única" }), ruta),
+      marcar(o(R.txt + ", sin prisas", `{nombre} se toma su tiempo. Gana ${nombrePoder}.`, { xp: 2 }, { etiqueta: "Sin tirar · menos PX" }), ruta),
+      marcar(o(P.renuncia, "{nombre} renuncia al poder. A cambio, todo el grupo recibe una bendición.", { bendicionB: true, xp: 4, moral: 1 }), "renuncia")
+    ];
+    return Object.assign(base, { texto: rellenar(R.texto, p) + `<br><small class="mh-poder">${PO.tipo === "hab" ? "Habilidad" : "Pasiva"} · <b>${nombrePoder}</b>: ${PO.tipo === "hab" ? PO.hab.desc : PO.desc}</small>`, opciones: ops });
+  }
+
+  /* fx.mh: avanza la misión y, en el paso III, da el poder. */
+  function aplicarFx(S, f, actor, out) {
+    if (!f || !f.mh || !S) return;
+    const { i, paso, v } = f.mh, p = S.players[i];
+    if (!p || !M[p.clase]) return;
+    const m = estado(p);
+    if (m.paso !== paso - 1) return;
+    m.paso = paso; m.ruta[paso - 1] = v;
+    const Q = M[p.clase];
+    if (paso < 3) {
+      out.push(`Misión de ${p.nombre}: ${paso}/3`);
+      if (A) A.log(`${p.nombre} avanza en su misión «${Q.titulo}» (${paso}/3).`, "nivel");
+      return;
+    }
+    m.poder = v;
+    if (v === "renuncia") {
+      out.push(`${p.nombre} completa su misión`);
+      if (A) { A.log(`${p.nombre} completa «${Q.titulo}» y renuncia a su poder por el grupo.`, "nivel"); A.fx({ tipo: "nivel", texto: "Misión cumplida", sub: `${p.nombre} · ${Q.titulo}` }); }
+      return;
+    }
+    const PO = Q.poderes[v];
+    if (PO.tipo === "hab") {
+      if (p.habs.includes(PO.id)) return;
+      if (p.habs.length < 4) p.habs.push(PO.id);
+      else S.aprender.unshift({ i, hab: PO.id });
+      out.push(`${p.nombre}: ${PO.hab.nombre}`);
+    } else {
+      p.poder = { nombre: PO.nombre, desc: PO.desc, pas: copia(PO.pas) };
+      if (PO.pas.alma && p.alma > 0) p.alma += PO.pas.alma;
+      if (PO.pas.pm) p.pm = (p.pm || 0) + PO.pas.pm;
+      out.push(`${p.nombre}: ${PO.nombre}`);
+    }
+    if (A) {
+      A.log(`¡${p.nombre} completa «${Q.titulo}»! Poder único: ${PO.tipo === "hab" ? PO.hab.nombre : PO.nombre}.`, "nivel");
+      A.fx({ tipo: "nivel", texto: "¡Poder único!", sub: `${p.nombre} · ${PO.tipo === "hab" ? PO.hab.nombre : PO.nombre}` });
+    }
+  }
+
+  /* Pasiva única: se suma como un talento más (mismo formato que pasivas() de juego.js). */
+  function pasivas(p, tt) {
+    const pas = p && p.poder && p.poder.pas;
+    if (!pas) return;
+    for (const [k, v] of Object.entries(pas)) {
+      if (k === "dano") for (const [tp, x] of Object.entries(v)) tt.dano[tp] = (tt.dano[tp] || 0) + x;
+      else if (k === "defensa" || k === "ataqueMini") tt[k] *= v;
+      else if (k === "remate") tt.remate = Math.max(tt.remate, v);
+      else if (k in tt) tt[k] += v;
+    }
+  }
+
+  /* Para la ficha del héroe. */
+  function htmlFicha(p, escH) {
+    const Q = p && M[p.clase];
+    if (!Q) return "";
+    const m = p.mision || { paso: 0, ruta: [] };
+    const PO = m.poder && m.poder !== "renuncia" ? Q.poderes[m.poder] : null;
+    const pasos = Q.pasos.map((x, k) => `<i class="${k < m.paso ? "ok" : ""}">${k + 1}</i>`).join("");
+    return `<h3>Misión personal</h3><div class="mh-ficha"><p><b>${escH(Q.titulo)}</b><span class="mh-pasos">${pasos}</span></p>
+      <small>${m.paso >= 3 ? (PO ? `Poder único: <b>${escH(PO.tipo === "hab" ? PO.hab.nombre : PO.nombre)}</b> · ${escH(PO.tipo === "hab" ? PO.hab.desc : PO.desc)}` : "Cumplida: renunció a su poder por el grupo.") : `Paso ${m.paso + 1} en el acto ${D.ROMANOS[m.paso]}. Al terminarla, un poder único.`}</small></div>`;
+  }
+
+  /* Hazaña para el legado (legado.js). */
+  function hazana(p) {
+    const Q = p && M[p.clase], m = p && p.mision;
+    if (!Q || !m || m.paso < 3) return null;
+    const PO = m.poder && m.poder !== "renuncia" ? Q.poderes[m.poder] : null;
+    return { titulo: Q.titulo, poder: PO ? (PO.tipo === "hab" ? PO.hab.nombre : PO.nombre) : null };
+  }
+
+  return { M, FILAS, conectar, programar, escena, aplicarFx, pasivas, htmlFicha, hazana, completas: S => (S && S.players ? S.players.filter(p => p.mision && p.mision.paso >= 3).length : 0) };
+})();
+
+/* Dados y Mazmorras · legado: las partidas terminadas se convierten en leyendas de este móvil.
+   Al acabar una aventura (victoria o derrota) se guarda un registro corto en meta.leyendas (localStorage dym-meta):
+   { id, f, fin, final, campana, rival, jefe, acto, dif, grupo: [{ n, r, c, nv, cayo, mision }], hazanas: [...] }.
+   Las partidas siguientes lo recuerdan: estatuas en Villabruma (pueblo.js), rumores de la taberna
+   (LEGADO.lineaTaberna) y, muy de vez en cuando, un encuentro en el camino (tumba de un héroe caído,
+   el regreso de un rival al que dejasteis con vida o un juglar que canta vuestra gesta).
+   S.legado = { cameo: true, de: id } (para que solo haya uno por partida). Efecto nuevo en fx: legado ("homenaje"). */
+const LEGADO = (() => {
+  "use strict";
+  const D = DATOS;
+  const MAX = 12;
+  const azar = a => a[Math.floor(Math.random() * a.length)];
+  let A = null;
+  const api = { prob: 0.07 };
+  function conectar(x) { A = x; }
+  const leyendas = () => { try { return (A && A.meta().leyendas) || []; } catch (e) { return []; } };
+  const nombreRaza = r => (D.RAZAS[r] ? D.RAZAS[r].nombre.toLowerCase() : "");
+  const quien = g => `${g.n} el ${nombreRaza(g.r)}`;
+  const victoria = L => L.fin && L.fin !== "derrota";
+  /* El rival de la campaña acabó en contra del grupo (marcas «*_enemigo», «*_traidor»…). */
+  function rivalDe(S) {
+    if (typeof CAMPANAS === "undefined" || !S.campana || !S.campana.elegida) return null;
+    try {
+      const C = CAMPANAS.campana(S), fl = S.campana.flags || {};
+      if (!C || !C.rival || !C.rival.nombre) return null;
+      const enemigo = Object.keys(fl).some(k => fl[k] && /_(enemig[oa]|traid[oa]r?a?)$/.test(k));
+      return { nombre: C.rival.nombre, enemigo };
+    } catch (e) { return null; }
+  }
+  function jefeDe(S) {
+    const a = Math.max(0, Math.min(S.acto, D.ACTOS.length - 1));
+    try { if (typeof CAMPANAS !== "undefined" && S.campana && S.campana.elegida) return CAMPANAS.jefeDelActo(S, a).nombre; } catch (e) {}
+    return (D.ENEMIGOS[D.ACTOS[a].jefe] || {}).nombre || "el jefe";
+  }
+  function campanaDe(S) {
+    try { if (typeof CAMPANAS !== "undefined" && S.campana && S.campana.elegida) return CAMPANAS.campana(S).titulo; } catch (e) {}
+    return null;
+  }
+
+  /* Al terminar: crea o actualiza (si se reintenta tras caer) la leyenda de esta partida. heroes: los de este móvil. */
+  function registrar(S, fin, heroes) {
+    if (!S || !A) return null;
+    const id = (S.pueblo && S.pueblo.id) || "p" + Date.now();
+    const m = A.meta(), st = S.stats || [], mc = S.marcador || {};
+    const grupo = (heroes && heroes.length ? heroes : S.players).map(p => {
+      const hz = typeof MISIONES_HEROE !== "undefined" ? MISIONES_HEROE.hazana(p) : null;
+      return { n: p.nombre, r: p.raza, c: p.clase, nv: p.nivel, cayo: p.alma <= 0, mision: hz };
+    });
+    const hazanas = [];
+    const bajas = st.reduce((a, x) => a + ((x && x.bajas) || 0), 0);
+    if (mc.jefes) hazanas.push(`venció a ${mc.jefes} jefe${mc.jefes > 1 ? "s" : ""}`);
+    if (bajas >= 15) hazanas.push(`abatió a ${bajas} enemigos`);
+    const mejor = st.reduce((a, x, i) => (x && x.mejor > a.v ? { v: x.mejor, q: S.players[i] && S.players[i].nombre } : a), { v: 0, q: "" });
+    if (mejor.v >= 25) hazanas.push(`${mejor.q} dio un golpe de ${mejor.v}`);
+    grupo.forEach(g => { if (g.mision) hazanas.push(`${g.n} cumplió “${g.mision.titulo}”`); });
+    const L = { id, f: Date.now(), fin, final: fin !== "derrota" && D.FINALES[fin] ? D.FINALES[fin].titulo : null, campana: campanaDe(S), rival: rivalDe(S),
+      jefe: jefeDe(S), acto: S.acto, dif: S.dificultad, grupo, hazanas: hazanas.slice(0, 4) };
+    m.leyendas = (m.leyendas || []).filter(x => x.id !== id);
+    m.leyendas.unshift(L);
+    m.leyendas = m.leyendas.slice(0, MAX);
+    A.guardarMeta(m);
+    return L;
+  }
+
+  /* Rumor de taberna sobre una partida pasada (o uno genérico si aún no hay leyendas). */
+  const GENERICOS = [
+    "Dicen que en el Pico Cenizo todavía se oye roncar a algo enorme.",
+    "Dicen que quien reconstruya Villabruma tendrá cerveza gratis de por vida. Lo dice el tabernero, así que no.",
+    "Dicen que los enanos volverán a la montaña cuando alguien les devuelva el oro.",
+    "Dicen que en el bosque hay una cierva blanca que solo ven los que van a cambiar el mundo."
+  ];
+  function lineaDe(L) {
+    const g = L.grupo && L.grupo.length ? L.grupo : [{ n: "alguien", r: "humano" }];
+    const h = azar(g), otros = g.length > 1 ? " y los suyos" : "", vb = (uno, varios) => (g.length > 1 ? varios : uno);
+    const mision = g.find(x => x.mision);
+    const opciones = [];
+    if (L.fin === "derrota") opciones.push(`Aún se brinda por ${quien(h)}, que cayó en el acto ${D.ROMANOS[Math.max(0, L.acto)]} camino de ${L.jefe}.`);
+    else if (L.fin === "codicia") opciones.push(`Dicen que ${quien(h)}${otros} ${vb("mató", "mataron")} a ${L.jefe}… y ${vb("se quedó", "se quedaron")} con todo el tesoro. Aquí no ${vb("se le", "se les")} echa de menos.`);
+    else opciones.push(`Dicen que ${quien(h)}${otros} ${vb("acabó", "acabaron")} con ${L.jefe}${L.final ? `: “${L.final}”` : ""}.`);
+    if (mision && mision.mision) opciones.push(`Cuentan que ${quien(mision)} cumplió “${mision.mision.titulo}”${mision.mision.poder ? ` y desde entonces domina ${mision.mision.poder}` : ""}.`);
+    if (L.rival && L.rival.enemigo && L.fin !== "derrota") opciones.push(`Dicen que ${L.rival.nombre} juró vengarse de ${quien(h)}. Y que no olvida.`);
+    if (L.hazanas && L.hazanas.length) { const hz = azar(L.hazanas); opciones.push(/^[A-ZÁÉÍÓÚÑ]/.test(hz) ? `Dicen que ${hz}.` : `Dicen que el grupo de ${quien(h)} ${hz}.`); }
+    return azar(opciones);
+  }
+  function lineaTaberna(S) {
+    const L = leyendas().filter(x => !S || !S.pueblo || x.id !== S.pueblo.id);
+    if (!L.length) return azar(GENERICOS);
+    return lineaDe(Math.random() < 0.5 ? L[0] : azar(L));
+  }
+  /* Para dibujar estatuas en la plaza: las victorias, la más reciente primero. */
+  const estatuas = () => leyendas().filter(victoria).slice(0, 3);
+
+  /* ---------- Encuentros con el pasado ---------- */
+  function cameo(S, cola, nodo) {
+    if (!S || !S.mapa || (S.legado && S.legado.cameo) || cola.some(x => x && (x.extra || x.historia))) return false;
+    if (!nodo || !["combate", "evento", "tesoro", "misterio", "ruinas"].includes(nodo.tipo) || S.mapa.fila < 2 || S.mapa.fila > 5) return false;
+    const L = leyendas().filter(x => !S.pueblo || x.id !== S.pueblo.id);
+    if (!L.length || Math.random() >= api.prob) return false;
+    S.legado = { cameo: true };
+    const v = cola.findIndex(x => x && x.viaje);
+    if (v >= 0) cola.splice(v, 1);
+    cola.push({ extra: "legado" });
+    return true;
+  }
+  function escena(S) {
+    const L = leyendas().filter(x => !S.pueblo || x.id !== S.pueblo.id);
+    if (!L.length) return null;
+    const tipos = [];
+    const caidos = L.filter(x => x.grupo && x.grupo.some(g => g.cayo));
+    const rivales = L.filter(x => x.rival && x.rival.enemigo && victoria(x));
+    if (caidos.length) tipos.push("tumba");
+    if (rivales.length) tipos.push("rival", "rival");
+    tipos.push("juglar");
+    const tipo = azar(tipos);
+    const acto = D.ACTOS[Math.max(0, S.acto)] || D.ACTOS[0];
+    const enemigo = azar((acto.enemigos || ["goblin"]).filter(k => D.ENEMIGOS[k]));
+    S.legado = Object.assign(S.legado || {}, { cameo: true, tipo });
+    if (tipo === "tumba") {
+      const Lx = azar(caidos), g = azar(Lx.grupo.filter(x => x.cayo));
+      S.legado.de = Lx.id;
+      return { tipo: "prueba", historia: true, sello: "Ecos de otra aventura", pnj: "fantasma", titulo: `La tumba de ${g.n}`,
+        texto: `Un túmulo de piedras junto al camino, con una inscripción rascada a punta de cuchillo: «Aquí yace ${quien(g)}, ${(D.CLASES[g.c] || { nombre: "aventurero" }).nombre.toLowerCase()} de nivel ${g.nv}. Cayó en el acto ${D.ROMANOS[Math.max(0, Lx.acto)]} camino de ${Lx.jefe}». Alguien dejó su arma sobre las piedras.`,
+        opciones: [
+          { txt: `Honrar a ${g.n}`, stat: null, ok: { t: `Dejáis flores silvestres y unas palabras. El aire se vuelve tibio, como si ${g.n} os diera las gracias.`, fx: { almaTodos: 6, bendicion: 1, moral: 1, xp: 3 } } },
+          { txt: "Coger su arma: ya no la necesita", stat: null, ok: { t: "El arma sigue afilada. Os la lleváis, y la noche se vuelve un poco más fría.", fx: { botin: true, moral: -1 } } },
+          { txt: "Leer la crónica grabada en las piedras", stat: "raz", cd: 12, ok: { t: `La historia de ${g.n} enseña lo que no hay que hacer. Tomáis nota.`, fx: { xp: 8 } }, ko: { t: "La lluvia ha borrado casi todo.", fx: { xp: 2 } } }] };
+    }
+    if (tipo === "rival") {
+      const Lx = azar(rivales), r = Lx.rival.nombre, g = azar(Lx.grupo);
+      S.legado.de = Lx.id;
+      return { tipo: "prueba", historia: true, sello: "Ecos de otra aventura", pnj: "forastero", titulo: `${r} vuelve`,
+        texto: `Una figura conocida os espera en mitad del camino. Es ${r}, con más años y más cicatrices que entonces. «${g.n} me dejó con vida una vez. Fue un error. ¿Vosotros sois de su cuerda?».`,
+        opciones: [
+          { txt: "Desenvainar", stat: null, ok: { t: `${r} sonríe y da un paso atrás. Sus matones, no.`, fx: { combate: enemigo, xp: 4, oro: 12 } } },
+          { txt: `Hablarle de ${g.n}`, stat: "elo", cd: 13, ok: { t: `${r} escucha en silencio y al final se ríe. «Así que fue una leyenda, al final». Os deja una bolsa y se marcha.`, fx: { oro: 20, xp: 5, moral: 1 } }, ko: { t: `«Palabras. Siempre palabras». ${r} chasquea los dedos.`, fx: { combate: enemigo, xp: 2 } } }] };
+    }
+    const Lx = azar(L.filter(victoria).length ? L.filter(victoria) : L), g = azar(Lx.grupo);
+    S.legado.de = Lx.id;
+    return { tipo: "prueba", historia: true, sello: "Ecos de otra aventura", pnj: "tabernero", titulo: "Un juglar en el camino",
+      texto: `Un juglar desafinado canta junto a una hoguera: «…y ${quien(g)}${Lx.fin === "derrota" ? `, que cayó con la espada en alto` : `, que venció a ${Lx.jefe}`}…». Al veros, se calla. «¿Vosotros también sois de esos?».`,
+      opciones: [
+        { txt: "Escuchar la canción entera", stat: null, ok: { t: "La canción os llena de valor. Ojalá algún día canten la vuestra.", fx: { pm: 99, almaTodos: 5, xp: 3 } } },
+        { txt: "Corregirle la letra", stat: "elo", cd: 12, ok: { t: "Le cantáis cómo fue de verdad. El juglar toma nota, encantado, y os paga en monedas.", fx: { oro: 12, xp: 5 } }, ko: { t: "El juglar se ofende y se va con la música a otra parte.", fx: { xp: 1 } } }] };
+  }
+
+  /* Tarjetas para el salón de Villabruma. */
+  function htmlSalon(escH) {
+    const L = leyendas();
+    if (!L.length) return `<p class="quien">Todavía no hay leyendas. Las aventuras que terminéis, ganéis o no, se contarán aquí.</p>`;
+    return `<ul class="leyendas">${L.slice(0, 6).map(x => `<li class="${victoria(x) ? "gana" : "cae"}"><p><b>${escH(x.grupo.map(g => g.n).join(", "))}</b><span>${victoria(x) ? (x.final ? escH(x.final) : "Victoria") : `${x.grupo.length > 1 ? "Cayeron" : "Cayó"} en el acto ${D.ROMANOS[Math.max(0, x.acto)]}`}</span></p>
+      <small>${escH([x.campana, x.hazanas && x.hazanas[0]].filter(Boolean).join(" · ") || x.jefe)}</small></li>`).join("")}</ul>`;
+  }
+
+  return { api, conectar, registrar, lineaTaberna, lineaDe, estatuas, leyendas, cameo, escena, htmlSalon };
+})();
+
+/* Dados y Mazmorras · Villabruma, el pueblo que crece entre partidas.
+   Moneda: el ORO. Al terminar cada aventura (se gane o no), parte del oro que ganasteis llega a las «arcas» del
+   pueblo de este móvil. Con él se levantan y mejoran siete edificios (tres niveles cada uno) que dan ventajas
+   concretas al empezar. Las RUNAS siguen siendo solo del Altar de runas, que está en la plaza del pueblo
+   (el botón del altar se abre desde aquí): así no hay dos monedas para lo mismo.
+
+   En el móvil (localStorage dym-meta): meta.pueblo = { arcas, niv: { herreria: 0..3, ... }, total, banco: { idPartida: oro } }.
+   En la partida (S, lo lleva el anfitrión): S.pueblo = { id, niv, de, gracia }.
+   En línea: cuenta el pueblo del anfitrión (sus edificios se aplican a todo el grupo); cada móvil, también el de
+   los invitados, ingresa en SUS arcas el oro de SUS héroes al acabar y guarda la leyenda.
+
+   Además, PUEBLO es la fachada de los ganchos de juego.js para misiones_heroe.js y legado.js (se cargan antes). */
+const PUEBLO = (() => {
+  "use strict";
+  const D = DATOS;
+  const MH = typeof MISIONES_HEROE !== "undefined" ? MISIONES_HEROE : null;
+  const LG = typeof LEGADO !== "undefined" ? LEGADO : null;
+  const ROM = ["—", "I", "II", "III"];
+
+  /* ---------- Edificios ---------- */
+  const EDIFICIOS = {
+    herreria: { nombre: "Herrería", costes: [100, 250, 500], lema: "Thrain enciende la fragua.",
+      totales: ["+1 al daño de las armas.", "+1 al daño de las armas y un arma de oficio para cada héroe.", "+2 al daño de las armas y un arma de oficio para cada héroe."],
+      niveles: ["+1 al daño de todas las armas.", "Cada héroe empieza con un arma de su oficio.", "+2 al daño de las armas (en total)."] },
+    templo: { nombre: "Templo de Solara", costes: [100, 250, 550], lema: "Las campanas vuelven a sonar al alba.",
+      totales: ["+1 poción al empezar.", "+1 poción y +1 poción superior al empezar.", "+1 poción, +1 superior y la Gracia de Solara."],
+      niveles: ["+1 poción al empezar.", "+1 poción superior al empezar.", "Gracia de Solara: el primer héroe que caiga se levanta con la mitad de PG (una vez por aventura)."] },
+    gremio: { nombre: "Gremio de aventureros", costes: [120, 260, 520], lema: "Hay carteles de «se busca» en todas las paredes.",
+      totales: ["Más contratos del gremio en los combates.", "Más contratos, y pagan el doble de oro.", "Aún más contratos, a doble paga y +5 PX cada uno."],
+      niveles: ["Más contratos del gremio en los combates.", "Los contratos pagan el doble de oro.", "Aún más contratos, y cada uno cumplido da +5 PX al grupo."] },
+    taberna: { nombre: "Taberna del Grifo Tuerto", costes: [80, 240, 480], lema: "Huele a guiso y a historias exageradas.",
+      totales: ["+1 ración y rumores de las leyendas.", "+1 ración, rumores y un compañero al empezar.", "+1 ración, rumores y un compañero; los compañeros luchan 2 combates más."],
+      niveles: ["+1 ración y rumores de las leyendas del pueblo.", "Un compañero de la taberna se une al empezar.", "Los compañeros luchan 2 combates más."] },
+    biblioteca: { nombre: "Biblioteca", costes: [100, 240, 500], lema: "Mapas viejos y libros que nadie ha leído.",
+      totales: ["Veis 2 tramos de cada mapa.", "Veis 4 tramos de cada mapa.", "Veis el mapa entero y empezáis con +6 PX."],
+      niveles: ["Veis qué hay en los 2 primeros tramos de cada mapa.", "Veis 4 tramos de cada mapa.", "Veis el mapa entero y empezáis con +6 PX."] },
+    mercado: { nombre: "Mercado", costes: [120, 280, 560], lema: "Los buhoneros vuelven a parar aquí.",
+      totales: ["−5 % en las tiendas.", "−10 % y un artículo más en cada tienda.", "−15 % y dos artículos más en cada tienda."],
+      niveles: ["Todo cuesta un 5 % menos en las tiendas.", "−10 % y un artículo más en cada tienda.", "−15 % y dos artículos más."] },
+    muralla: { nombre: "Muralla y guardia", costes: [100, 260, 520], lema: "Por fin se duerme tranquilo.",
+      totales: ["+3 PG máximos por héroe.", "+5 PG máximos por héroe y +1 a la CA.", "+8 PG máximos por héroe y +1 a la CA."],
+      niveles: ["+3 PG máximos por héroe.", "+5 PG máximos y +1 a la CA.", "+8 PG máximos y +1 a la CA."] }
+  };
+  const ORDEN = ["herreria", "templo", "taberna", "mercado", "gremio", "biblioteca", "muralla"];
+  /* Arma de oficio de la herrería (nivel II). */
+  const ARMA_OFICIO = { guerrero: "espada", barbaro: "hacha", picaro: "daga", explorador: "arco", mago: "varita", brujo: "varita", clerigo: "hacha", bardo: "laud" };
+  const COMPANEROS_TABERNA = ["ulrika", "fizwick", "thrain", "sauce"];
+
+  let A = null;
+  function conectar(api) { A = api; if (MH) MH.conectar(api); if (LG) LG.conectar(api); }
+
+  function datos() {
+    const m = A.meta();
+    const p = Object.assign({ arcas: 0, niv: {}, total: 0, banco: {} }, m.pueblo || {});
+    p.niv = Object.assign({}, p.niv); p.banco = Object.assign({}, p.banco);
+    return { m, p };
+  }
+  const nivelesLocales = () => (A ? datos().p.niv : {});
+  const nv = (S, k) => (S && S.pueblo && S.pueblo.niv ? S.pueblo.niv[k] || 0 : 0);
+
+  /* Resumen de ventajas (selección de personajes y presencia en línea). */
+  function ventajas(niv) {
+    const v = [], n = k => niv[k] || 0;
+    if (n("herreria")) v.push(`+${n("herreria") >= 3 ? 2 : 1} daño de armas${n("herreria") >= 2 ? " y arma de oficio" : ""}`);
+    if (n("templo")) v.push(`+1 poción${n("templo") >= 2 ? " y +1 superior" : ""}${n("templo") >= 3 ? " · Gracia de Solara" : ""}`);
+    if (n("taberna")) v.push(`+1 ración${n("taberna") >= 2 ? " · compañero" : ""}`);
+    if (n("mercado")) v.push(`−${[0, 5, 10, 15][n("mercado")]} % en tiendas`);
+    if (n("gremio")) v.push(`contratos ${n("gremio") >= 2 ? "mejor pagados" : "más frecuentes"}`);
+    if (n("biblioteca")) v.push(n("biblioteca") >= 3 ? "mapa entero a la vista" : `${n("biblioteca") * 2} tramos a la vista`);
+    if (n("muralla")) v.push(`+${[0, 3, 5, 8][n("muralla")]} PG${n("muralla") >= 2 ? " y +1 CA" : ""}`);
+    return v;
+  }
+  const resumen = () => (A ? ventajas(nivelesLocales()).join(" · ") : "");
+
+  /* ---------- Ganchos de partida ---------- */
+  /* nuevaPartida (anfitrión o en local): copia los niveles del pueblo de este móvil y aplica lo de empezar. */
+  function alEmpezar(S) {
+    if (!S || !A) return;
+    const niv = Object.assign({}, nivelesLocales());
+    S.pueblo = { id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), niv, gracia: false };
+    S.legado = {};
+    S.players.forEach(p => { p.mision = { paso: 0, ruta: [], vistos: [] }; });
+    const n = k => niv[k] || 0, out = [];
+    if (n("herreria")) S.players.forEach(p => { p.mejora = Math.min(5, (p.mejora || 0) + (n("herreria") >= 3 ? 2 : 1)); });
+    if (n("herreria") >= 2) S.players.forEach(p => { const id = ARMA_OFICIO[p.clase]; if (!p.equipo.arma && D.OBJETOS[id]) p.equipo.arma = id; });
+    if (n("templo")) S.zurron.pocion += 1;
+    if (n("templo") >= 2) S.zurron.superior = (S.zurron.superior || 0) + 1;
+    if (n("taberna")) S.zurron.racion = (S.zurron.racion || 0) + 1;
+    if (n("taberna") >= 2 && !S.companero && A.unirCompanero) A.unirCompanero(COMPANEROS_TABERNA[Math.floor(Math.random() * COMPANEROS_TABERNA.length)]);
+    if (n("muralla")) S.players.forEach(p => { p.almaBase += [0, 3, 5, 8][n("muralla")]; });
+    if (n("biblioteca") >= 3) S.players.forEach(p => { p.xp = Math.max(p.xp, 6); });
+    S.players.forEach(p => { p.alma = A.maxAlma(p); p.pm = A.pmMax(p); });
+    const v = ventajas(niv);
+    if (v.length) { out.push(...v); A.log(`Villabruma os despide: ${v.join(" · ")}.`, "esc"); }
+  }
+  /* siguienteActo, con el mapa ya hecho: la biblioteca enseña tramos; en el Acto I, un rumor de la taberna. */
+  function alEmpezarActo(S) {
+    if (!S || !S.mapa || !S.pueblo) return;
+    const b = nv(S, "biblioteca");
+    if (b >= 3) S.mapa.revelado = true;
+    else if (b) S.mapa.filas.forEach((fila, f) => { if (f >= 1 && f <= b * 2) fila.forEach(x => { x.revelado = true; }); });
+    if (S.acto === 0 && nv(S, "taberna") && LG && S.esc && typeof S.esc.texto === "string" && !S.pueblo.rumor) {
+      S.pueblo.rumor = LG.lineaTaberna(S);
+      S.esc.texto += ` <span class="rumor">En la barra, alguien comenta: «${A.esc(S.pueblo.rumor)}»</span>`;
+    }
+  }
+  /* elegirNodo: paso de misión personal o, a veces, un eco de otra partida. */
+  function alElegirNodo(S, cola, nodo) {
+    if (!S) return;
+    if (MH && MH.programar(S, cola, nodo)) return;
+    if (LG) LG.cameo(S, cola, nodo);
+  }
+  /* procesarSiguiente con { extra }: crea la escena (o null para saltarla). */
+  function escena(S, sig) {
+    if (!S || !sig) return null;
+    if (sig.extra === "mision" && MH) return MH.escena(S, sig.i);
+    if (sig.extra === "legado" && LG) return LG.escena(S);
+    return null;
+  }
+  function aplicarFx(S, f, actor, out) { if (MH) MH.aplicarFx(S, f, actor, out); }
+  function pasivas(S, p, t) {
+    if (MH) MH.pasivas(p, t);
+    if (nv(S, "muralla") >= 2) t.ca += 1;
+  }
+  /* caidaHeroe: Gracia de Solara (templo III), una vez por aventura. */
+  function salvar(S, i) {
+    const p = S && S.players[i];
+    if (!p || nv(S, "templo") < 3 || S.pueblo.gracia) return "";
+    S.pueblo.gracia = true;
+    p.alma = Math.ceil(A.maxAlma(p) / 2);
+    A.fx({ tipo: "cura", objetivo: "h" + i });
+    A.fx({ tipo: "numero", objetivo: "h" + i, texto: "¡GRACIA DE SOLARA!", color: "#ffe08a", fila: 2 });
+    return `. Las campanas de Villabruma suenan a lo lejos: ¡${p.nombre} se levanta con ${p.alma} PG!`;
+  }
+  const multPrecio = S => 1 - [0, 0.05, 0.1, 0.15][nv(S, "mercado")];
+  const articulosExtra = S => [0, 0, 1, 2][nv(S, "mercado")];
+  const extraContratos = S => [0, 0.15, 0.15, 0.3][nv(S, "gremio")];
+  const multOroContrato = S => (nv(S, "gremio") >= 2 ? 2 : 1);
+  const pxContrato = S => (nv(S, "gremio") >= 3 ? 5 : 0);
+  const extraCompanero = S => (nv(S, "taberna") >= 3 ? 2 : 0);
+
+  /* ---------- Al terminar: arcas y leyenda (cada móvil con sus héroes) ---------- */
+  let ultimo = null;
+  function calcular(S, heroes) {
+    if (!heroes.length) return 0;
+    const mc = (S.marcador && S.marcador.oro) || 0;
+    const media = heroes.reduce((a, p) => a + 0.2 * mc + 0.2 * (p.oro || 0), 0) / heroes.length;
+    const actos = Math.max(0, S.acto) + (S.final ? 1 : 0);
+    return Math.max(10, Math.round(media * (1 + 0.2 * (heroes.length - 1)) + 20 * actos + (S.final ? 50 : 0)));
+  }
+  function bancar(S, fin, heroes) {
+    if (!S || !A || !S.pueblo || !heroes.length) return;
+    const id = S.pueblo.id, { m, p } = datos();
+    const total = calcular(S, heroes), ya = p.banco[id] || 0, n = Math.max(0, total - ya);
+    p.banco[id] = Math.max(ya, total);
+    const ids = Object.keys(p.banco); if (ids.length > 12) delete p.banco[ids[0]];
+    p.arcas += n; p.total += n;
+    m.pueblo = p;
+    A.guardarMeta(m);
+    if (LG) LG.registrar(S, fin); /* la leyenda recuerda a todo el grupo */
+    ultimo = { id, n: total, arcas: p.arcas };
+  }
+  /* registrarAventura (anfitrión o en local): en local todos los héroes son de este móvil. */
+  function alTerminar(S, fin) {
+    if (!S) return;
+    const mios = S.online ? S.players.filter(p => p.uid === A.miId()) : S.players;
+    bancar(S, fin, mios.length ? mios : S.players);
+  }
+  /* recibirPartida (invitados): al ver el final, ingresan lo suyo una sola vez. */
+  function alRecibir(S) {
+    if (!S || !S.online || !S.pueblo || !(S.final || S.derrota)) return;
+    const fin = S.final || "derrota", clave = S.pueblo.id + ":" + fin;
+    if (alRecibir.visto === clave) return;
+    alRecibir.visto = clave;
+    const mios = S.players.filter(p => p.uid === A.miId());
+    if (mios.length) bancar(S, fin, mios);
+  }
+  function htmlFin(S) {
+    if (!S || !S.pueblo || !ultimo || ultimo.id !== S.pueblo.id) return "";
+    return `<p class="pueblo-fin"><b>Villabruma</b> recibe <b>${ultimo.n} po</b> para reconstruirse (arcas: ${ultimo.arcas} po). Vuestra historia ya se cuenta en la taberna.</p>`;
+  }
+
+  /* ---------- Pantalla del pueblo ---------- */
+  function construir(k) {
+    const E = EDIFICIOS[k];
+    if (!E || !A) return;
+    const { m, p } = datos(), n = p.niv[k] || 0;
+    if (n >= 3 || p.arcas < E.costes[n]) return;
+    p.arcas -= E.costes[n]; p.niv[k] = n + 1;
+    m.pueblo = p; A.guardarMeta(m);
+    recien = { k, t: performance.now() };
+    elegido = k;
+    A.sonar("botin");
+    A.festejar(n ? `${E.nombre} · nivel ${ROM[n + 1]}` : `¡${E.nombre} construida!`, E.niveles[n], "logro");
+    A.renderModal(); A.renderInicio();
+  }
+  let recien = null, elegido = null;
+
+  function botonInicio() {
+    if (!A) return "";
+    const { p } = datos(), hechos = ORDEN.reduce((a, k) => a + (p.niv[k] || 0), 0);
+    return `<button type="button" class="altar pueblo-boton" data-ui="pueblo"><span class="pb-casa" aria-hidden="true"></span> Villabruma <b>${p.arcas} po</b><em>${hechos}/${ORDEN.length * 3} mejoras</em></button>`;
+  }
+  function html() {
+    const { m, p } = datos(), esc = A.esc;
+    const tarjetas = ORDEN.map(k => {
+      const E = EDIFICIOS[k], n = p.niv[k] || 0, coste = E.costes[n];
+      const pips = [1, 2, 3].map(x => `<i class="${x <= n ? "ok" : ""}"></i>`).join("");
+      return `<div class="edif${elegido === k ? " sel" : ""}${n ? "" : " ruina"}" data-edif="${k}">
+        <div class="edif-cab"><b>${E.nombre}</b><span class="edif-pips" aria-label="Nivel ${n} de 3">${pips}</span></div>
+        <small class="edif-ya">${n ? esc(E.totales[n - 1]) : "En ruinas desde que pasó el dragón."}</small>
+        ${n < 3 ? `<small class="edif-sig"><b>Nivel ${ROM[n + 1]}:</b> ${esc(E.niveles[n])}</small>` : `<small class="edif-sig hecho">${esc(E.lema)}</small>`}
+        ${n < 3 ? `<button type="button" class="boton mini${p.arcas < coste ? " sec" : ""}" data-pueblo="construir" data-k="${k}" ${p.arcas < coste ? "disabled" : ""}>${n ? "Mejorar" : "Construir"} · ${coste} po</button>` : ""}
+      </div>`;
+    }).join("");
+    const rumor = LG ? LG.lineaTaberna(null) : "";
+    return `<h2>Villabruma</h2>
+      <div class="pueblo-vista"><canvas class="pueblo-lienzo" width="${W}" height="${H}" aria-label="Villabruma"></canvas></div>
+      <p class="pueblo-arcas"><span>Arcas <b>${p.arcas} po</b></span><span>Altar <b>${m.runas} ᚱ</b></span></p>
+      <p class="quien">Al volver de cada aventura, ganéis o no, parte del oro llega a las arcas del pueblo de este móvil. Las runas son para el altar de la plaza. En línea cuenta el pueblo del anfitrión.</p>
+      <div class="pueblo-edif">${tarjetas}</div>
+      <h3>La plaza de las leyendas</h3>
+      ${rumor ? `<p class="rumor-taberna"><b>En la taberna:</b> «${esc(rumor)}»</p>` : ""}
+      ${LG ? LG.htmlSalon(esc) : ""}
+      <button type="button" class="boton sec" data-ui="altar">Ir al altar de runas</button>`;
+  }
+
+  /* ---------- Dibujo del pueblo (pixel art, 200×124) ---------- */
+  const W = 200, H = 124, YB = 74, YF = 114, OSC = "#140b07";
+  const um = typeof PX !== "undefined" ? PX.umbral : () => 0.5;
+  const R = typeof PX !== "undefined" ? PX.RAMPAS : {};
+  const TEJA_R = ["#3a0f0f", "#5a1a1a", "#8e2d27", "#c04a3c", "#e5776a"], TEJA_A = ["#141c33", "#1f2c4a", "#33497a", "#4f6fa8", "#7f9fd0"];
+  const PAJA = ["#3a2408", "#6b4a1a", "#a8782a", "#d8a84a", "#f0d27a"], PIZARRA = ["#1c1a22", "#2c2a36", "#484656", "#6a687a", "#9290a2"];
+  const TEJA_V = ["#26142b", "#3a2040", "#5f3568", "#8a5596", "#b383c0"];
+  const MADERA = R.madera || ["#2a160a", "#4a2a14", "#6e4222", "#9a6236", "#c48a52"];
+  const PIEDRA = R.piedra || ["#1c1a19", "#2a2624", "#48423e", "#6e6660", "#9c938a"];
+  const MARMOL = R.marmol || ["#6a625a", "#9c938a", "#cfc6bb", "#ebe4da", "#fffaf2"];
+  const ENCALADO = ["#5a5048", "#8c7c6a", "#bfae98", "#e8dcc8", "#fff7ea"];
+  /* Dónde está cada cosa: centro, fila (base) y ancho. */
+  const SITIO = {
+    biblioteca: { cx: 36, y: YB, w: 36 }, templo: { cx: 100, y: YB, w: 40 }, gremio: { cx: 164, y: YB, w: 36 },
+    herreria: { cx: 22, y: YF, w: 36 }, taberna: { cx: 64, y: YF, w: 40 }, mercado: { cx: 166, y: YF, w: 52 }
+  };
+  let ctx = null, lienzo = null, raf = 0, humos = [], fondoCache = null;
+  const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const dith = (x, y, w, h, c1, c2, f) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = Math.round(x) + i, Y = Math.round(y) + j; px(X, Y, 1, 1, um(X, Y) < f(X, Y) ? c2 : c1); } };
+  const hash = (a, b) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+
+  function cielo() {
+    const C = ["#141634", "#1f2150", "#3a2c62", "#6e3e66", "#b4565a", "#e08a54"];
+    for (let y = 0; y < 62; y++) {
+      const t = y / 61 * (C.length - 1), k = Math.floor(t), f = t - k;
+      for (let x = 0; x < W; x++) px(x, y, 1, 1, f > um(x, y) ? C[Math.min(C.length - 1, k + 1)] : C[k]);
+    }
+    for (let k = 0; k < 26; k++) { const x = Math.floor(hash(k, 3) * W), y = Math.floor(hash(k, 5) * 26); px(x, y, 1, 1, k % 5 ? "#c8c4f0" : "#ffffff"); }
+    /* luna */
+    px(169, 8, 7, 7, "#fff3cf"); px(168, 9, 9, 5, "#fff3cf"); px(170, 7, 5, 9, "#fff3cf"); px(172, 9, 3, 3, "#e9d9a8"); px(170, 12, 2, 1, "#e9d9a8");
+  }
+  function montes(t) {
+    /* lejanas, con el Pico Cenizo humeando a la derecha */
+    for (let x = 0; x < W; x++) {
+      const h1 = 40 + Math.sin(x / 17) * 5 + Math.sin(x / 7 + 1) * 2 + (x > 120 && x < 170 ? -Math.max(0, 18 - Math.abs(x - 146) * 0.8) : 0);
+      for (let y = Math.round(h1); y < 62; y++) px(x, y, 1, 1, y < h1 + 2 ? "#4a3a6a" : "#2e2850");
+      const h2 = 50 + Math.sin(x / 11 + 2) * 4 + Math.sin(x / 5) * 1.5;
+      for (let y = Math.round(h2); y < 62; y++) px(x, y, 1, 1, y < h2 + 1 ? "#2f4a3a" : (um(x, y) < 0.3 ? "#1d3328" : "#22392c"));
+    }
+  }
+  /* Resplandor del volcán y su humo (cada fotograma). */
+  function volcan(t) {
+    const cima = Math.round(40 + Math.sin(146 / 17) * 5 + Math.sin(146 / 7 + 1) * 2 - 18);
+    const g = 0.6 + 0.4 * Math.sin(t / 300);
+    px(144, cima, 5, 1, `rgba(255,138,58,${g})`); px(145, cima - 1, 3, 1, `rgba(255,208,112,${g})`);
+    for (let m = 0; m < 5; m++) { const f = ((t / 4000) + m / 5) % 1; px(146 + Math.sin(f * 6 + m) * 3 - f * 6, cima - 3 - f * 16, 2 + f * 2, 2, `rgba(120,100,110,${0.5 * (1 - f)})`); }
+  }
+  function suelo() {
+    for (let y = 60; y < H; y++) for (let x = 0; x < W; x++) {
+      const n = hash(x >> 1, y >> 1);
+      px(x, y, 1, 1, n < 0.12 ? "#2e4a22" : n > 0.9 ? "#5e8436" : (um(x, y) < 0.5 ? "#3d5e2a" : "#46682e"));
+    }
+    /* camino entre las dos filas y plaza empedrada */
+    for (let y = 77; y < 87; y++) for (let x = 0; x < W; x++) px(x, y, 1, 1, y === 77 || y === 86 ? "#5e3c20" : (hash(x, y) < 0.15 ? "#8a5c36" : (um(x, y) < 0.5 ? "#b58552" : "#a87a4a")));
+    for (let y = 87; y < H; y++) for (let x = 86; x < 136; x++) {
+      const bx = (x + (Math.floor(y / 4) % 2) * 3) % 6, by = y % 4;
+      px(x, y, 1, 1, bx === 0 || by === 0 ? "#5f5955" : (hash(x >> 2, y >> 2) < 0.5 ? "#9c938a" : "#8f8780"));
+    }
+  }
+  function muralla(n, t) {
+    const y0 = 52;
+    if (!n) { for (let k = 0; k < 9; k++) { const x = 8 + k * 23 + Math.floor(hash(k, 9) * 6), h = 3 + Math.floor(hash(k, 4) * 6); px(x, y0 + 10 - h, 2, h, MADERA[1]); px(x, y0 + 10 - h, 1, h, MADERA[2]); } return; }
+    if (n === 1) {
+      for (let x = 0; x < W; x += 3) { const h = 9 + (x % 6 ? 0 : 1); px(x, y0 + 10 - h, 2, h + 1, MADERA[2]); px(x, y0 + 10 - h, 1, h + 1, MADERA[3]); px(x, y0 + 9 - h, 2, 1, MADERA[1]); }
+      px(0, y0 + 5, W, 1, MADERA[1]);
+      return;
+    }
+    for (let x = 0; x < W; x++) for (let y = y0; y < y0 + 11; y++) {
+      const fila = Math.floor((y - y0) / 3), bx = (x + fila * 4) % 8;
+      px(x, y, 1, 1, (y - y0) % 3 === 0 || bx === 0 ? PIEDRA[2] : (hash(x >> 3, fila) < 0.5 ? PIEDRA[3] : PIEDRA[4]));
+    }
+    for (let x = 0; x < W; x += 6) px(x, y0 - 3, 4, 3, PIEDRA[3]);
+    px(0, y0 + 10, W, 1, PIEDRA[1]);
+  }
+  function torres(n, t) {
+    const y0 = 52;
+    if (n >= 3) for (const tx of [4, 186]) {
+      px(tx, y0 - 14, 10, 25, PIEDRA[3]); px(tx, y0 - 14, 2, 25, PIEDRA[4]); px(tx + 8, y0 - 14, 2, 25, PIEDRA[2]);
+      for (let k = 0; k < 3; k++) px(tx + k * 4, y0 - 17, 2, 3, PIEDRA[3]);
+      px(tx + 4, y0 - 6, 2, 3, "#1c1410");
+      const ond = Math.round(Math.sin(t / 250 + tx) * 1);
+      px(tx + 4, y0 - 27, 1, 10, MADERA[1]); px(tx + 5, y0 - 26 + ond, 5, 4, "#b8342a"); px(tx + 5, y0 - 26 + ond, 5, 1, "#e2604a");
+      const ll = 0.7 + 0.3 * Math.sin(t / 90 + tx);
+      px(tx - 1, y0 - 4, 1, 2, `rgba(255,176,64,${ll})`); px(tx + 10, y0 - 4, 1, 2, `rgba(255,176,64,${ll})`);
+    }
+  }
+  /* Piezas de casa */
+  function tejado(cx, base, w, h, ramp) {
+    for (let j = 0; j < h; j++) {
+      const half = Math.round((w / 2) * (j + 1) / h), y = base - h + j;
+      for (let x = cx - half; x <= cx + half; x++) {
+        let c = x < cx ? ramp[3] : ramp[2];
+        if ((j + (x < cx ? 0 : 1)) % 3 === 2) c = ramp[1];
+        if (x === cx - half || x === cx + half) c = ramp[0];
+        px(x, y, 1, 1, c);
+      }
+    }
+    px(cx - Math.round(w / 2) - 1, base, w + 3, 1, ramp[0]);
+    px(cx, base - h - 1, 1, 1, ramp[4]);
+  }
+  function pared(x, y, w, h, ramp, entramado) {
+    px(x, y, w, h, ramp[3]); px(x, y, 1, h, ramp[4]); px(x + w - 1, y, 1, h, ramp[1]); px(x, y + h - 1, w, 1, ramp[1]);
+    if (entramado) { for (let k = x + 4; k < x + w - 2; k += 6) px(k, y, 1, h, MADERA[1]); px(x, y + Math.floor(h / 2), w, 1, MADERA[1]); }
+    px(x - 1, y, 1, h, OSC); px(x + w, y, 1, h, OSC);
+  }
+  function ventana(x, y, t, k) {
+    const f = 0.75 + 0.25 * Math.sin(t / 180 + k * 1.7) * Math.sin(t / 470 + k);
+    px(x - 1, y - 1, 5, 6, OSC); px(x, y, 3, 4, `rgba(255,${Math.round(170 + 40 * f)},80,1)`); px(x + 1, y, 1, 4, MADERA[1]); px(x, y + 2, 3, 1, MADERA[1]);
+  }
+  function puerta(x, y) { px(x - 1, y - 8, 6, 8, OSC); px(x, y - 7, 4, 7, MADERA[2]); px(x, y - 7, 1, 7, MADERA[3]); px(x + 3, y - 4, 1, 1, "#e0b04a"); }
+  function chimenea(x, y, t, k) {
+    px(x, y - 6, 4, 6, PIEDRA[3]); px(x, y - 6, 1, 6, PIEDRA[4]); px(x, y - 7, 4, 1, PIEDRA[2]);
+    humos.push([x + 1, y - 8, k]);
+  }
+  function ruina(cx, base, w) {
+    for (let k = 0; k < w; k++) { const h = Math.max(0, Math.round(5 * Math.sin((k / w) * Math.PI) + hash(k, cx) * 2 - 1)); for (let j = 0; j < h; j++) px(cx - w / 2 + k, base - j - 1, 1, 1, hash(k, j + cx) < 0.5 ? PIEDRA[3] : PIEDRA[2]); }
+    px(cx - w / 4, base - 9, 1, 8, MADERA[0]); px(cx - w / 4 + 1, base - 7, 1, 6, MADERA[1]);
+    for (let k = 0; k < 7; k++) px(cx + 2 + k, base - 4 - Math.round(k * 0.7), 1, 1, MADERA[0]);
+    /* cartel «se construye» */
+    px(cx + w / 3, base - 10, 1, 10, MADERA[1]); px(cx + w / 3 - 4, base - 12, 9, 5, MADERA[3]); px(cx + w / 3 - 4, base - 12, 9, 1, MADERA[4]); px(cx + w / 3 - 2, base - 10, 5, 1, MADERA[1]);
+  }
+  function bandera(x, y, t, col) {
+    const o = Math.round(Math.sin(t / 220 + x) * 1);
+    px(x, y, 1, 9, MADERA[0]); px(x + 1, y + 1 + o, 5, 3, col); px(x + 1, y + 1 + o, 5, 1, "#fff3cf");
+  }
+  /* Una casa genérica según el nivel. e = { muro, entramado, techo, chimenea, alto3 } */
+  function casa(S, n, e, t, k) {
+    const { cx, y, w } = S;
+    if (!n) return ruina(cx, y, w * 0.8);
+    const ancho = n === 1 ? Math.round(w * 0.72) : w, alto = n === 1 ? 11 : n === 2 ? 15 : 22, x0 = Math.round(cx - ancho / 2);
+    px(x0 - 2, y, ancho + 4, 2, "rgba(0,0,0,0.3)");
+    if (n >= 2) { pared(x0, y - alto, ancho, alto, e.muro, e.entramado); px(x0, y - 3, ancho, 3, PIEDRA[3]); px(x0, y - 3, ancho, 1, PIEDRA[4]); }
+    else pared(x0, y - alto, ancho, alto, MADERA.map((c, i) => MADERA[Math.min(4, i)]), false);
+    tejado(cx, y - alto, ancho + 6, n === 1 ? 8 : n === 2 ? 11 : 13, n === 1 ? PAJA : e.techo);
+    puerta(cx - 2 + (e.puertaDx || 0), y);
+    const vs = n === 1 ? [cx - ancho / 2 + 3] : [x0 + 3, x0 + ancho - 6];
+    vs.forEach((vx, j) => ventana(vx, y - alto + 4, t, k * 3 + j));
+    if (n >= 3) { ventana(x0 + 3, y - alto + 12, t, k * 3 + 5); ventana(x0 + ancho - 6, y - alto + 12, t, k * 3 + 6); }
+    if (n >= 2 && e.chimenea !== false) chimenea(x0 + ancho - 8, y - alto - 4, t, k);
+    return { x0, ancho, alto, techo: y - alto - (n === 1 ? 8 : n === 2 ? 11 : 13) };
+  }
+  function edificio(k, n, t) {
+    const S = SITIO[k];
+    if (k === "mercado") return mercado(S, n, t);
+    const estilos = {
+      herreria: { muro: PIEDRA, techo: PIZARRA, entramado: false },
+      templo: { muro: MARMOL, techo: TEJA_A, entramado: false, chimenea: false },
+      gremio: { muro: ENCALADO, techo: TEJA_R, entramado: true },
+      taberna: { muro: ENCALADO, techo: TEJA_R, entramado: true, puertaDx: -6 },
+      biblioteca: { muro: PIEDRA, techo: TEJA_V, entramado: false, chimenea: false }
+    };
+    const c = casa(S, n, estilos[k], t, ORDEN.indexOf(k));
+    if (!n || !c) return;
+    const { cx, y } = S;
+    if (k === "herreria") {
+      /* yunque y fragua */
+      px(c.x0 + c.ancho + 1, y - 4, 6, 2, PIEDRA[3]); px(c.x0 + c.ancho + 3, y - 2, 2, 2, PIEDRA[2]); px(c.x0 + c.ancho + 1, y - 4, 6, 1, PIEDRA[4]);
+      const g = 0.6 + 0.4 * Math.sin(t / 120);
+      px(c.x0 - 6, y - 6, 5, 6, PIEDRA[2]); px(c.x0 - 5, y - 5, 3, 2, `rgba(255,${Math.round(120 + 80 * g)},40,1)`);
+      if (n >= 2) { px(cx - 4, c.techo + 4, 8, 5, MADERA[3]); px(cx - 2, c.techo + 5, 4, 1, PIEDRA[1]); px(cx - 1, c.techo + 6, 2, 2, MADERA[0]); }
+      if (n >= 3) { const ch = ((t / 70) | 0) % 6; px(c.x0 + c.ancho + 3 + (ch % 3), y - 6 - (ch >> 1), 1, 1, "#ffe08a"); bandera(c.x0 + c.ancho - 2, c.techo - 9, t, "#5f5955"); }
+    }
+    if (k === "templo") {
+      /* disco solar en lo alto; campanario en el III */
+      const sy = c.techo - 5;
+      px(cx - 2, sy, 5, 5, "#f6d26b"); px(cx - 1, sy - 1, 3, 7, "#f6d26b"); px(cx - 3, sy + 1, 7, 3, "#f6d26b"); px(cx - 1, sy + 1, 2, 2, "#fff0a0");
+      if (n >= 2) { px(cx - 7, y - 3, 2, 3, MARMOL[4]); px(cx + 6, y - 3, 2, 3, MARMOL[4]); }
+      if (n >= 3) {
+        const tx = c.x0 + c.ancho - 10;
+        px(tx, c.techo - 2, 8, 14, MARMOL[3]); px(tx, c.techo - 2, 1, 14, MARMOL[4]); px(tx + 2, c.techo + 1, 4, 4, OSC);
+        px(tx + 3, c.techo + 2 + Math.round(Math.sin(t / 300)), 2, 2, "#e0b04a");
+        tejado(tx + 4, c.techo - 2, 10, 6, TEJA_A);
+        const brillo = 0.15 + 0.1 * Math.sin(t / 400);
+        ctx.fillStyle = `rgba(255,224,138,${brillo})`; ctx.fillRect(cx - 8, sy - 4, 16, 14);
+      }
+    }
+    if (k === "gremio") {
+      /* escudo del gremio colgado y tablón de anuncios */
+      px(cx + 5, y - c.alto + 2, 6, 6, "#b8342a"); px(cx + 5, y - c.alto + 2, 6, 1, "#e2604a"); px(cx + 7, y - c.alto + 3, 2, 4, "#e0b04a");
+      px(c.x0 - 8, y - 8, 7, 6, MADERA[2]); px(c.x0 - 7, y - 7, 2, 2, "#e8dcc8"); px(c.x0 - 4, y - 6, 2, 3, "#e8dcc8"); px(c.x0 - 6, y - 2, 1, 2, MADERA[1]);
+      if (n >= 3) { bandera(c.x0 + 2, c.techo - 2, t, "#b8342a"); bandera(c.x0 + c.ancho - 3, c.techo - 2, t, "#e0b04a"); }
+    }
+    if (k === "taberna") {
+      /* jarra colgando y barriles */
+      const o = Math.round(Math.sin(t / 400));
+      px(c.x0 + c.ancho - 2, y - c.alto + 4, 6, 1, MADERA[1]); px(c.x0 + c.ancho + 1 + o, y - c.alto + 5, 4, 5, "#e0b04a"); px(c.x0 + c.ancho + 1 + o, y - c.alto + 5, 4, 1, "#fff0a0");
+      if (n >= 2) { px(c.x0 + c.ancho + 2, y - 5, 5, 5, MADERA[2]); px(c.x0 + c.ancho + 2, y - 4, 5, 1, PIEDRA[1]); px(c.x0 + c.ancho + 2, y - 2, 5, 1, PIEDRA[1]); }
+      if (n >= 3) for (let k2 = 0; k2 < 6; k2++) { const lx = c.x0 + 2 + k2 * Math.floor(c.ancho / 6); px(lx, y - c.alto - 1 + (k2 % 2), 1, 1, ["#ffd070", "#ff8a8a", "#8ad0ff"][k2 % 3]); }
+    }
+    if (k === "biblioteca") {
+      /* ventana redonda y cúpula con telescopio */
+      px(cx - 2, y - c.alto + 3, 4, 4, "#8ad0ff"); px(cx - 1, y - c.alto + 2, 2, 6, "#8ad0ff"); px(cx - 1, y - c.alto + 4, 2, 2, "#d8f0ff");
+      if (n >= 3) {
+        for (let j = 0; j < 6; j++) { const hw = Math.round(Math.sqrt(36 - (j - 6) * (j - 6) * 0.9)); px(cx - hw, c.techo - j, hw * 2, 1, j < 2 ? TEJA_V[2] : TEJA_V[3]); }
+        px(cx + 2, c.techo - 9, 6, 2, PIEDRA[3]); px(cx + 7, c.techo - 10, 1, 1, "#e0b04a");
+      }
+      if (n >= 2) for (let j = 0; j < 3; j++) px(c.x0 - 5 + j * 2, y - 4 - j, 2, 4 + j, ["#7a1d17", "#2c4a63", "#4f6230"][j]);
+    }
+  }
+  function mercado(S, n, t) {
+    const { cx, y, w } = S;
+    if (!n) return ruina(cx, y, w * 0.6);
+    const toldos = [["#b8342a", "#e8dcc8"], ["#2c4a63", "#e8dcc8"], ["#a8782a", "#4f6230"]];
+    const puestos = n === 1 ? [cx] : n === 2 ? [cx - 12, cx + 12] : [cx - 18, cx, cx + 18];
+    if (n >= 3) { px(cx - 26, y - 26, 52, 2, MADERA[1]); tejado(cx, y - 25, 58, 8, TEJA_R); px(cx - 26, y - 24, 1, 24, MADERA[1]); px(cx + 25, y - 24, 1, 24, MADERA[1]); }
+    puestos.forEach((x, k) => {
+      const [c1, c2] = toldos[k % 3];
+      px(x - 8, y - 2, 16, 2, "rgba(0,0,0,0.3)");
+      px(x - 7, y - 7, 14, 5, MADERA[2]); px(x - 7, y - 7, 14, 1, MADERA[3]);
+      for (let j = 0; j < 4; j++) px(x - 5 + j * 3, y - 9, 2, 2, ["#d84a32", "#a8c860", "#f6d26b", "#b383c0"][(j + k) % 4]);
+      px(x - 7, y - 15, 1, 9, MADERA[1]); px(x + 6, y - 15, 1, 9, MADERA[1]);
+      for (let i = 0; i < 16; i++) px(x - 8 + i, y - 17, 1, 3, Math.floor(i / 2) % 2 ? c1 : c2);
+      for (let i = 0; i < 16; i += 2) px(x - 8 + i, y - 14, 1, 1, c1);
+    });
+    if (n >= 2) { px(cx + w / 2 - 6, y - 5, 5, 5, MADERA[3]); px(cx + w / 2 - 6, y - 5, 5, 1, MADERA[4]); px(cx - w / 2 + 1, y - 4, 4, 4, "#8a5c36"); }
+  }
+  function plaza(t) {
+    /* altar de runas en el centro, estatuas de las leyendas alrededor */
+    const cx = 111, y = YF;
+    px(cx - 7, y - 2, 14, 2, "rgba(0,0,0,0.35)");
+    px(cx - 6, y - 4, 12, 3, PIEDRA[2]); px(cx - 6, y - 4, 12, 1, PIEDRA[3]);
+    px(cx - 4, y - 14, 8, 10, PIEDRA[2]); px(cx - 4, y - 14, 1, 10, PIEDRA[3]); px(cx + 3, y - 14, 1, 10, PIEDRA[1]); px(cx - 3, y - 15, 6, 1, PIEDRA[3]);
+    const g = 0.55 + 0.45 * Math.sin(t / 500);
+    const col = `rgba(110,230,255,${g})`;
+    px(cx - 1, y - 12, 1, 6, col); px(cx, y - 11, 1, 1, col); px(cx + 1, y - 10, 1, 1, col); px(cx, y - 9, 1, 1, col);
+    ctx.fillStyle = `rgba(110,230,255,${0.12 * g})`; ctx.fillRect(cx - 7, y - 18, 14, 16);
+    const est = LG ? LG.estatuas() : [];
+    const pos = [[cx - 18, y], [cx + 18, y], [cx, y - 22]];
+    est.forEach((L, k) => {
+      const [x, by] = pos[k]; if (k === 2 && by < 90) return;
+      const sx = x, sy = k === 2 ? y : by;
+      px(sx - 4, sy - 4, 8, 4, PIEDRA[3]); px(sx - 4, sy - 4, 8, 1, PIEDRA[4]);
+      px(sx - 1, sy - 15, 3, 3, MARMOL[3]); px(sx - 2, sy - 12, 5, 6, MARMOL[3]); px(sx - 2, sy - 12, 1, 6, MARMOL[4]); px(sx - 1, sy - 6, 1, 2, MARMOL[2]); px(sx + 1, sy - 6, 1, 2, MARMOL[2]);
+      px(sx + 3, sy - 16, 1, 9, MARMOL[4]);
+      if (L.fin !== "codicia") { px(sx - 1, sy - 16, 3, 1, "#f6d26b"); }
+    });
+  }
+  function aldeanos(t, cuantos) {
+    for (let k = 0; k < cuantos; k++) {
+      const v = 0.008 + hash(k, 1) * 0.01, dir = k % 2 ? 1 : -1;
+      const x = ((hash(k, 2) * W + dir * t * v * 2) % (W + 20) + W + 20) % (W + 20) - 10;
+      const y = k % 3 === 2 ? 96 + (k % 4) * 3 : 79 + (k % 3) * 3;
+      const paso = Math.floor(t / 180 + k) % 2;
+      const tela = ["#b8342a", "#2c4a63", "#4f6230", "#a8782a", "#8a5a9e"][k % 5];
+      px(x, y, 3, 1, "#e5b48a"); px(x, y + 1, 3, 3, tela); px(x + (paso ? 0 : 2), y + 4, 1, 2, "#2a160a"); px(x + (paso ? 2 : 0), y + 4, 1, 1, "#2a160a");
+    }
+  }
+  function dibujar(t) {
+    if (!ctx || !lienzo || !lienzo.isConnected) { cancelAnimationFrame(raf); raf = 0; return; }
+    if (t - (dibujar.ult || 0) < 60) { raf = requestAnimationFrame(dibujar); return; }
+    dibujar.ult = t;
+    const niv = nivelesLocales(), nm = niv.muralla || 0;
+    humos = [];
+    /* Lo que no se mueve (cielo, montes, suelo y muralla) se pinta una vez y se reutiliza. */
+    if (!fondoCache || fondoCache.nm !== nm) {
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const real = ctx; ctx = cv.getContext("2d");
+      cielo(); montes(); suelo(); muralla(nm, 0);
+      ctx = real; fondoCache = { nm, cv };
+    }
+    ctx.drawImage(fondoCache.cv, 0, 0);
+    volcan(t); torres(nm, t);
+    ["biblioteca", "templo", "gremio"].forEach(k => edificio(k, niv[k] || 0, t));
+    aldeanos(t, Math.min(8, ORDEN.reduce((a, k) => a + (niv[k] || 0), 0)));
+    ["herreria", "taberna"].forEach(k => edificio(k, niv[k] || 0, t));
+    plaza(t);
+    edificio("mercado", niv.mercado || 0, t);
+    humos.forEach(([x, y, k]) => { for (let m = 0; m < 4; m++) { const f = ((t / 2600) + m / 4 + k * 0.13) % 1; px(x + Math.sin(f * 5 + k) * 2 + f * 4, y - f * 14, 2, 2, `rgba(190,180,190,${0.55 * (1 - f)})`); } });
+    /* destellos sobre lo que se acaba de construir */
+    if (recien && SITIO[recien.k]) {
+      const e = (performance.now() - recien.t) / 1600, S = SITIO[recien.k];
+      if (e < 1) for (let m = 0; m < 10; m++) { const a = m * 0.63 + e * 4, r = 6 + e * 18; px(S.cx + Math.cos(a) * r, S.y - 12 + Math.sin(a) * r * 0.6, 1, 1, m % 2 ? "#fff0a0" : "#ffffff"); }
+      else recien = null;
+    }
+    if (elegido && SITIO[elegido]) { const S = SITIO[elegido], b = Math.floor(t / 300) % 2; const yy = S.y - (elegido === "mercado" ? [10, 22, 22, 36] : [14, 21, 28, 38])[niv[elegido] || 0] - 5 - b; px(S.cx - 1, yy, 3, 2, "#ffd36a"); px(S.cx, yy + 2, 1, 2, "#ffd36a"); }
+    raf = requestAnimationFrame(dibujar);
+  }
+  /* Tras pintar el modal: arranca el dibujo y deja tocar los edificios del lienzo. */
+  function pintar(raiz) {
+    const cv = raiz && raiz.querySelector(".pueblo-lienzo");
+    if (!cv) return;
+    lienzo = cv; ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(dibujar);
+    cv.addEventListener("click", ev => {
+      const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * H / r.height;
+      let k = null;
+      if (y < 60) k = "muralla";
+      else for (const [kk, S] of Object.entries(SITIO)) if (Math.abs(x - S.cx) <= S.w / 2 + 2 && y <= S.y + 2 && y >= S.y - 34) k = kk;
+      if (!k) return;
+      elegido = k;
+      const el = raiz.querySelector(`[data-edif="${k}"]`);
+      raiz.querySelectorAll(".edif.sel").forEach(e => e.classList.remove("sel"));
+      if (el) { el.classList.add("sel"); el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    });
+  }
+
+  /* Selección de personajes: qué os da el pueblo (en línea, el del anfitrión). */
+  function pintarSeleccion(manda, presHost) {
+    const ref = document.getElementById("sel-dif-desc");
+    if (!ref || !A) return;
+    let el = document.getElementById("sel-pueblo");
+    if (!el) { el = document.createElement("p"); el.id = "sel-pueblo"; el.className = "sel-pueblo"; ref.insertAdjacentElement("afterend", el); }
+    const txt = manda ? resumen() : (presHost && typeof presHost.pueblo === "string" ? presHost.pueblo : "");
+    el.innerHTML = txt ? `<b>Villabruma${manda ? "" : " del anfitrión"}:</b> ${A.esc(txt)}` : `<b>Villabruma</b> sigue en ruinas. ${manda ? "Reconstrúyela con el oro de vuestras aventuras." : ""}`;
+  }
+
+  /* Clics de la pantalla del pueblo. */
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest && ev.target.closest("[data-pueblo]");
+    if (!b || b.disabled) return;
+    if (b.dataset.pueblo === "construir") construir(b.dataset.k);
+  });
+
+  return { EDIFICIOS, ORDEN, conectar, ventajas, resumen, alEmpezar, alEmpezarActo, alElegirNodo, escena, aplicarFx, pasivas, salvar, multPrecio, articulosExtra,
+    extraContratos, multOroContrato, pxContrato, extraCompanero, alTerminar, alRecibir, htmlFin, botonInicio, html, pintar, pintarSeleccion,
+    htmlFicha: (p, e) => (MH ? MH.htmlFicha(p, e) : ""), lineaTaberna: S => (LG ? LG.lineaTaberna(S) : "") };
+})();
+
 /* Dados y Mazmorras · el juego: selección de personajes con cuenta atrás, mapa de caminos por actos,
    combates por iniciativa, sucesos, tiendas y jefes. En línea, el móvil del anfitrión lleva la partida:
    guarda el estado en db y los demás le mandan sus jugadas por la presencia de la sala (room). */
@@ -45090,6 +46151,8 @@ const CONSUMIBLES = TIENDA.ZURRON;
 const RELIQUIAS = TIENDA.RELIQUIAS;
 /* [MECÁNICAS] elementos y reacciones, vínculos, campamento, contratos y grados de leyenda (mecanicas.js). */
 const MEC = typeof MECANICAS !== "undefined" ? MECANICAS : null;
+/* [VILLABRUMA] pueblo entre partidas, misiones personales y legado (pueblo.js hace de fachada de misiones_heroe.js y legado.js). */
+const VB = typeof PUEBLO !== "undefined" ? PUEBLO : null;
 const leer = (k, def) => { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; } };
 const escribir = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
 
@@ -45193,7 +46256,7 @@ function puntuacion() {
 }
 function htmlPuntos() {
   if (!S || S.puntos === undefined) return "";
-  return `<p class="puntos">Puntuación: <b>${S.puntos}</b>${S.nuevoRecord ? " · <b>¡nuevo récord!</b>" : S.recordPrevio ? ` · récord: ${S.recordPrevio}` : ""}</p>`;
+  return `<p class="puntos">Puntuación: <b>${S.puntos}</b>${S.nuevoRecord ? " · <b>¡nuevo récord!</b>" : S.recordPrevio ? ` · récord: ${S.recordPrevio}` : ""}</p>` + (VB ? VB.htmlFin(S) : ""); /* [VILLABRUMA] oro para las arcas */
 }
 function registrarAventura(fin) {
   if (!S || S.registrada) return;
@@ -45216,6 +46279,7 @@ function registrarAventura(fin) {
   R_.bajas = Math.max(R_.bajas || 0, bajas);
   R_.puntos = Math.max(R_.puntos || 0, S.puntos);
   guardarMeta(m);
+  if (VB) VB.alTerminar(S, fin); /* [VILLABRUMA] arcas del pueblo y leyenda de la partida (después de guardar m) */
   if (MEC) MEC.alTerminar(fin); /* [MECÁNICAS] desbloquea el siguiente grado de leyenda */
   if (typeof MODOS !== "undefined") MODOS.alTerminar(S, fin); /* [MODOS] marca del desafío diario */
 }
@@ -45427,6 +46491,7 @@ function pasivas(p) {
   }
   /* Reliquias con pasivas para todo el grupo. */
   if (S && S.reliquias) for (const k of S.reliquias) { const R = RELIQUIAS[k]; if (R && R.pas) for (const [kk, v] of Object.entries(R.pas)) t[kk] += v; }
+  if (VB && p) VB.pasivas(S, p, t); /* [VILLABRUMA] poder único de la misión personal y muralla */
   for (const id of (p && p.talentos) || []) {
     const n = nodoTal(p.clase, id, p);
     if (!n || !n.pas) continue;
@@ -45627,7 +46692,7 @@ function salirPartida(silencioso) {
 function publicarPresencia(extra = {}) {
   if (!red.sala) return;
   const h = sel.heroes[0];
-  red.sala.presence(Object.assign({ id: miId, heroe: { nombre: h.nombre, raza: h.raza, clase: h.clase, look: h.look }, listo: sel.listo, dif: sel.dif, leyenda: sel.leyenda || 0 }, extra)).catch(() => {});
+  red.sala.presence(Object.assign({ id: miId, heroe: { nombre: h.nombre, raza: h.raza, clase: h.clase, look: h.look }, listo: sel.listo, dif: sel.dif, leyenda: sel.leyenda || 0, pueblo: VB ? VB.resumen() : "" }, extra)).catch(() => {});
 }
 /* Jugadores de la sala con héroe elegido (yo incluido); el anfitrión primero. */
 function jugadoresSala() {
@@ -45697,6 +46762,7 @@ function recibirPartida(m) {
   if (primero) soltarCombateLocal();
   S = nuevo; red.ultimo = m.juego; esperandoHost = false; vista = "juego";
   recuperarIdentidad();
+  if (VB) VB.alRecibir(S); /* [VILLABRUMA] los invitados ingresan en sus arcas lo de sus héroes al acabar */
   if (red.mesa && S.players.some(p => p.uid === miId)) escribir(`dym-uid-${red.mesa}`, miId);
   if (S.rechazo && S.rechazo.uid === miId && S.rechazo.n !== recibirPartida.rechazo) { recibirPartida.rechazo = S.rechazo.n; avisar(S.rechazo.texto); }
   /* El anfitrión que vuelve renueva la cuenta atrás: nadie pudo planear mientras no estaba. */
@@ -46386,6 +47452,7 @@ function aplicarFx(f = {}, actor) {
   if (MEC) MEC.aplicarFx(f, actor, out); /* [MECÁNICAS] vínculo, receta, guiso, guardia */
   /* Campañas (campanas.js): efectos campana, cmarca, cquita, cpista y cadios. */
   if (typeof CAMPANAS !== "undefined") CAMPANAS.aplicarFx(S, f, out, actor);
+  if (VB) VB.aplicarFx(S, f, actor, out); /* [VILLABRUMA] fx.mh: pasos de la misión personal */
   out.push(...ganarXp(f.xp));
   return out;
 }
@@ -47370,6 +48437,7 @@ function nuevaPartida(defs, codigo, dificultad = "normal") {
   if (S.players.length === 1) { const p = S.players[0]; p.almaBase += 4; p.alma += 4; }
   if (MEC) MEC.iniciarPartida(typeof MODOS !== "undefined" && MODOS.sinMejoras() ? 0 : sel.leyenda); /* [MECÁNICAS] grado de leyenda y vínculos */
   if (typeof MODOS !== "undefined") MODOS.alEmpezar(S); /* [MODOS] cuento y desafío diario */
+  if (VB) VB.alEmpezar(S); /* [VILLABRUMA] ventajas de los edificios del pueblo de este móvil (el anfitrión) */
   submenu = null; modal = null; vista = "juego";
   siguienteActo();
   if (AG && S.esc && S.esc.tipo === "relato") { S.esc.texto += ` <b>Augurio del día · ${AG.nombre}:</b> ${AG.desc}`; guardar(); render(); }
@@ -47408,6 +48476,7 @@ function siguienteActo() {
   S.esc = { tipo: "relato", fondo: typeof MUNDO !== "undefined" ? "mundo" : ACTOS[S.acto].fondos[0], titulo: `Acto ${ROMANOS[S.acto]}: ${ACTOS[S.acto].nombre}`, texto: ACTOS[S.acto].intro, boton: S.siguiente.length ? "Continuar" : "Ver el mapa" };
   /* Campañas: en el Acto I se elige trama; en cada acto, su relato y lo que se encadena después. */
   if (typeof CAMPANAS !== "undefined") CAMPANAS.alEmpezarActo(S);
+  if (VB) VB.alEmpezarActo(S); /* [VILLABRUMA] la biblioteca enseña tramos del mapa; rumor de la taberna */
   S.guardadoActo = null; S.guardadoActo = JSON.stringify(S);
   log(`Acto ${ROMANOS[S.acto]} · ${typeof CAMPANAS !== "undefined" && S.campana && S.campana.elegida ? CAMPANAS.nombreActo(S, S.acto) : ACTOS[S.acto].nombre}`, "esc");
   guardar(); render();
@@ -47458,6 +48527,7 @@ function elegirNodo(j) {
   if (H && H.medio && m.fila === 3 && !S.historia[`${S.acto}:medio`]) cola.push({ historia: "medio" });
   if (H && H.antesJefe && nodo.tipo === "jefe" && !S.historia[`${S.acto}:antesJefe`]) cola.push({ historia: "antesJefe" });
   if (!["jefe", "hoguera", "trama", "auxilio"].includes(nodo.tipo) && !cola.length && Math.random() < 0.3) cola.push({ viaje: true });
+  if (VB) VB.alElegirNodo(S, cola, nodo); /* [VILLABRUMA] paso de misión personal o eco de otra partida */
   cola.push({ nodo: nodo.tipo });
   S.siguiente = cola;
   const rutaN = m.rutas && nodo.ruta !== undefined ? m.rutas[nodo.ruta] : null;
@@ -47572,6 +48642,8 @@ function procesarSiguiente() {
   }
   /* Campañas: elección de trama, relato del acto, escena de origen y acusación del traidor. */
   if (sig.campana) { const e = typeof CAMPANAS !== "undefined" && CAMPANAS.escena(S, sig.campana); if (!e) return procesarSiguiente(); S.esc = e; if (!e.fondo) e.fondo = paisaje; if (sig.campana === "relato" && S.campana && S.campana.elegida) log(`Acto ${ROMANOS[S.acto]} · ${CAMPANAS.nombreActo(S, S.acto)}`, "esc"); log(`Historia · ${e.titulo}`, "esc"); guardar(); return render(); }
+  /* [VILLABRUMA] escenas de misiones personales y del legado. */
+  if (sig.extra) { const e = VB && VB.escena(S, sig); if (!e) return procesarSiguiente(); S.esc = e; if (!e.fondo) e.fondo = paisaje; log(`${e.sello || "Historia"} · ${e.titulo}`, "esc"); guardar(); return render(); }
   if (sig.historia) { S.esc = escenaHistoria(sig.historia); S.esc.fondo = paisaje; log(`Historia · ${S.esc.titulo}`, "esc"); }
   else if (sig.viaje) { const e = escenaViaje(); if (!e) return procesarSiguiente(); S.esc = opcionDeClase(e); e.fondo = paisaje; log(`Por el camino · ${e.titulo}`, "esc"); }
   else {
@@ -47695,7 +48767,7 @@ function generarGenero(clave) {
     return !(o.efecto === "mascota" && S.mascota && S.mascota.clave === o.mascota) && !(o.efecto === "companero" && S.companero);
   }), Math.random() < 0.4 ? 2 : 1, peso);
   const propios = T.objetos.filter(id => RANURAS[OBJETOS[id].tipo]);
-  const equipo = sortear([...new Set(propios.concat(BOTIN[a] || []))].filter(id => rareza(id) !== "legendario" || a >= 3), 2, peso);
+  const equipo = sortear([...new Set(propios.concat(BOTIN[a] || []))].filter(id => rareza(id) !== "legendario" || a >= 3), 2 + (VB ? VB.articulosExtra(S) : 0), peso); /* [VILLABRUMA] mercado */
   const reliquias = sortear(Object.keys(RELIQUIAS).filter(k => !reliquia(k)), a >= 2 ? 2 : 1);
   const stock = [{ id: "racion", fijo: true }, { id: "pocion", fijo: true }];
   if (T.objetos.includes("posada")) stock.push({ id: "posada", fijo: true });
@@ -47728,7 +48800,7 @@ function precio(p, id) {
   const desc = (p.clase === "picaro" ? 0.75 : 1) * (reliquia("tasador") ? 0.9 : 1) * (augurio("mercaderes") ? 0.8 : 1) * (S.regateo ? 0.9 : 1) * (art && art.oferta ? 0.6 : 1);
   /* Cuanto más lejos de casa, más caro: el oro vale menos en cada acto (salvo los básicos). */
   const lejos = art && art.fijo ? 1 : 1 + 0.15 * Math.max(0, S.acto);
-  return Math.ceil(base * amigos * desc * lejos * (MEC ? MEC.multPrecio() : 1) * multPrecioMundo()); /* [MECÁNICAS] leyenda · rutas: reputación y aliados */
+  return Math.ceil(base * amigos * desc * lejos * (MEC ? MEC.multPrecio() : 1) * multPrecioMundo() * (VB ? VB.multPrecio(S) : 1)); /* [MECÁNICAS] leyenda · rutas: reputación y aliados */
 }
 const precioVenta = id => Math.max(1, Math.floor(OBJETOS[id].precio * (OBJETOS[id].tipo === "consumible" ? 0.4 : 0.5)));
 const costeRenovar = () => 8 + 4 * Math.max(0, S.acto) + 6 * ((S.tienda && S.tienda.renovado) || 0);
@@ -47947,6 +49019,7 @@ function caidaHeroe(i) {
   if (objEspecial(p, "fenix") && !(p.fl || {}).fenix) { p.fl = p.fl || {}; p.fl.fenix = true; p.alma = 1; fx({ tipo: "cura", objetivo: "h" + i }); return `. ¡El amuleto del fénix arde y ${p.nombre} sigue en pie!`; }
   if (reliquia("pluma") && S.plumaActo !== S.acto) { S.plumaActo = S.acto; p.alma = Math.ceil(maxAlma(p) / 2); fx({ tipo: "cura", objetivo: "h" + i }); fx({ tipo: "numero", objetivo: "h" + i, texto: "¡PLUMA DE FÉNIX!", color: RP.fuego[3], fila: 2 }); return `. ¡La pluma de fénix arde y ${p.nombre} se levanta con ${p.alma} PG!`; }
   if (MEC) { const sv = MEC.salvarHeroe(i); if (sv) return sv; } /* [MECÁNICAS] vínculo «inseparables» */
+  if (VB) { const sv = VB.salvar(S, i); if (sv) return sv; } /* [VILLABRUMA] Gracia de Solara (templo III) */
   if (c) c.caidos++;
   if (MEC) MEC.alCaer(i); /* [MECÁNICAS] furia vengadora */
   return `. ¡${p.nombre} cae!`;
@@ -48064,7 +49137,7 @@ if (typeof CAMPANAS !== "undefined") Object.assign(COMPANEROS, CAMPANAS.COMPANER
 function unirCompanero(id, out = []) {
   const C = COMPANEROS[id];
   if (!C) return;
-  S.companero = { clave: id, quedan: C.combates };
+  S.companero = { clave: id, quedan: C.combates + (VB ? VB.extraCompanero(S) : 0) }; /* [VILLABRUMA] taberna III */
   out.push(`${C.nombre} se une`);
   log(`${C.nombre} se une al grupo durante ${C.combates} combates.`, "nivel");
   fx({ tipo: "anuncio", texto: `${C.nombre} se une`, sub: C.desc, tono: "turno" });
@@ -49447,6 +50520,7 @@ function renderInicio() {
       <button type="button" class="boton sec" data-ui="ir-unirse" ${online ? "" : "disabled"}>Unirse con código</button>
       <button type="button" class="boton sec" data-ui="local">Jugar en este móvil</button>
     </div>
+    ${VB ? VB.botonInicio() : ""}
     <button type="button" class="altar" data-ui="altar"><span>ᚱ</span> Altar de runas <b>${meta().runas}</b><em>${Object.keys(meta().logros).length}/${Object.keys(LOGROS).length} logros</em></button>
     ${online ? "" : `<p class="nota">Para jugar en línea, abre el juego en claude.ai con tu cuenta.</p>`}`;
   /* [MODOS] tarjeta del desafío de hoy */
@@ -49509,6 +50583,7 @@ function renderSeleccion() {
   if (!DIFICULTADES[sel.dif]) sel.dif = "normal";
   $("#sel-dif").innerHTML = Object.keys(DIFICULTADES).map(k => `<button type="button" class="${k === sel.dif ? "sel" : ""}" data-ui="dif" data-k="${k}" ${manda ? "" : "disabled"} title="${DIFICULTADES[k].desc}">${DIFICULTADES[k].nombre}</button>`).join("") + (MEC ? MEC.htmlLeyenda(sel, manda) : "");
   $("#sel-dif-desc").textContent = DIFICULTADES[sel.dif].desc + (MEC ? MEC.textoLeyenda(sel.leyenda || 0) : "") + (manda ? "" : " (la elige el anfitrión)");
+  if (VB) VB.pintarSeleccion(manda, !manda && (red.peers.find(x => x.presence && red.doc && x.presence.id === red.doc.host) || {}).presence); /* [VILLABRUMA] */
   const listo = $("#sel-listo");
   if (!sel.online) listo.textContent = "¡A la aventura!";
   else if (esHost()) listo.textContent = `Empezar ya · ${jugadores.length} jugador${jugadores.length === 1 ? "" : "es"}`;
@@ -50025,8 +51100,9 @@ function renderEscena() {
   const conVotos = (k, v, chip) => { const vt = votosDe(k, v); return [chip, vt.n ? `${vt.n} voto${vt.n > 1 ? "s" : ""}${vt.mio ? " · tú" : ""}` : ""].filter(Boolean).join(" · "); };
   const quienV = verbo => (vot ? lineaVotacion() + `<p class="quien">Tira los dados <b>${esc(p.nombre)}</b></p>` : quienLinea(p, verbo));
   if (sc.tipo === "prueba") {
-    const cabH = sc.historia && sc.pnj ? `<div class="tendero"><canvas data-tam="40" data-rival="${tipoRival(sc.pnj)}:${sc.pnj}"></canvas><h2>${sc.titulo}</h2></div>` : cab;
-    el.innerHTML = `${sc.historia ? `<p class="sello historia">Historia</p>` : sc.viaje ? `<p class="sello viaje">Por el camino</p>` : ""}${cabH}${parrafo(sc.texto)}${quienV("Decide")}<div class="menu">${sc.opciones.map((op, i) => {
+    /* [VILLABRUMA] misión personal: retrato del héroe y sello propio. */
+    const cabH = sc.look ? `<div class="tendero mision-cab"><canvas data-tam="40" data-look='${esc(JSON.stringify(sc.look))}'></canvas><h2>${sc.titulo}</h2></div>` : sc.historia && sc.pnj ? `<div class="tendero"><canvas data-tam="40" data-rival="${tipoRival(sc.pnj)}:${sc.pnj}"></canvas><h2>${sc.titulo}</h2></div>` : cab;
+    el.innerHTML = `${sc.sello ? `<p class="sello historia${sc.mision ? " mision" : ""}">${esc(sc.sello)}</p>` : sc.historia ? `<p class="sello historia">Historia</p>` : sc.viaje ? `<p class="sello viaje">Por el camino</p>` : ""}${cabH}${parrafo(sc.texto)}${quienV("Decide")}<div class="menu">${sc.opciones.map((op, i) => {
       const chip = op.stat ? `${ABREV[op.stat]}${fmt(stat(p, op.stat) + (op.stat === "raz" && p.raza === "gnomo" ? 2 : 0))} · CD ${op.cd}` : op.etiqueta || "";
       const pago = op.ok && op.ok.fx && op.ok.fx.oro < 0 ? -op.ok.fx.oro : 0, sinOro = pago && S.players.some(x => x.alma > 0 && x.oro < pago);
       return boton(`data-juego="op" data-v="${i}"${votosDe("op", i).mio ? ' data-votado="1"' : ""}`, op.txt, conVotos("op", i, sinOro ? `faltan po (${pago} c/u)` : chip), "", offV || sinOro);
@@ -50179,6 +51255,7 @@ function renderModal() {
   if (modal.tipo === "diario" && typeof DIARIO !== "undefined") html = DIARIO.html(S, modal.pestana); /* [DIARIO] */
   if (modal.tipo === "reto" && typeof MODOS !== "undefined") html = MODOS.htmlModal(); /* [MODOS] */
   if (modal.tipo === "altar") html = htmlAltar();
+  if (modal.tipo === "pueblo" && VB) html = VB.html(); /* [VILLABRUMA] */
   if (modal.tipo === "aspecto") {
     const h = heroeEditado(), look = Object.assign({ raza: h.raza, clase: h.clase }, h.look);
     html = `<h2>Aspecto de ${esc(h.nombre)}</h2>
@@ -50204,6 +51281,7 @@ function renderModal() {
       ${S && S.online ? boton('data-ui="salir"', "Salir de la partida", "", "Sigue para los demás", false) : S ? boton('data-ui="abandonar"', "Volver al inicio", "", "La partida queda guardada", false) : ""}</div>`;
   el.innerHTML = `<button type="button" class="cerrar" data-ui="cerrar" aria-label="Cerrar"><canvas data-pxicono="cerrar" data-tam="24" aria-hidden="true"></canvas></button>${html}`;
   pintarRetratos(el);
+  if (modal.tipo === "pueblo" && VB) VB.pintar(el);
 }
 /* Árbol de talentos: tres columnas (ramas) con cuatro nodos; los cogidos brillan y el siguiente se marca. */
 function htmlArbol(p, compacto = false) {
@@ -50231,6 +51309,7 @@ function htmlFicha(p) {
     <span class="barra-xp grande"><i style="width:${pctXp(p)}%"></i></span>
     <h3>Habilidades (${p.habs.length}/4)</h3>
     <ul class="lista-habs">${p.habs.map(id => `<li><p><b>${H(id).nombre}</b><span>${resumenHab(id, p)}${H(id).usos ? ` · ${H(id).usos} usos` : ""}</span></p><small>${H(id).desc}</small></li>`).join("")}</ul>
+    ${VB ? VB.htmlFicha(p, esc) : ""}
     <h3>Talentos</h3>${htmlArbol(p)}${MEC ? MEC.htmlVinculos(idx(p)) : ""}
     <dl class="habilidades"><dt>${cl.pasiva}</dt><dd>${cl.pasivaDesc}</dd><dt>${rz.pasiva}</dt><dd>${rz.pasivaDesc}</dd></dl>
     <ul class="equipo">${Object.keys(RANURAS).map(k => `<li><span class="etiqueta">${RANURAS[k]}</span> ${p.equipo[k] ? OBJETOS[p.equipo[k]].nombre : "—"}</li>`).join("")}</ul>`;
@@ -50408,6 +51487,7 @@ document.addEventListener("click", ev => {
     case "objetivo": objetivoLocal = +ds.k; if (S && S.combate && !S.online) S.combate.objetivo = +ds.k; sonar("seleccion"); renderEscena(); renderHudObjetivo(); return sincronizarEscenario();
     case "resolver-ya": if (S && S.combate && S.combate.fase === "plan" && (!S.online || esHost())) resolverRonda(); return;
     case "altar": return abrirModal({ tipo: "altar" });
+    case "pueblo": return abrirModal({ tipo: "pueblo" }); /* [VILLABRUMA] */
     case "aspecto": return abrirModal({ tipo: "aspecto" });
     case "mejora": return comprarMejora(ds.k);
     case "leyenda": if (MEC) { sel.leyenda = MEC.ciclarLeyenda(sel.leyenda); escribir("dym-leyenda", String(sel.leyenda)); if (sel.online) publicarPresencia(); renderSeleccion(); } return; /* [MECÁNICAS] */
@@ -50447,6 +51527,9 @@ if (typeof MODOS !== "undefined") MODOS.conectar({ log, fx, guardar, render, max
 /* [MECÁNICAS] puente: mecanicas.js lee el estado y usa estas piezas de juego.js. */
 if (MEC) MEC.conectar({ S: () => S, fx, log, meta, guardarMeta, ganarLogro, festejar, anunciarLocal: anunciar, danarRival, ponerEstado, curar, maxAlma, aplicarFx, ganarReliquia, sacarBotin, rareza, elemDe, nodoActual,
   fondoActual: () => (S && S.mapa ? fondoNodo(S.mapa.fila, S.mapa.col) : ACTOS[Math.max(0, S ? S.acto : 0)].fondos[0]), tirar, esc, RP, OBJETOS, RELIQUIAS, ENEMIGOS, MODS_ELITE, USO_COMBATE: TIENDA.USO_COMBATE });
+/* [VILLABRUMA] puente: pueblo.js (y con él misiones_heroe.js y legado.js) usa estas piezas de juego.js. */
+if (VB) VB.conectar({ meta, guardarMeta, log, fx, festejar, sonar, esc, lookDe, maxAlma, pmMax, unirCompanero: id => unirCompanero(id), miId: () => miId,
+  renderModal: () => { if (modal) renderModal(); }, renderInicio: () => { if (vista === "inicio") renderInicio(); } });
 if (/^#prueba/.test(location.hash)) window.__dym = { mec: () => (MEC ? MEC.contadores() : null), xp: n => { ganarXp(n); render(); }, mini: (t, o) => minijuego(t, o || {}, q => { window.__dym.q = q; }), estado: () => S, H, render: () => render(), siguienteActo: () => siguienteActo(), ir: tipo => { S.siguiente = [{ nodo: tipo }]; procesarSiguiente(); },
   rutas: { reloj, pasarTiempo, subirAmenaza, revelarRumor, cambiarReputacion, lugarDe, volverAlMapa, procesarSiguiente }, reliquia: id => { ganarReliquia(id); render(); }, interno: () => ({ resolviendo, ocupado, tiradaEnCurso, terminar: !!terminarAccion, ventana: !!ventana, certeroActivo, vista, esperandoHost }) };
 render();

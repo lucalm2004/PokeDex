@@ -26,6 +26,8 @@ const CONSUMIBLES = TIENDA.ZURRON;
 const RELIQUIAS = TIENDA.RELIQUIAS;
 /* [MECÁNICAS] elementos y reacciones, vínculos, campamento, contratos y grados de leyenda (mecanicas.js). */
 const MEC = typeof MECANICAS !== "undefined" ? MECANICAS : null;
+/* [VILLABRUMA] pueblo entre partidas, misiones personales y legado (pueblo.js hace de fachada de misiones_heroe.js y legado.js). */
+const VB = typeof PUEBLO !== "undefined" ? PUEBLO : null;
 const leer = (k, def) => { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; } };
 const escribir = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
 
@@ -129,7 +131,7 @@ function puntuacion() {
 }
 function htmlPuntos() {
   if (!S || S.puntos === undefined) return "";
-  return `<p class="puntos">Puntuación: <b>${S.puntos}</b>${S.nuevoRecord ? " · <b>¡nuevo récord!</b>" : S.recordPrevio ? ` · récord: ${S.recordPrevio}` : ""}</p>`;
+  return `<p class="puntos">Puntuación: <b>${S.puntos}</b>${S.nuevoRecord ? " · <b>¡nuevo récord!</b>" : S.recordPrevio ? ` · récord: ${S.recordPrevio}` : ""}</p>` + (VB ? VB.htmlFin(S) : ""); /* [VILLABRUMA] oro para las arcas */
 }
 function registrarAventura(fin) {
   if (!S || S.registrada) return;
@@ -152,6 +154,7 @@ function registrarAventura(fin) {
   R_.bajas = Math.max(R_.bajas || 0, bajas);
   R_.puntos = Math.max(R_.puntos || 0, S.puntos);
   guardarMeta(m);
+  if (VB) VB.alTerminar(S, fin); /* [VILLABRUMA] arcas del pueblo y leyenda de la partida (después de guardar m) */
   if (MEC) MEC.alTerminar(fin); /* [MECÁNICAS] desbloquea el siguiente grado de leyenda */
   if (typeof MODOS !== "undefined") MODOS.alTerminar(S, fin); /* [MODOS] marca del desafío diario */
 }
@@ -363,6 +366,7 @@ function pasivas(p) {
   }
   /* Reliquias con pasivas para todo el grupo. */
   if (S && S.reliquias) for (const k of S.reliquias) { const R = RELIQUIAS[k]; if (R && R.pas) for (const [kk, v] of Object.entries(R.pas)) t[kk] += v; }
+  if (VB && p) VB.pasivas(S, p, t); /* [VILLABRUMA] poder único de la misión personal y muralla */
   for (const id of (p && p.talentos) || []) {
     const n = nodoTal(p.clase, id, p);
     if (!n || !n.pas) continue;
@@ -563,7 +567,7 @@ function salirPartida(silencioso) {
 function publicarPresencia(extra = {}) {
   if (!red.sala) return;
   const h = sel.heroes[0];
-  red.sala.presence(Object.assign({ id: miId, heroe: { nombre: h.nombre, raza: h.raza, clase: h.clase, look: h.look }, listo: sel.listo, dif: sel.dif, leyenda: sel.leyenda || 0 }, extra)).catch(() => {});
+  red.sala.presence(Object.assign({ id: miId, heroe: { nombre: h.nombre, raza: h.raza, clase: h.clase, look: h.look }, listo: sel.listo, dif: sel.dif, leyenda: sel.leyenda || 0, pueblo: VB ? VB.resumen() : "" }, extra)).catch(() => {});
 }
 /* Jugadores de la sala con héroe elegido (yo incluido); el anfitrión primero. */
 function jugadoresSala() {
@@ -633,6 +637,7 @@ function recibirPartida(m) {
   if (primero) soltarCombateLocal();
   S = nuevo; red.ultimo = m.juego; esperandoHost = false; vista = "juego";
   recuperarIdentidad();
+  if (VB) VB.alRecibir(S); /* [VILLABRUMA] los invitados ingresan en sus arcas lo de sus héroes al acabar */
   if (red.mesa && S.players.some(p => p.uid === miId)) escribir(`dym-uid-${red.mesa}`, miId);
   if (S.rechazo && S.rechazo.uid === miId && S.rechazo.n !== recibirPartida.rechazo) { recibirPartida.rechazo = S.rechazo.n; avisar(S.rechazo.texto); }
   /* El anfitrión que vuelve renueva la cuenta atrás: nadie pudo planear mientras no estaba. */
@@ -1322,6 +1327,7 @@ function aplicarFx(f = {}, actor) {
   if (MEC) MEC.aplicarFx(f, actor, out); /* [MECÁNICAS] vínculo, receta, guiso, guardia */
   /* Campañas (campanas.js): efectos campana, cmarca, cquita, cpista y cadios. */
   if (typeof CAMPANAS !== "undefined") CAMPANAS.aplicarFx(S, f, out, actor);
+  if (VB) VB.aplicarFx(S, f, actor, out); /* [VILLABRUMA] fx.mh: pasos de la misión personal */
   out.push(...ganarXp(f.xp));
   return out;
 }
@@ -2306,6 +2312,7 @@ function nuevaPartida(defs, codigo, dificultad = "normal") {
   if (S.players.length === 1) { const p = S.players[0]; p.almaBase += 4; p.alma += 4; }
   if (MEC) MEC.iniciarPartida(typeof MODOS !== "undefined" && MODOS.sinMejoras() ? 0 : sel.leyenda); /* [MECÁNICAS] grado de leyenda y vínculos */
   if (typeof MODOS !== "undefined") MODOS.alEmpezar(S); /* [MODOS] cuento y desafío diario */
+  if (VB) VB.alEmpezar(S); /* [VILLABRUMA] ventajas de los edificios del pueblo de este móvil (el anfitrión) */
   submenu = null; modal = null; vista = "juego";
   siguienteActo();
   if (AG && S.esc && S.esc.tipo === "relato") { S.esc.texto += ` <b>Augurio del día · ${AG.nombre}:</b> ${AG.desc}`; guardar(); render(); }
@@ -2344,6 +2351,7 @@ function siguienteActo() {
   S.esc = { tipo: "relato", fondo: typeof MUNDO !== "undefined" ? "mundo" : ACTOS[S.acto].fondos[0], titulo: `Acto ${ROMANOS[S.acto]}: ${ACTOS[S.acto].nombre}`, texto: ACTOS[S.acto].intro, boton: S.siguiente.length ? "Continuar" : "Ver el mapa" };
   /* Campañas: en el Acto I se elige trama; en cada acto, su relato y lo que se encadena después. */
   if (typeof CAMPANAS !== "undefined") CAMPANAS.alEmpezarActo(S);
+  if (VB) VB.alEmpezarActo(S); /* [VILLABRUMA] la biblioteca enseña tramos del mapa; rumor de la taberna */
   S.guardadoActo = null; S.guardadoActo = JSON.stringify(S);
   log(`Acto ${ROMANOS[S.acto]} · ${typeof CAMPANAS !== "undefined" && S.campana && S.campana.elegida ? CAMPANAS.nombreActo(S, S.acto) : ACTOS[S.acto].nombre}`, "esc");
   guardar(); render();
@@ -2394,6 +2402,7 @@ function elegirNodo(j) {
   if (H && H.medio && m.fila === 3 && !S.historia[`${S.acto}:medio`]) cola.push({ historia: "medio" });
   if (H && H.antesJefe && nodo.tipo === "jefe" && !S.historia[`${S.acto}:antesJefe`]) cola.push({ historia: "antesJefe" });
   if (!["jefe", "hoguera", "trama", "auxilio"].includes(nodo.tipo) && !cola.length && Math.random() < 0.3) cola.push({ viaje: true });
+  if (VB) VB.alElegirNodo(S, cola, nodo); /* [VILLABRUMA] paso de misión personal o eco de otra partida */
   cola.push({ nodo: nodo.tipo });
   S.siguiente = cola;
   const rutaN = m.rutas && nodo.ruta !== undefined ? m.rutas[nodo.ruta] : null;
@@ -2508,6 +2517,8 @@ function procesarSiguiente() {
   }
   /* Campañas: elección de trama, relato del acto, escena de origen y acusación del traidor. */
   if (sig.campana) { const e = typeof CAMPANAS !== "undefined" && CAMPANAS.escena(S, sig.campana); if (!e) return procesarSiguiente(); S.esc = e; if (!e.fondo) e.fondo = paisaje; if (sig.campana === "relato" && S.campana && S.campana.elegida) log(`Acto ${ROMANOS[S.acto]} · ${CAMPANAS.nombreActo(S, S.acto)}`, "esc"); log(`Historia · ${e.titulo}`, "esc"); guardar(); return render(); }
+  /* [VILLABRUMA] escenas de misiones personales y del legado. */
+  if (sig.extra) { const e = VB && VB.escena(S, sig); if (!e) return procesarSiguiente(); S.esc = e; if (!e.fondo) e.fondo = paisaje; log(`${e.sello || "Historia"} · ${e.titulo}`, "esc"); guardar(); return render(); }
   if (sig.historia) { S.esc = escenaHistoria(sig.historia); S.esc.fondo = paisaje; log(`Historia · ${S.esc.titulo}`, "esc"); }
   else if (sig.viaje) { const e = escenaViaje(); if (!e) return procesarSiguiente(); S.esc = opcionDeClase(e); e.fondo = paisaje; log(`Por el camino · ${e.titulo}`, "esc"); }
   else {
@@ -2631,7 +2642,7 @@ function generarGenero(clave) {
     return !(o.efecto === "mascota" && S.mascota && S.mascota.clave === o.mascota) && !(o.efecto === "companero" && S.companero);
   }), Math.random() < 0.4 ? 2 : 1, peso);
   const propios = T.objetos.filter(id => RANURAS[OBJETOS[id].tipo]);
-  const equipo = sortear([...new Set(propios.concat(BOTIN[a] || []))].filter(id => rareza(id) !== "legendario" || a >= 3), 2, peso);
+  const equipo = sortear([...new Set(propios.concat(BOTIN[a] || []))].filter(id => rareza(id) !== "legendario" || a >= 3), 2 + (VB ? VB.articulosExtra(S) : 0), peso); /* [VILLABRUMA] mercado */
   const reliquias = sortear(Object.keys(RELIQUIAS).filter(k => !reliquia(k)), a >= 2 ? 2 : 1);
   const stock = [{ id: "racion", fijo: true }, { id: "pocion", fijo: true }];
   if (T.objetos.includes("posada")) stock.push({ id: "posada", fijo: true });
@@ -2664,7 +2675,7 @@ function precio(p, id) {
   const desc = (p.clase === "picaro" ? 0.75 : 1) * (reliquia("tasador") ? 0.9 : 1) * (augurio("mercaderes") ? 0.8 : 1) * (S.regateo ? 0.9 : 1) * (art && art.oferta ? 0.6 : 1);
   /* Cuanto más lejos de casa, más caro: el oro vale menos en cada acto (salvo los básicos). */
   const lejos = art && art.fijo ? 1 : 1 + 0.15 * Math.max(0, S.acto);
-  return Math.ceil(base * amigos * desc * lejos * (MEC ? MEC.multPrecio() : 1) * multPrecioMundo()); /* [MECÁNICAS] leyenda · rutas: reputación y aliados */
+  return Math.ceil(base * amigos * desc * lejos * (MEC ? MEC.multPrecio() : 1) * multPrecioMundo() * (VB ? VB.multPrecio(S) : 1)); /* [MECÁNICAS] leyenda · rutas: reputación y aliados */
 }
 const precioVenta = id => Math.max(1, Math.floor(OBJETOS[id].precio * (OBJETOS[id].tipo === "consumible" ? 0.4 : 0.5)));
 const costeRenovar = () => 8 + 4 * Math.max(0, S.acto) + 6 * ((S.tienda && S.tienda.renovado) || 0);
@@ -2883,6 +2894,7 @@ function caidaHeroe(i) {
   if (objEspecial(p, "fenix") && !(p.fl || {}).fenix) { p.fl = p.fl || {}; p.fl.fenix = true; p.alma = 1; fx({ tipo: "cura", objetivo: "h" + i }); return `. ¡El amuleto del fénix arde y ${p.nombre} sigue en pie!`; }
   if (reliquia("pluma") && S.plumaActo !== S.acto) { S.plumaActo = S.acto; p.alma = Math.ceil(maxAlma(p) / 2); fx({ tipo: "cura", objetivo: "h" + i }); fx({ tipo: "numero", objetivo: "h" + i, texto: "¡PLUMA DE FÉNIX!", color: RP.fuego[3], fila: 2 }); return `. ¡La pluma de fénix arde y ${p.nombre} se levanta con ${p.alma} PG!`; }
   if (MEC) { const sv = MEC.salvarHeroe(i); if (sv) return sv; } /* [MECÁNICAS] vínculo «inseparables» */
+  if (VB) { const sv = VB.salvar(S, i); if (sv) return sv; } /* [VILLABRUMA] Gracia de Solara (templo III) */
   if (c) c.caidos++;
   if (MEC) MEC.alCaer(i); /* [MECÁNICAS] furia vengadora */
   return `. ¡${p.nombre} cae!`;
@@ -3000,7 +3012,7 @@ if (typeof CAMPANAS !== "undefined") Object.assign(COMPANEROS, CAMPANAS.COMPANER
 function unirCompanero(id, out = []) {
   const C = COMPANEROS[id];
   if (!C) return;
-  S.companero = { clave: id, quedan: C.combates };
+  S.companero = { clave: id, quedan: C.combates + (VB ? VB.extraCompanero(S) : 0) }; /* [VILLABRUMA] taberna III */
   out.push(`${C.nombre} se une`);
   log(`${C.nombre} se une al grupo durante ${C.combates} combates.`, "nivel");
   fx({ tipo: "anuncio", texto: `${C.nombre} se une`, sub: C.desc, tono: "turno" });
@@ -4383,6 +4395,7 @@ function renderInicio() {
       <button type="button" class="boton sec" data-ui="ir-unirse" ${online ? "" : "disabled"}>Unirse con código</button>
       <button type="button" class="boton sec" data-ui="local">Jugar en este móvil</button>
     </div>
+    ${VB ? VB.botonInicio() : ""}
     <button type="button" class="altar" data-ui="altar"><span>ᚱ</span> Altar de runas <b>${meta().runas}</b><em>${Object.keys(meta().logros).length}/${Object.keys(LOGROS).length} logros</em></button>
     ${online ? "" : `<p class="nota">Para jugar en línea, abre el juego en claude.ai con tu cuenta.</p>`}`;
   /* [MODOS] tarjeta del desafío de hoy */
@@ -4445,6 +4458,7 @@ function renderSeleccion() {
   if (!DIFICULTADES[sel.dif]) sel.dif = "normal";
   $("#sel-dif").innerHTML = Object.keys(DIFICULTADES).map(k => `<button type="button" class="${k === sel.dif ? "sel" : ""}" data-ui="dif" data-k="${k}" ${manda ? "" : "disabled"} title="${DIFICULTADES[k].desc}">${DIFICULTADES[k].nombre}</button>`).join("") + (MEC ? MEC.htmlLeyenda(sel, manda) : "");
   $("#sel-dif-desc").textContent = DIFICULTADES[sel.dif].desc + (MEC ? MEC.textoLeyenda(sel.leyenda || 0) : "") + (manda ? "" : " (la elige el anfitrión)");
+  if (VB) VB.pintarSeleccion(manda, !manda && (red.peers.find(x => x.presence && red.doc && x.presence.id === red.doc.host) || {}).presence); /* [VILLABRUMA] */
   const listo = $("#sel-listo");
   if (!sel.online) listo.textContent = "¡A la aventura!";
   else if (esHost()) listo.textContent = `Empezar ya · ${jugadores.length} jugador${jugadores.length === 1 ? "" : "es"}`;
@@ -4961,8 +4975,9 @@ function renderEscena() {
   const conVotos = (k, v, chip) => { const vt = votosDe(k, v); return [chip, vt.n ? `${vt.n} voto${vt.n > 1 ? "s" : ""}${vt.mio ? " · tú" : ""}` : ""].filter(Boolean).join(" · "); };
   const quienV = verbo => (vot ? lineaVotacion() + `<p class="quien">Tira los dados <b>${esc(p.nombre)}</b></p>` : quienLinea(p, verbo));
   if (sc.tipo === "prueba") {
-    const cabH = sc.historia && sc.pnj ? `<div class="tendero"><canvas data-tam="40" data-rival="${tipoRival(sc.pnj)}:${sc.pnj}"></canvas><h2>${sc.titulo}</h2></div>` : cab;
-    el.innerHTML = `${sc.historia ? `<p class="sello historia">Historia</p>` : sc.viaje ? `<p class="sello viaje">Por el camino</p>` : ""}${cabH}${parrafo(sc.texto)}${quienV("Decide")}<div class="menu">${sc.opciones.map((op, i) => {
+    /* [VILLABRUMA] misión personal: retrato del héroe y sello propio. */
+    const cabH = sc.look ? `<div class="tendero mision-cab"><canvas data-tam="40" data-look='${esc(JSON.stringify(sc.look))}'></canvas><h2>${sc.titulo}</h2></div>` : sc.historia && sc.pnj ? `<div class="tendero"><canvas data-tam="40" data-rival="${tipoRival(sc.pnj)}:${sc.pnj}"></canvas><h2>${sc.titulo}</h2></div>` : cab;
+    el.innerHTML = `${sc.sello ? `<p class="sello historia${sc.mision ? " mision" : ""}">${esc(sc.sello)}</p>` : sc.historia ? `<p class="sello historia">Historia</p>` : sc.viaje ? `<p class="sello viaje">Por el camino</p>` : ""}${cabH}${parrafo(sc.texto)}${quienV("Decide")}<div class="menu">${sc.opciones.map((op, i) => {
       const chip = op.stat ? `${ABREV[op.stat]}${fmt(stat(p, op.stat) + (op.stat === "raz" && p.raza === "gnomo" ? 2 : 0))} · CD ${op.cd}` : op.etiqueta || "";
       const pago = op.ok && op.ok.fx && op.ok.fx.oro < 0 ? -op.ok.fx.oro : 0, sinOro = pago && S.players.some(x => x.alma > 0 && x.oro < pago);
       return boton(`data-juego="op" data-v="${i}"${votosDe("op", i).mio ? ' data-votado="1"' : ""}`, op.txt, conVotos("op", i, sinOro ? `faltan po (${pago} c/u)` : chip), "", offV || sinOro);
@@ -5115,6 +5130,7 @@ function renderModal() {
   if (modal.tipo === "diario" && typeof DIARIO !== "undefined") html = DIARIO.html(S, modal.pestana); /* [DIARIO] */
   if (modal.tipo === "reto" && typeof MODOS !== "undefined") html = MODOS.htmlModal(); /* [MODOS] */
   if (modal.tipo === "altar") html = htmlAltar();
+  if (modal.tipo === "pueblo" && VB) html = VB.html(); /* [VILLABRUMA] */
   if (modal.tipo === "aspecto") {
     const h = heroeEditado(), look = Object.assign({ raza: h.raza, clase: h.clase }, h.look);
     html = `<h2>Aspecto de ${esc(h.nombre)}</h2>
@@ -5140,6 +5156,7 @@ function renderModal() {
       ${S && S.online ? boton('data-ui="salir"', "Salir de la partida", "", "Sigue para los demás", false) : S ? boton('data-ui="abandonar"', "Volver al inicio", "", "La partida queda guardada", false) : ""}</div>`;
   el.innerHTML = `<button type="button" class="cerrar" data-ui="cerrar" aria-label="Cerrar"><canvas data-pxicono="cerrar" data-tam="24" aria-hidden="true"></canvas></button>${html}`;
   pintarRetratos(el);
+  if (modal.tipo === "pueblo" && VB) VB.pintar(el);
 }
 /* Árbol de talentos: tres columnas (ramas) con cuatro nodos; los cogidos brillan y el siguiente se marca. */
 function htmlArbol(p, compacto = false) {
@@ -5167,6 +5184,7 @@ function htmlFicha(p) {
     <span class="barra-xp grande"><i style="width:${pctXp(p)}%"></i></span>
     <h3>Habilidades (${p.habs.length}/4)</h3>
     <ul class="lista-habs">${p.habs.map(id => `<li><p><b>${H(id).nombre}</b><span>${resumenHab(id, p)}${H(id).usos ? ` · ${H(id).usos} usos` : ""}</span></p><small>${H(id).desc}</small></li>`).join("")}</ul>
+    ${VB ? VB.htmlFicha(p, esc) : ""}
     <h3>Talentos</h3>${htmlArbol(p)}${MEC ? MEC.htmlVinculos(idx(p)) : ""}
     <dl class="habilidades"><dt>${cl.pasiva}</dt><dd>${cl.pasivaDesc}</dd><dt>${rz.pasiva}</dt><dd>${rz.pasivaDesc}</dd></dl>
     <ul class="equipo">${Object.keys(RANURAS).map(k => `<li><span class="etiqueta">${RANURAS[k]}</span> ${p.equipo[k] ? OBJETOS[p.equipo[k]].nombre : "—"}</li>`).join("")}</ul>`;
@@ -5344,6 +5362,7 @@ document.addEventListener("click", ev => {
     case "objetivo": objetivoLocal = +ds.k; if (S && S.combate && !S.online) S.combate.objetivo = +ds.k; sonar("seleccion"); renderEscena(); renderHudObjetivo(); return sincronizarEscenario();
     case "resolver-ya": if (S && S.combate && S.combate.fase === "plan" && (!S.online || esHost())) resolverRonda(); return;
     case "altar": return abrirModal({ tipo: "altar" });
+    case "pueblo": return abrirModal({ tipo: "pueblo" }); /* [VILLABRUMA] */
     case "aspecto": return abrirModal({ tipo: "aspecto" });
     case "mejora": return comprarMejora(ds.k);
     case "leyenda": if (MEC) { sel.leyenda = MEC.ciclarLeyenda(sel.leyenda); escribir("dym-leyenda", String(sel.leyenda)); if (sel.online) publicarPresencia(); renderSeleccion(); } return; /* [MECÁNICAS] */
@@ -5383,6 +5402,9 @@ if (typeof MODOS !== "undefined") MODOS.conectar({ log, fx, guardar, render, max
 /* [MECÁNICAS] puente: mecanicas.js lee el estado y usa estas piezas de juego.js. */
 if (MEC) MEC.conectar({ S: () => S, fx, log, meta, guardarMeta, ganarLogro, festejar, anunciarLocal: anunciar, danarRival, ponerEstado, curar, maxAlma, aplicarFx, ganarReliquia, sacarBotin, rareza, elemDe, nodoActual,
   fondoActual: () => (S && S.mapa ? fondoNodo(S.mapa.fila, S.mapa.col) : ACTOS[Math.max(0, S ? S.acto : 0)].fondos[0]), tirar, esc, RP, OBJETOS, RELIQUIAS, ENEMIGOS, MODS_ELITE, USO_COMBATE: TIENDA.USO_COMBATE });
+/* [VILLABRUMA] puente: pueblo.js (y con él misiones_heroe.js y legado.js) usa estas piezas de juego.js. */
+if (VB) VB.conectar({ meta, guardarMeta, log, fx, festejar, sonar, esc, lookDe, maxAlma, pmMax, unirCompanero: id => unirCompanero(id), miId: () => miId,
+  renderModal: () => { if (modal) renderModal(); }, renderInicio: () => { if (vista === "inicio") renderInicio(); } });
 if (/^#prueba/.test(location.hash)) window.__dym = { mec: () => (MEC ? MEC.contadores() : null), xp: n => { ganarXp(n); render(); }, mini: (t, o) => minijuego(t, o || {}, q => { window.__dym.q = q; }), estado: () => S, H, render: () => render(), siguienteActo: () => siguienteActo(), ir: tipo => { S.siguiente = [{ nodo: tipo }]; procesarSiguiente(); },
   rutas: { reloj, pasarTiempo, subirAmenaza, revelarRumor, cambiarReputacion, lugarDe, volverAlMapa, procesarSiguiente }, reliquia: id => { ganarReliquia(id); render(); }, interno: () => ({ resolviendo, ocupado, tiradaEnCurso, terminar: !!terminarAccion, ventana: !!ventana, certeroActivo, vista, esperandoHost }) };
 render();

@@ -335,7 +335,8 @@ const MECANICAS = (() => {
       c.clima = n.clima;
       A.log(`${n.clima === "lluvia" ? "La lluvia" : "La tormenta"} lo empapa todo: el rayo hace más daño y salta solo; el fuego flojea.`, "esc");
     }
-    if (!sc.esJefe && (sc.esElite || Math.random() < 0.3)) {
+    const VBp = typeof PUEBLO !== "undefined" ? PUEBLO : null; /* [VILLABRUMA] el gremio del pueblo trae más contratos */
+    if (!sc.esJefe && (sc.esElite || Math.random() < 0.3 + (VBp ? VBp.extraContratos(S) : 0))) {
       const ks = Object.keys(CONTRATOS).filter(k => CONTRATOS[k].vale(S));
       const id = azar(ks);
       c.contrato = { id, elite: !!sc.esElite };
@@ -358,7 +359,8 @@ const MECANICAS = (() => {
     if (!C || !C.ok(c, S)) { out.push("Contrato fallido"); A.log(`Contrato fallido: ${C ? C.txt.toLowerCase() : ""}.`, "ko"); return out; }
     const a = Math.max(0, S.acto);
     out.push("¡Contrato cumplido!");
-    out.push(...A.aplicarFx({ oro: 8 + 4 * a }));
+    const VBp = typeof PUEBLO !== "undefined" ? PUEBLO : null; /* [VILLABRUMA] gremio II: el doble de oro; III: +5 PX */
+    out.push(...A.aplicarFx({ oro: (8 + 4 * a) * (VBp ? VBp.multOroContrato(S) : 1), xp: VBp ? VBp.pxContrato(S) : 0 }));
     if (c.contrato.elite) {
       const libres = Object.keys(A.RELIQUIAS).filter(k => !(S.reliquias || []).includes(k) && !A.RELIQUIAS[k].maldita && A.rareza(k) !== "legendario");
       if (libres.length) A.ganarReliquia(azar(libres), out); else S.botin.push(A.sacarBotin(true));
