@@ -1525,3 +1525,46 @@ li.vinculo { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; pa
 li.vinculo b { font-family: var(--f-px); color: #fff3cf; } li.vinculo small { flex-basis: 100%; color: var(--muted); }
 li.vinculo.v1 { border-left-color: #7fb4ff; } li.vinculo.v2 { border-left-color: #c88cff; } li.vinculo.v3 { border-left-color: #ffd36a; }
 #sel-dif button.leyenda { color: #ffb347; } #sel-dif button.leyenda.sel { background: linear-gradient(180deg, #5a2e14, #2e1608) !important; color: #ffd36a; }
+
+/* ---------- Rutas del mapa: nombre, peligro, coste, reputación y consecuencias ---------- */
+.camino.ruta b { line-height: 1.35; }
+.camino .c-pel { font-style: normal; font-size: 9px; letter-spacing: 1px; margin-left: 3px; vertical-align: 1px; color: var(--muted); }
+.camino .c-pel.p1 { color: var(--ok); } .camino .c-pel.p2 { color: var(--gold); } .camino .c-pel.p3 { color: var(--ko); }
+.camino .c-desvio, .camino .c-cruce, .camino .c-comida, .camino .c-limpia, .camino .c-humo { font-style: normal; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; margin-left: 4px; vertical-align: 1px; }
+.camino .c-desvio { background: rgba(194, 123, 255, .14); color: var(--r-epico, #c27bff); }
+.camino .c-cruce { background: rgba(127, 180, 255, .14); color: #9fc6ff; }
+.camino .c-comida { background: rgba(255, 159, 90, .14); color: #ffb070; }
+.camino .c-limpia { background: rgba(61, 220, 151, .14); color: var(--ok); }
+.camino .c-humo { background: rgba(255, 107, 129, .14); color: var(--ko); }
+.camino .c-tipo.t-trama { background: rgba(255, 201, 92, .18); color: var(--gold); }
+.camino .c-tipo.t-auxilio, .camino .c-tipo.t-elite { background: rgba(255, 107, 129, .16); color: var(--ko); }
+.camino .c-txt > span.c-ruta { font-style: normal; font-size: 11px; color: var(--text); opacity: .8; }
+.camino .c-aviso { display: inline; font-style: normal; font-size: 11.5px; color: var(--ko); white-space: normal; }
+.camino.trama { box-shadow: inset 0 0 0 1px rgba(255, 201, 92, .55); }
+.camino.trama.visto { box-shadow: inset 0 0 0 2px var(--gold), 0 6px 18px -10px var(--gold); }
+.camino.auxilio { box-shadow: inset 0 0 0 1px rgba(255, 107, 129, .55); }
+.mundo-linea { margin: 0; display: flex; gap: 6px; overflow: hidden; white-space: nowrap; font-size: 10.5px; }
+.mundo-linea .rep { padding: 1px 7px; border-radius: 999px; background: rgba(255, 255, 255, .06); color: var(--muted); flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.mundo-linea .rep.bien { background: rgba(61, 220, 151, .12); color: var(--ok); }
+.mundo-linea .rep.mal { background: rgba(255, 107, 129, .12); color: var(--ko); }
+.nodo.n-trama { box-shadow: inset 0 0 0 2px var(--gold), 0 0 14px -4px var(--gold); }
+.nodo.n-auxilio { box-shadow: inset 0 0 0 1px rgba(255, 107, 129, .7); }
+
+/* Reloj del mundo, amenaza, facciones, favores y secretos */
+.mundo-linea .hora-dia, .mundo-linea .amenaza { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 999px; background: rgba(255, 255, 255, .06); color: #ffe7a8; flex: 0 0 auto; }
+.mundo-linea .amenaza { color: var(--muted); flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.mundo-linea .hora-dia i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: #ffd36a; box-shadow: 0 0 6px #ffb83a; }
+.mundo-linea .hora-dia.noche i { background: transparent; box-shadow: inset -3px 1px 0 0 #cfd8ff; }
+.mundo-linea .hora-dia.noche { color: #cfd8ff; background: rgba(90, 110, 200, .18); }
+.mundo-linea .amenaza b { color: #ff7a6b; letter-spacing: 1px; font-weight: normal; }
+.mundo-linea .amenaza.a3, .mundo-linea .amenaza.a4 { color: #ffb0a6; }
+.mundo-linea .rep.global { border-left: 3px solid var(--fc, #888); }
+.mundo-linea.facciones { margin-top: 2px; opacity: 0.9; }
+.camino .c-rumor, .camino .c-noche { font-style: normal; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; margin-left: 4px; vertical-align: 1px; }
+.camino .c-rumor { background: rgba(200, 162, 255, .16); color: #c8a2ff; }
+.camino .c-rumor.dudoso { background: rgba(255, 120, 100, .12); color: #ffb0a6; outline: 1px dashed #ffb0a6; }
+.camino .c-noche { background: rgba(90, 110, 200, .22); color: #cfd8ff; }
+.c-tipo.t-favor.f-gremio { color: #c8a2ff; }
+.c-tipo.t-favor.f-alba { color: #ffd36a; }
+.c-tipo.t-favor.f-circulo { color: #6fdc8c; }
+.camino.secreto { box-shadow: inset 0 0 0 1px #c8a2ff66; }
