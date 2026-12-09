@@ -114,6 +114,8 @@ function paso(cfg) {
   }
   /* En la elección de trama, la forzada es la primera. */
   if (S.esc && S.esc.eleccionTrama && S.fase !== "resultado" && (b = uno('[data-juego="op"][data-v="0"]'))) return pulsa(b, "trama");
+  /* Mazmorras (mazmorra.js): este bot no las explora; pasa de largo o se retira. */
+  if (S.esc && S.esc.tipo === "mazmorra" && S.fase !== "resultado" && (b = uno('[data-juego="maz"][data-v="salir"]') || uno('[data-juego="maz"][data-v^="retir"]') || uno('[data-juego="maz"]:not([disabled])'))) return pulsa(b, "mazmorra");
   if ((b = todos('[data-juego="op"]')).length) {
     const modo = cfg.elige === "alterna" ? (cfg.n % 2 ? "ultima" : "primera") : cfg.elige;
     return pulsa(modo === "primera" ? b[0] : modo === "ultima" ? b[b.length - 1] : azar(b), "op");
